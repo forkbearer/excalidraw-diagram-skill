@@ -141,7 +141,7 @@ def render(
                 body=bundle, content_type="application/javascript",
                 headers={"Access-Control-Allow-Origin": "*"},
             ))
-            page.goto(template_url)
+            page.goto(template_url + "#render")
             page.wait_for_function("!!window.renderDiagram || !!window.moduleError", timeout=30000)
             failure = page.evaluate("window.moduleError")
             if failure:

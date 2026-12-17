@@ -2,6 +2,14 @@
 
 A coding agent skill for creating, understanding, editing and comparing Excalidraw diagrams. It supports native `.excalidraw` and `.excalidraw.json` files as well as plain and compressed Obsidian `.excalidraw.md` drawings.
 
+### Preview a drawing in your browser
+
+1. Clone or download and unzip the repository. Keep the `references` folder next to [index.html](index.html).
+2. Double-click `index.html` in the checkout. Opening `references/render_template.html` also takes you to the viewer.
+3. Choose a file or drop it anywhere on the page. Use **+** and **−** to zoom, drag to pan, and select **Fit** to see the whole drawing.
+
+The viewer reads files locally and needs no server, Python installation or build step. It downloads the pinned Excalidraw library from esm.sh on first use (about 19 MB) and LZ-String for compressed notes. Subsequent loads depend on the browser cache. The browser does not upload your drawing. Images stored separately in an Obsidian vault need to be embedded in the drawing to appear. The viewer is read-only.
+
 Compatible with any coding agent that supports skills. For agents that read from `.claude/skills/` (like [Claude Code](https://docs.anthropic.com/en/docs/claude-code) and [OpenCode](https://github.com/nicepkg/OpenCode)), just drop it in and go.
 
 ---
@@ -76,7 +84,7 @@ From the repository root after setup, run the following command to include Chrom
 EXCALIDRAW_RENDER=1 uv run --project references python -m unittest discover -s tests -v
 ```
 
-Omit `EXCALIDRAW_RENDER=1` to skip the browser test. The suite builds temporary drawings from the included templates and exercises the CLI from outside the repository.
+Omit `EXCALIDRAW_RENDER=1` to skip the browser tests. The suite builds temporary drawings from the included templates and exercises the CLI from outside the repository. The browser tests open the viewer directly from disk, load its dependencies from esm.sh, and check PNG export.
 
 ### Customize Colors
 
@@ -86,6 +94,7 @@ Edit `references/color-palette.md` to match your brand. Everything else in the s
 
 ```
 excalidraw-diagram/
+  index.html                        # Open directly in a browser to preview drawings
   SKILL.md                          # Operation selection and design methodology
   scripts/
     scene.py                        # Shared native and Markdown reader
@@ -94,6 +103,8 @@ excalidraw-diagram/
     validate_excalidraw.py          # Geometry and reference checks
     convert_excalidraw.py           # Native JSON and Obsidian conversion
   references/
+    preview.js                       # File loading, rendering and zoom controls
+    preview.css                      # Browser viewer layout
     operations.md                   # Existing diagram workflows
     context-management.md           # Large files and optional delegation
     system-design.md                # Interview and high-level design prompts

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Excalidraw preview</title>
+  <link rel="stylesheet" href="references/preview.css">
+  <script defer src="references/preview.js"></script>
+</head>
+<body>
+  <header>
+    <h1>
+      <svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+        <path d="M4 7 20 4l2 16-16 2Z" fill="#c4b5fd"/>
+        <path d="m20 10 10 10-10 10L10 20Z" fill="#b6efd6"/>
+      </svg>
+      Excalidraw preview
+    </h1>
+    <button id="open" hidden>Open another file</button>
+  </header>
+
+  <main>
+    <input id="picker" type="file" accept=".excalidraw,.json,.md" hidden>
+    <section id="welcome">
+      <svg viewBox="0 0 272 158" width="250" aria-hidden="true" fill="none" stroke="#29263e" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M52 32 190 10q4 0 5 5l17 117-139 17Z" fill="#d3c9ff"/>
+        <path d="M79 10q-4-1-4 4L63 128q0 4 4 4l136 13q5 0 5-5l10-92-34-29Z" fill="white"/>
+        <path d="m184 19-2 23 35 6" fill="#eee9ff"/>
+        <path d="m121 73 16 1q5 0 6-6l1-9 17 1m-6-6 7 6-8 4m-15 9q4 2 3 12l-1 12 16 1m-5-6 6 6-7 4"/>
+        <path d="m89 55 33 3-3 31-33-2Z" fill="#ffd4ad"/>
+        <path d="M171 62q1-20 17-16 15 4 11 18-4 16-19 11-10-3-9-13Z" fill="#b6efd6"/>
+        <path d="m180 84 18 19-21 16-16-19Z" fill="#d3c9ff"/>
+        <path d="M35 68 18 63m20-7-11-13m206 61 15 8m-11-19 18-2"/>
+      </svg>
+      <h2>Drop a diagram here</h2>
+      <p>Open an Excalidraw drawing or an Obsidian note.</p>
+      <button class="primary" id="choose">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 19V5h6l3 3h8v3M3 19l3-8h16l-3 8H3Z"/>
+        </svg>
+        Choose file
+      </button>
+      <p class="formats">.excalidraw &nbsp;·&nbsp; .excalidraw.json &nbsp;·&nbsp; .excalidraw.md</p>
+    </section>
+    <div id="canvas" hidden tabindex="0" aria-label="Diagram preview">
+      <div id="sheet"><img id="drawing" draggable="false" alt=""></div>
+    </div>
+    <div id="message" role="status" hidden></div>
+    <div id="drop" hidden>Drop to open</div>
+  </main>
+
+  <footer>
+    <span id="name">Files stay on your device</span>
+    <div id="zoom" hidden>
+      <button id="less" aria-label="Zoom out">−</button>
+      <output id="scale"></output>
+      <button id="more" aria-label="Zoom in">+</button>
+      <button id="fit">Fit</button>
+    </div>
+  </footer>
+  <noscript>Enable JavaScript to preview drawings.</noscript>
+</body>
+</html>

@@ -9,7 +9,10 @@
 </head>
 <body>
   <script type="module">
-    try {
+    // Only the Python renderer injects export.mjs and supplies a scene.
+    if (location.hash !== "#render") {
+      location.replace("../index.html");
+    } else try {
       const { exportScene } = await import("./export.mjs");
       window.renderDiagram = async (data) => {
         const svg = await exportScene({ type: "svg", data });
