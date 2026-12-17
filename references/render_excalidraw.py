@@ -13,26 +13,37 @@ First-time setup:
 from __future__ import annotations
 
 import argparse
-import json
+import hashlib
 import sys
+import tempfile
 from pathlib import Path
+from urllib.request import urlopen
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+from scene import load, run
+from validate_excalidraw import checked
+
+EXPORT_URL = "https://esm.sh/@excalidraw/utils@0.1.10/es2022/utils.bundle.mjs"
+EXPORT_SHA256 = "35e1d8368a46f1c69698763785e3455a8a3d7f0422bef369da3072229363e2e0"
 
 
-def validate_excalidraw(data: dict) -> list[str]:
-    """Validate Excalidraw JSON structure. Returns list of errors (empty = valid)."""
-    errors: list[str] = []
-
-    if data.get("type") != "excalidraw":
-        errors.append(f"Expected type 'excalidraw', got '{data.get('type')}'")
-
-    if "elements" not in data:
-        errors.append("Missing 'elements' array")
-    elif not isinstance(data["elements"], list):
-        errors.append("'elements' must be an array")
-    elif len(data["elements"]) == 0:
-        errors.append("'elements' array is empty — nothing to render")
-
-    return errors
+def export_bundle() -> bytes:
+    """Cache the standalone, versioned browser module across preview iterations."""
+    cache = Path.home() / ".cache" / "excalidraw-diagram"
+    path = cache / f"{EXPORT_SHA256}.mjs"
+    if path.is_file():
+        content = path.read_bytes()
+        if hashlib.sha256(content).hexdigest() == EXPORT_SHA256:
+            return content
+    with urlopen(EXPORT_URL, timeout=90) as response:
+        content = response.read()
+    if hashlib.sha256(content).hexdigest() != EXPORT_SHA256:
+        raise ValueError(f"Unexpected checksum for {EXPORT_URL}. Check the renderer dependency.")
+    cache.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=cache, delete=False) as tmp:
+        tmp.write(content)
+    Path(tmp.name).replace(path)
+    return content
 
 
 def compute_bounding_box(elements: list[dict]) -> tuple[float, float, float, float]:
@@ -76,31 +87,18 @@ def render(
     max_width: int = 1920,
 ) -> Path:
     """Render an .excalidraw file to PNG. Returns the output PNG path."""
-    # Import playwright here so validation errors show before import errors
+    scene = load(excalidraw_path)
+    for warning in checked(scene, reading=True):
+        print("Warning:", warning, file=sys.stderr)
     try:
-        from playwright.sync_api import sync_playwright
+        from playwright.sync_api import Error, sync_playwright
     except ImportError:
         print("ERROR: playwright not installed.", file=sys.stderr)
         print("Run: cd .claude/skills/excalidraw-diagram/references && uv sync && uv run playwright install chromium", file=sys.stderr)
         sys.exit(1)
 
-    # Read and validate
-    raw = excalidraw_path.read_text(encoding="utf-8")
-    try:
-        data = json.loads(raw)
-    except json.JSONDecodeError as e:
-        print(f"ERROR: Invalid JSON in {excalidraw_path}: {e}", file=sys.stderr)
-        sys.exit(1)
-
-    errors = validate_excalidraw(data)
-    if errors:
-        print(f"ERROR: Invalid Excalidraw file:", file=sys.stderr)
-        for err in errors:
-            print(f"  - {err}", file=sys.stderr)
-        sys.exit(1)
-
     # Compute viewport size from element bounding box
-    elements = [e for e in data["elements"] if not e.get("isDeleted")]
+    elements = scene.elements
     min_x, min_y, max_x, max_y = compute_bounding_box(elements)
     padding = 80
     diagram_w = max_x - min_x + padding * 2
@@ -121,6 +119,7 @@ def render(
         sys.exit(1)
 
     template_url = template_path.as_uri()
+    bundle = export_bundle()
 
     with sync_playwright() as p:
         try:
@@ -137,41 +136,29 @@ def render(
             device_scale_factor=scale,
         )
 
-        # Load the template
-        page.goto(template_url)
-
-        # Wait for the ES module to load (imports from esm.sh)
-        page.wait_for_function("window.__moduleReady === true", timeout=30000)
-
-        # Inject the diagram data and render
-        json_str = json.dumps(data)
-        result = page.evaluate(f"window.renderDiagram({json_str})")
-
-        if not result or not result.get("success"):
-            error_msg = result.get("error", "Unknown render error") if result else "renderDiagram returned null"
-            print(f"ERROR: Render failed: {error_msg}", file=sys.stderr)
+        try:
+            page.route("**/export.mjs", lambda route: route.fulfill(
+                body=bundle, content_type="application/javascript",
+                headers={"Access-Control-Allow-Origin": "*"},
+            ))
+            page.goto(template_url)
+            page.wait_for_function("!!window.renderDiagram || !!window.moduleError", timeout=30000)
+            failure = page.evaluate("window.moduleError")
+            if failure:
+                raise ValueError(f"Cannot load Excalidraw from esm.sh: {failure}")
+            page.evaluate("data => window.renderDiagram(data)", {**scene.data, "elements": elements})
+            page.locator("body > svg").screenshot(path=str(output_path), omit_background=True)
+        except Error as exc:
+            raise ValueError(f"Render failed: {exc}") from exc
+        finally:
             browser.close()
-            sys.exit(1)
-
-        # Wait for render completion signal
-        page.wait_for_function("window.__renderComplete === true", timeout=15000)
-
-        # Screenshot the SVG element
-        svg_el = page.query_selector("#root svg")
-        if svg_el is None:
-            print("ERROR: No SVG element found after render.", file=sys.stderr)
-            browser.close()
-            sys.exit(1)
-
-        svg_el.screenshot(path=str(output_path))
-        browser.close()
 
     return output_path
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Render Excalidraw JSON to PNG")
-    parser.add_argument("input", type=Path, help="Path to .excalidraw JSON file")
+    parser.add_argument("input", type=Path, help="Excalidraw JSON or Obsidian .excalidraw.md")
     parser.add_argument("--output", "-o", type=Path, default=None, help="Output PNG path (default: same name with .png)")
     parser.add_argument("--scale", "-s", type=int, default=2, help="Device scale factor (default: 2)")
     parser.add_argument("--width", "-w", type=int, default=1920, help="Max viewport width (default: 1920)")
@@ -186,4 +173,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    run(main)

@@ -238,7 +238,7 @@ Font size should match the hierarchy tier: 36px (title), 20px (primary component
 }
 ```
 
-For curves: use 3+ points in `points` array.
+For curves use 3+ points in `points`. When applying this example, append `{"id": "arrow1", "type": "arrow"}` to `boundElements` on both `elem1` and `elem2`, preserving any existing text entries. Replace the example IDs with the actual shape IDs in your scene.
 
 ---
 

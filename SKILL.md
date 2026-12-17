@@ -1,13 +1,24 @@
 ---
 name: excalidraw-diagram
-description: Create Excalidraw diagram JSON files that make visual arguments. Use when the user wants to visualize workflows, architectures, or concepts.
+description: Create, explain, edit, validate, or compare Excalidraw diagrams. Use for workflow, architecture and system design visuals or work with .excalidraw, .excalidraw.json and Obsidian .excalidraw.md files.
 ---
 
-# Excalidraw Diagram Creator
+# Excalidraw Diagrams
 
-Generate `.excalidraw` JSON files that **argue visually**, not just display information.
+## Choose the operation
 
-**Setup:** If the user asks you to set up this skill (renderer, dependencies, etc.), see `README.md` for instructions.
+Resolve paths relative to this skill directory. Use absolute paths for the user's files. For setup see [README.md](README.md).
+
+| Request | Start here |
+|---|---|
+| Create | Follow the design process below. For an interview or high-level system design, also use [system-design.md](references/system-design.md). Default to editable `.excalidraw`. |
+| Understand | Run `scripts/inspect_excalidraw.py` and explain the main flow, evidence and uncertainties. For a structural audit use `scripts/validate_excalidraw.py`. |
+| Modify | Inspect the affected elements, preserve existing IDs and visual conventions, edit only the requested scope, then validate and render. |
+| Compare | Run `scripts/compare_excalidraw.py` on the two files. Explain how the changes affect behavior. Render both for layout questions. |
+
+Read [operations.md](references/operations.md) for existing diagrams, CLI details and Obsidian conversion. Keep raw scene data out of the conversation unless specifically needed. For large tasks or optional delegation see [context-management.md](references/context-management.md).
+
+For read-only requests, finish after reporting findings. The following design rules apply to creation and requested redesigns. Preserve the original diagram's styling on localized edits.
 
 ## Customization
 
@@ -246,7 +257,7 @@ After generating the JSON, you MUST run the render-view-fix loop until the diagr
 
 ## Large / Comprehensive Diagram Strategy
 
-**For comprehensive or technical diagrams, you MUST build the JSON one section at a time.** Do NOT attempt to generate the entire file in a single pass. This is a hard constraint — Claude Code has a ~32,000 token output limit per response, and a comprehensive diagram easily exceeds that in one shot. Even if it didn't, generating everything at once leads to worse quality. Section-by-section is better in every way.
+Build large diagrams one section at a time so each edit stays small and cross-section bindings can be reviewed as they are added.
 
 ### The Section-by-Section Workflow
 
@@ -260,7 +271,7 @@ After generating the JSON, you MUST run the render-view-fix loop until the diagr
 
 **Phase 2: Review the whole**
 
-After all sections are in place, read through the complete JSON and check:
+After all sections are in place, run the validator and inspect the summary. Retrieve individual elements by ID to investigate issues.
 - Are cross-section arrows bound correctly on both ends?
 - Is the overall spacing balanced, or are some sections cramped while others have too much whitespace?
 - Do IDs and bindings all reference elements that actually exist?
@@ -282,11 +293,7 @@ Plan your sections around natural visual groupings from the diagram plan. A typi
 
 Each section should be independently understandable: its elements, internal arrows, and any cross-references to adjacent sections.
 
-### What NOT to Do
-
-- **Don't generate the entire diagram in one response.** You will hit the output token limit and produce truncated, broken JSON. Even if the diagram is small enough to fit, splitting into sections produces better results.
-- **Don't use a coding agent** to generate the JSON. The agent won't have sufficient context about the skill's rules, and the coordination overhead negates any benefit.
-- **Don't write a Python generator script.** The templating and coordinate math seem helpful but introduce a layer of indirection that makes debugging harder. Hand-crafted JSON with descriptive IDs is more maintainable.
+Keep one writer responsible for layout and cross-section binding updates. Use the templates for editable JSON with stable IDs.
 
 ---
 
@@ -584,13 +591,16 @@ See `references/element-templates.md` for copy-paste JSON templates for each ele
 
 You cannot judge a diagram from JSON alone. After generating or editing the Excalidraw JSON, you MUST render it to PNG, view the image, and fix what you see — in a loop until it's right. This is a core part of the workflow, not a final check.
 
-### How to Render
+### Validate structure and render
+
+Run from the skill directory. Resolve new structural errors before rendering. Flag existing issues outside the requested edit separately.
 
 ```bash
-cd .claude/skills/excalidraw-diagram/references && uv run python render_excalidraw.py <path-to-file.excalidraw>
+uv run --project references python scripts/validate_excalidraw.py "/path/to/diagram.excalidraw"
+uv run --project references python references/render_excalidraw.py "/path/to/diagram.excalidraw" -o "/path/to/preview.png"
 ```
 
-This outputs a PNG next to the `.excalidraw` file. Then use the **Read tool** on the PNG to actually view it.
+Open the PNG with an image viewer. Use a fresh preview path so an existing export is preserved.
 
 ### The Loop
 
@@ -639,9 +649,8 @@ The loop is done when:
 ### First-Time Setup
 If the render script hasn't been set up yet:
 ```bash
-cd .claude/skills/excalidraw-diagram/references
-uv sync
-uv run playwright install chromium
+uv sync --project references
+uv run --project references playwright install chromium
 ```
 
 ---
