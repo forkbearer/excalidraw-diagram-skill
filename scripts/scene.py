@@ -18,7 +18,7 @@ def codec():
     try:
         from lzstring import LZString
     except ImportError:
-        raise ValueError("Compressed notes require lzstring. Run with uv run --project references python …") from None
+        raise ValueError("Compressed notes require lzstring. Run with uv run python … from the skill directory.") from None
     return LZString
 
 

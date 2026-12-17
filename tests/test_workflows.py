@@ -1,60 +1,25 @@
-"""Exercise the public commands using temporary drawings built from the skill's templates."""
+"""Exercise the public commands from outside the repository."""
 
 import json
-import os
-from pathlib import Path
-import re
-import subprocess
-import sys
-import tempfile
 import unittest
 
-
-ROOT = Path(__file__).resolve().parents[1]
-
-
-def example():
-    templates = (ROOT / "references/element-templates.md").read_text(encoding="utf-8")
-    blocks = re.findall(r"```json\n(.*?)\n```", templates, re.S)
-    by_id = {item["id"]: item for item in map(json.loads, blocks)}
-    source, label, dest, title, arrow = [
-        by_id[k] for k in ("elem1", "text1", "circle1", "circle_text1", "arrow1")
-    ]
-    source.update(strokeColor="#93c5fd", backgroundColor="#dbeafe")
-    dest.update(x=402, y=85, strokeColor="#6ee7b7", backgroundColor="#d1fae5")
-    label.update(strokeColor="#374151", text="Request", originalText="Request")
-    title.update(x=402, y=132, strokeColor="#374151", text="Stored", originalText="Stored")
-    arrow.update(strokeColor="#93c5fd", endBinding={"elementId": dest["id"], "gap": 2, "focus": 0})
-    for node in (source, dest):
-        node["boundElements"].append({"id": arrow["id"], "type": "arrow"})
-    return dict(type="excalidraw", version=2, elements=[source, label, dest, title, arrow],
-                appState={"viewBackgroundColor": "transparent"}, files={})
+from support import ROOT, WorkflowCase, example
 
 
-class Workflows(unittest.TestCase):
-    def setUp(self):
-        temp = tempfile.TemporaryDirectory()
-        self.addCleanup(temp.cleanup)
-        self.folder = Path(temp.name)
-        self.data = example()
-        self.original = self.write("example scene.excalidraw")
-
-    def write(self, name):
-        path = self.folder / name
-        path.write_text(json.dumps(self.data), encoding="utf-8")
-        return path
-
-    def cli(self, operation, *args, status=0):
-        directory = "references" if operation == "render" else "scripts"
-        script = ROOT / directory / f"{operation}_excalidraw.py"
-        result = subprocess.run([sys.executable, script, *args], cwd=self.folder,
-                                text=True, capture_output=True, timeout=150)
-        self.assertEqual(result.returncode, status, result.stderr + result.stdout)
-        self.assertNotIn("Traceback", result.stderr)
-        return result.stdout
-
-    def report(self, operation, *args, status=0):
-        return json.loads(self.cli(operation, *args, "--json", status=status))
+class Workflows(WorkflowCase):
+    def test_bundled_examples(self):
+        examples = ROOT / "examples"
+        for name in ("simple-flow.excalidraw", "system-design.excalidraw", "obsidian.excalidraw.md"):
+            with self.subTest(name=name):
+                result = self.report("validate", examples / name)
+                self.assertFalse(result["errors"] or result["warnings"])
+        decoded = self.folder / "decoded.excalidraw"
+        self.cli("convert", examples / "obsidian.excalidraw.md", decoded)
+        self.assertEqual(json.loads(decoded.read_text()),
+                         json.loads((examples / "simple-flow.excalidraw").read_text()))
+        flow = self.report("inspect", examples / "system-design.excalidraw")
+        self.assertEqual([(c["start"], c["end"]) for c in flow["connections"] if c["start"]],
+                         [("api", "queue"), ("queue", "worker"), ("worker", "receiver")])
 
     def test_create_inspect_edit(self):
         self.assertFalse(self.report("validate", self.original)["errors"])
@@ -181,56 +146,6 @@ class Workflows(unittest.TestCase):
             out = self.folder / "new.json"
             self.cli("convert", note, out, status=1)
             self.assertFalse(out.exists())
-
-    @unittest.skipUnless(os.getenv("EXCALIDRAW_RENDER") == "1", "requires Playwright and Chromium")
-    def test_browser_preview_from_disk(self):
-        from playwright.sync_api import sync_playwright, expect
-
-        note = self.folder / "note.excalidraw.md"
-        self.cli("convert", self.original, note, "--encoding", "compressed-json")
-        with sync_playwright() as pw:
-            browser = pw.chromium.launch()
-            page = browser.new_page(viewport={"width": 360, "height": 700})
-            page.goto((ROOT / "references/render_template.html").as_uri())
-            expect(page).to_have_url((ROOT / "index.html").as_uri())
-            with page.expect_file_chooser() as chooser:
-                page.get_by_role("button", name="Choose file").click()
-            chooser.value.set_files(self.original)
-            expect(page.get_by_role("img", name=self.original.name)).to_be_visible(timeout=130000)
-            initial = page.locator("#drawing").bounding_box()
-            self.assertLessEqual(initial["width"], 360)
-            page.get_by_role("button", name="Zoom in").click()
-            self.assertGreater(page.locator("#drawing").bounding_box()["width"], initial["width"])
-            page.get_by_role("button", name="Fit").click()
-            self.assertEqual(page.locator("#drawing").bounding_box()["width"], initial["width"])
-
-            page.locator("#picker").set_input_files({"name": "broken.json", "mimeType": "application/json",
-                                                      "buffer": b"{}"})
-            expect(page.locator("#message")).to_contain_text("doesn’t contain")
-            expect(page.get_by_role("img", name=self.original.name)).to_be_visible()
-            page.evaluate("""([contents, name]) => {
-                const transfer = new DataTransfer();
-                transfer.items.add(new File([contents], name));
-                window.dispatchEvent(new DragEvent("drop", {dataTransfer: transfer}));
-            }""", [note.read_text(), note.name])
-            expect(page.get_by_role("img", name=note.name)).to_be_visible(timeout=130000)
-            expect(page.locator("#message")).to_be_hidden()
-            self.assertEqual(page.evaluate("document.body.scrollWidth"), 360)
-            browser.close()
-
-    @unittest.skipUnless(os.getenv("EXCALIDRAW_RENDER") == "1", "requires Playwright and Chromium")
-    def test_render_native_and_compressed(self):
-        md = self.folder / "drawing.excalidraw.md"
-        self.cli("convert", self.original, md, "--encoding", "compressed-json")
-        images = []
-        for path in (self.original, md):
-            self.cli("render", path, "--scale", "1")
-            png = path.with_suffix(".png").read_bytes()
-            self.assertTrue(png.startswith(b"\x89PNG\r\n\x1a\n"))
-            self.assertEqual(png[25], 6, "expected RGBA output for a transparent canvas")
-            self.assertGreater(len(png), 1000)
-            images.append(png)
-        self.assertEqual(*images)
 
 
 if __name__ == "__main__":

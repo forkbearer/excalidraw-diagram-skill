@@ -1,0 +1,24 @@
+name: Tests
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  workflows:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.11"
+      - run: uv sync --locked
+      - run: uv run --locked playwright install --with-deps --only-shell chromium
+      - name: Test CLI workflows, PNG export and browser preview
+        env:
+          EXCALIDRAW_RENDER: "1"
+        run: uv run --locked python -m unittest discover -s tests -v

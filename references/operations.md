@@ -1,6 +1,6 @@
 # Working with Excalidraw files
 
-Run these commands from the skill directory. Replace example paths with the actual files. Python 3.11+ works directly for native scenes and uncompressed notes. Use `uv run --project references python` in place of `python3` for compressed notes or rendering. All readers accept `.excalidraw`, `.excalidraw.json` and Obsidian `.excalidraw.md`.
+Run these commands from the skill directory. Replace example paths with the actual files. Python 3.11+ works directly for native scenes and uncompressed notes. Use `uv run python` in place of `python3` for compressed notes or rendering. All readers accept `.excalidraw`, `.excalidraw.json` and Obsidian `.excalidraw.md`.
 
 ## Understand
 
@@ -48,18 +48,18 @@ The report includes component type and label changes, added or removed connectio
 The converter reads the fenced `json` or `compressed-json` block under a Drawing heading. The embedded drawing supplies the scene. The Markdown text index can contain raw markup or unwrapped text. External vault attachments are not resolved. Prefer an original note as the template so links and surrounding text survive.
 
 ```bash
-uv run --project references python scripts/convert_excalidraw.py original.excalidraw.md working.excalidraw
+uv run python scripts/convert_excalidraw.py original.excalidraw.md working.excalidraw
 ```
 
 Edit and validate the working scene, then produce a new note using the original template.
 
 ```bash
-uv run --project references python scripts/convert_excalidraw.py working.excalidraw edited.excalidraw.md --template original.excalidraw.md
-uv run --project references python scripts/validate_excalidraw.py edited.excalidraw.md
+uv run python scripts/convert_excalidraw.py working.excalidraw edited.excalidraw.md --template original.excalidraw.md
+uv run python scripts/validate_excalidraw.py edited.excalidraw.md
 ```
 
 The template retains frontmatter, surrounding Markdown and drawing encoding. Changed text blocks must match the template's old text and ID. If they diverge, reconcile the note before editing. New notes default to plain JSON. Use `--encoding compressed-json` to compress, or `--encoding json` to decompress. Conversion always writes a new path. Inspect the final note and preview before replacing an original.
 
 ```bash
-uv run --project references python scripts/convert_excalidraw.py design.excalidraw new.excalidraw.md --encoding compressed-json
+uv run python scripts/convert_excalidraw.py design.excalidraw new.excalidraw.md --encoding compressed-json
 ```

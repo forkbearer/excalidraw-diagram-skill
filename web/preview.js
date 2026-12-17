@@ -77,13 +77,14 @@ function zoom(value, fit = false) {
   const previous = scale;
   const centerX = (canvas.scrollLeft + clientWidth / 2 - drawing.offsetLeft) / previous;
   const centerY = (canvas.scrollTop + clientHeight / 2 - drawing.offsetTop) / previous;
-  scale = Math.max(min, Math.min(value, 8));
-  fitting = fit || scale === min;
+  // Multiplying and dividing by 1.4 can leave the scale just above fit.
+  fitting = fit || value <= min * (1 + Number.EPSILON);
+  scale = fitting ? min : Math.min(value, 8);
   drawing.style.width = drawing.naturalWidth * scale + "px";
   drawing.style.height = drawing.naturalHeight * scale + "px";
   canvas.scrollLeft = fit ? 0 : drawing.offsetLeft + centerX * scale - clientWidth / 2;
   canvas.scrollTop = fit ? 0 : drawing.offsetTop + centerY * scale - clientHeight / 2;
-  byId("less").disabled = scale === min;
+  byId("less").disabled = fitting;
   byId("more").disabled = scale === 8;
   byId("scale").textContent = Math.round(scale * 100) + "%";
 }

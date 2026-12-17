@@ -1,5 +1,23 @@
 # Excalidraw JSON Schema
 
+## JSON Structure
+
+```json
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "https://excalidraw.com",
+  "elements": [],
+  "appState": {
+    "viewBackgroundColor": "transparent",
+    "gridSize": 20
+  },
+  "files": {}
+}
+```
+
+Populate `elements` using the [element templates](element-templates.md) before validating a scene.
+
 ## Element Types
 
 | Type | Use For |
