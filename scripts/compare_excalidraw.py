@@ -4,12 +4,8 @@ import json
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from inspect_excalidraw import compact, connection_text, summarize
+from inspect_excalidraw import compact, connection_text, normalized, summarize
 from scene import load, parser, run
-
-
-def normalized(text):
-    return " ".join(text.split())
 
 
 def match_nodes(before, after):

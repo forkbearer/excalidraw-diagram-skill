@@ -20,10 +20,10 @@ def example():
         by_id[k] for k in ("elem1", "text1", "circle1", "circle_text1", "arrow1")
     ]
     source.update(strokeColor="#93c5fd", backgroundColor="#dbeafe")
-    dest.update(x=402, y=85, strokeColor="#6ee7b7", backgroundColor="#d1fae5")
+    dest.update(strokeColor="#6ee7b7", backgroundColor="#d1fae5")
     label.update(strokeColor="#374151", text="Request", originalText="Request")
-    title.update(x=402, y=132, strokeColor="#374151", text="Stored", originalText="Stored")
-    arrow.update(strokeColor="#93c5fd", endBinding={"elementId": dest["id"], "gap": 2, "focus": 0})
+    title.update(strokeColor="#374151", text="Stored", originalText="Stored")
+    arrow.update(strokeColor=source["strokeColor"])
     for node in (source, dest):
         node["boundElements"].append({"id": arrow["id"], "type": "arrow"})
     return dict(type="excalidraw", version=2, elements=[source, label, dest, title, arrow],

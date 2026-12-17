@@ -1,16 +1,9 @@
-"""Render Excalidraw JSON to PNG using Playwright + headless Chromium.
-
-Usage from the skill directory:
-    uv run python scripts/render_excalidraw.py <path-to-file.excalidraw> [--output path.png] [--scale 2] [--width 1920]
-
-First-time setup:
-    uv sync --locked
-    uv run playwright install chromium
-"""
+"""Render native or Obsidian Excalidraw drawings to PNG. See README.md for setup."""
 
 from __future__ import annotations
 
 import argparse
+import base64
 import hashlib
 import sys
 import tempfile
@@ -20,22 +13,20 @@ from urllib.request import urlopen
 from scene import load, run
 from validate_excalidraw import checked
 
-EXPORT_URL = "https://esm.sh/@excalidraw/utils@0.1.10/es2022/utils.bundle.mjs"
-EXPORT_SHA256 = "35e1d8368a46f1c69698763785e3455a8a3d7f0422bef369da3072229363e2e0"
 
-
-def export_bundle() -> bytes:
+def export_bundle(url: str, sha256: str) -> bytes:
     """Cache the standalone, versioned browser module across preview iterations."""
+    digest = base64.b64decode(sha256, validate=True).hex()
     cache = Path.home() / ".cache" / "excalidraw-diagram"
-    path = cache / f"{EXPORT_SHA256}.mjs"
+    path = cache / f"{digest}.mjs"
     if path.is_file():
         content = path.read_bytes()
-        if hashlib.sha256(content).hexdigest() == EXPORT_SHA256:
+        if hashlib.sha256(content).hexdigest() == digest:
             return content
-    with urlopen(EXPORT_URL, timeout=90) as response:
+    with urlopen(url, timeout=90) as response:
         content = response.read()
-    if hashlib.sha256(content).hexdigest() != EXPORT_SHA256:
-        raise ValueError(f"Unexpected checksum for {EXPORT_URL}. Check the renderer dependency.")
+    if hashlib.sha256(content).hexdigest() != digest:
+        raise ValueError(f"Unexpected checksum for {url}. Check the renderer dependency.")
     cache.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(dir=cache, delete=False) as tmp:
         tmp.write(content)
@@ -44,15 +35,13 @@ def export_bundle() -> bytes:
 
 
 def compute_bounding_box(elements: list[dict]) -> tuple[float, float, float, float]:
-    """Compute bounding box (min_x, min_y, max_x, max_y) across all elements."""
+    """Compute the bounding box of the active elements supplied by Scene."""
     min_x = float("inf")
     min_y = float("inf")
     max_x = float("-inf")
     max_y = float("-inf")
 
     for el in elements:
-        if el.get("isDeleted"):
-            continue
         x = el.get("x", 0)
         y = el.get("y", 0)
         w = el.get("width", 0)
@@ -85,7 +74,7 @@ def render(
 ) -> Path:
     """Render an .excalidraw file to PNG. Returns the output PNG path."""
     scene = load(excalidraw_path)
-    for warning in checked(scene, reading=True):
+    for warning in checked(scene).warnings:
         print("Warning:", warning, file=sys.stderr)
     try:
         from playwright.sync_api import Error, sync_playwright
@@ -114,9 +103,6 @@ def render(
         print(f"ERROR: Template not found at {template_path}", file=sys.stderr)
         sys.exit(1)
 
-    template_url = template_path.as_uri()
-    bundle = export_bundle()
-
     with sync_playwright() as p:
         try:
             browser = p.chromium.launch(headless=True)
@@ -133,15 +119,13 @@ def render(
         )
 
         try:
+            # Chromium needs interception enabled before navigating to a local file.
             page.route("**/export.mjs", lambda route: route.fulfill(
                 body=bundle, content_type="application/javascript",
                 headers={"Access-Control-Allow-Origin": "*"},
             ))
-            page.goto(template_url + "#render")
-            page.wait_for_function("!!window.renderDiagram || !!window.moduleError", timeout=30000)
-            failure = page.evaluate("window.moduleError")
-            if failure:
-                raise ValueError(f"Cannot load Excalidraw from esm.sh: {failure}")
+            page.goto(template_path.as_uri() + "#render")
+            bundle = export_bundle(**page.evaluate("exportModule"))
             page.evaluate("data => window.renderDiagram(data)", {**scene.data, "elements": elements})
             page.locator("body > svg").screenshot(path=str(output_path), omit_background=True)
         except Error as exc:

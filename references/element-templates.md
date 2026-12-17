@@ -1,13 +1,13 @@
 # Element Templates
 
-Copy-paste JSON templates for each Excalidraw element type. The `strokeColor` and `backgroundColor` values are placeholders — always pull actual colors from `color-palette.md` based on the element's semantic purpose.
+Use these fragments in the [scene wrapper](json-schema.md#json-structure). Replace color placeholders from the [palette](color-palette.md) and assign unique IDs. Include the matching label for each text binding or remove the entry when the shape has no label.
 
 ## Free-Floating Text (no container)
 ```json
 {
   "type": "text",
   "id": "label1",
-  "x": 100, "y": 100,
+  "x": 96, "y": 96,
   "width": 200, "height": 25,
   "text": "Section Title",
   "originalText": "Section Title",
@@ -41,7 +41,7 @@ Copy-paste JSON templates for each Excalidraw element type. The `strokeColor` an
 {
   "type": "line",
   "id": "line1",
-  "x": 100, "y": 100,
+  "x": 96, "y": 96,
   "width": 0, "height": 200,
   "strokeColor": "<structural line color from palette>",
   "backgroundColor": "transparent",
@@ -68,8 +68,8 @@ Copy-paste JSON templates for each Excalidraw element type. The `strokeColor` an
 {
   "type": "ellipse",
   "id": "dot1",
-  "x": 94, "y": 94,
-  "width": 12, "height": 12,
+  "x": 88, "y": 88,
+  "width": 16, "height": 16,
   "strokeColor": "<marker dot color from palette>",
   "backgroundColor": "<marker dot color from palette>",
   "fillStyle": "solid",
@@ -95,7 +95,7 @@ Use this when an ellipse/circle needs a label centered inside it. The ellipse mu
 {
   "type": "ellipse",
   "id": "circle1",
-  "x": 100, "y": 100, "width": 120, "height": 120,
+  "x": 400, "y": 80, "width": 128, "height": 128,
   "strokeColor": "<stroke from palette based on semantic purpose>",
   "backgroundColor": "<fill from palette based on semantic purpose>",
   "fillStyle": "solid",
@@ -118,8 +118,8 @@ Use this when an ellipse/circle needs a label centered inside it. The ellipse mu
 {
   "type": "text",
   "id": "circle_text1",
-  "x": 100, "y": 148,
-  "width": 120, "height": 25,
+  "x": 404, "y": 134,
+  "width": 120, "height": 20,
   "text": "Label",
   "originalText": "Label",
   "fontSize": 16,
@@ -152,7 +152,7 @@ Use this when an ellipse/circle needs a label centered inside it. The ellipse mu
 {
   "type": "rectangle",
   "id": "elem1",
-  "x": 100, "y": 100, "width": 180, "height": 90,
+  "x": 96, "y": 96, "width": 184, "height": 96,
   "strokeColor": "<stroke from palette based on semantic purpose>",
   "backgroundColor": "<fill from palette based on semantic purpose>",
   "fillStyle": "solid",
@@ -174,20 +174,20 @@ Use this when an ellipse/circle needs a label centered inside it. The ellipse mu
 ```
 
 ## Text (centered in shape)
-Font size should match the hierarchy tier: 36px (title), 20px (primary component label), 16px (secondary label), 14px (annotation/detail). Never go below 14px.
+Choose the label size from the [type scale](visual-patterns.md#font-size-hierarchy).
 ```json
 {
   "type": "text",
   "id": "text1",
-  "x": 130, "y": 132,
-  "width": 120, "height": 25,
+  "x": 128, "y": 134,
+  "width": 120, "height": 20,
   "text": "Process",
   "originalText": "Process",
   "fontSize": 16,
   "fontFamily": 3,
   "textAlign": "center",
   "verticalAlign": "middle",
-  "strokeColor": "<text color — match parent shape's stroke or use 'on light/dark fills' from palette>",
+  "strokeColor": "<on light fills color from palette>",
   "backgroundColor": "transparent",
   "fillStyle": "solid",
   "strokeWidth": 1,
@@ -213,7 +213,7 @@ Font size should match the hierarchy tier: 36px (title), 20px (primary component
 {
   "type": "arrow",
   "id": "arrow1",
-  "x": 282, "y": 145, "width": 118, "height": 0,
+  "x": 288, "y": 144, "width": 104, "height": 0,
   "strokeColor": "<arrow color — typically matches source element's stroke from palette>",
   "backgroundColor": "transparent",
   "fillStyle": "solid",
@@ -230,28 +230,28 @@ Font size should match the hierarchy tier: 36px (title), 20px (primary component
   "boundElements": null,
   "link": null,
   "locked": false,
-  "points": [[0, 0], [118, 0]],
-  "startBinding": {"elementId": "elem1", "focus": 0, "gap": 2},
-  "endBinding": {"elementId": "elem2", "focus": 0, "gap": 2},
+  "points": [[0, 0], [104, 0]],
+  "startBinding": {"elementId": "elem1", "focus": 0, "gap": 8},
+  "endBinding": {"elementId": "circle1", "focus": 0, "gap": 8},
   "startArrowhead": null,
   "endArrowhead": "arrow"
 }
 ```
 
-For curves use 3+ points in `points`. When applying this example, append `{"id": "arrow1", "type": "arrow"}` to `boundElements` on both `elem1` and `elem2`, preserving any existing text entries. Replace the example IDs with the actual shape IDs in your scene.
+For curves use 3+ points in `points`. When applying this example, append `{"id": "arrow1", "type": "arrow"}` to `boundElements` on both `elem1` and `circle1`, preserving any existing text entries. Replace the example IDs with the actual shape IDs in your scene.
 
 ---
 
 ## Architecture Element Templates
 
-Standard building blocks for system design and software architecture diagrams. All sizes follow the 8-point grid. Pull colors from `color-palette.md` based on semantic purpose.
+These alternatives share a starting position. Place each component using the [layout guide](visual-patterns.md#layout-principles).
 
 ### Service / Microservice (160×72)
 ```json
 {
   "type": "rectangle",
   "id": "service1",
-  "x": 100, "y": 100, "width": 160, "height": 72,
+  "x": 96, "y": 96, "width": 160, "height": 72,
   "strokeColor": "<stroke from palette>",
   "backgroundColor": "<fill from palette>",
   "fillStyle": "solid",
@@ -278,9 +278,9 @@ Use for any system outside your ownership boundary. Dashed stroke signals "exter
 {
   "type": "rectangle",
   "id": "ext1",
-  "x": 100, "y": 100, "width": 160, "height": 80,
-  "strokeColor": "<stroke from palette — use Inactive/Disabled>",
-  "backgroundColor": "<fill from palette — use Inactive/Disabled>",
+  "x": 96, "y": 96, "width": 160, "height": 80,
+  "strokeColor": "<stroke from palette — use External/Inactive>",
+  "backgroundColor": "<fill from palette — use External/Inactive>",
   "fillStyle": "solid",
   "strokeWidth": 2,
   "strokeStyle": "dashed",
@@ -305,7 +305,7 @@ Excalidraw has no native cylinder. Approximate it: rectangle with a narrow ellip
 {
   "type": "rectangle",
   "id": "db1",
-  "x": 100, "y": 116, "width": 160, "height": 64,
+  "x": 96, "y": 112, "width": 160, "height": 64,
   "strokeColor": "<stroke from palette>",
   "backgroundColor": "<fill from palette>",
   "fillStyle": "solid",
@@ -328,7 +328,7 @@ Excalidraw has no native cylinder. Approximate it: rectangle with a narrow ellip
 {
   "type": "ellipse",
   "id": "db1_cap",
-  "x": 100, "y": 100, "width": 160, "height": 32,
+  "x": 96, "y": 96, "width": 160, "height": 32,
   "strokeColor": "<same stroke as rectangle>",
   "backgroundColor": "<same fill as rectangle>",
   "fillStyle": "solid",
@@ -354,7 +354,7 @@ Width signals a channel/bus; thinner height distinguishes it from a service.
 {
   "type": "rectangle",
   "id": "queue1",
-  "x": 100, "y": 100, "width": 200, "height": 64,
+  "x": 96, "y": 96, "width": 200, "height": 64,
   "strokeColor": "<stroke from palette>",
   "backgroundColor": "<fill from palette>",
   "fillStyle": "solid",
@@ -380,7 +380,7 @@ Width signals a channel/bus; thinner height distinguishes it from a service.
 {
   "type": "ellipse",
   "id": "user1",
-  "x": 100, "y": 100, "width": 80, "height": 80,
+  "x": 96, "y": 96, "width": 80, "height": 80,
   "strokeColor": "<stroke from palette — use Start/Trigger>",
   "backgroundColor": "<fill from palette — use Start/Trigger>",
   "fillStyle": "solid",
@@ -407,7 +407,7 @@ A large background rectangle that groups related services. Use a very light fill
   "type": "rectangle",
   "id": "zone1",
   "x": 80, "y": 80, "width": 600, "height": 320,
-  "strokeColor": "<subtle stroke — e.g. Inactive/Disabled stroke>",
+  "strokeColor": "<subtle stroke — e.g. External/Inactive stroke>",
   "backgroundColor": "<very light fill — e.g. Secondary or Tertiary fill>",
   "fillStyle": "solid",
   "strokeWidth": 1,

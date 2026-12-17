@@ -35,6 +35,15 @@ class Workflows(WorkflowCase):
         self.assertIn("Retry", changes["changed_components"][0])
         self.assertFalse(changes["removed_connections"] or changes["added_connections"])
 
+    def test_wrapping_does_not_change_component_identity(self):
+        label = self.data["elements"][1]
+        label.update(text="Send request", originalText="Send request")
+        before = self.write("before.json")
+        label["text"] = " Send\n  request "
+        after = self.write("after.json")
+        self.assertIn("Send request", self.cli("inspect", after))
+        self.assertFalse(self.report("compare", before, after)["changed_components"])
+
     def test_inferred_and_ambiguous_labels(self):
         shape, label = self.data["elements"][:2]
         shape["boundElements"].pop(0)
@@ -96,6 +105,34 @@ class Workflows(WorkflowCase):
         summary = self.report("inspect", path)
         self.assertTrue(summary["warnings"])
         self.assertIsNone(summary["connections"][0]["end"])
+
+    def test_template_allows_only_existing_binding_issues(self):
+        arrow = self.data["elements"][4]
+        arrow["endBinding"] = None
+        original = self.write("stale.json")
+        note = self.folder / "baseline.md"
+        self.cli("convert", original, note)
+        self.data["elements"][1].update(text="Retry", originalText="Retry")
+        updated = self.folder / "edited.md"
+        self.cli("convert", self.write("edited.json"), updated, "--template", note)
+        self.assertIn("Retry ^text1", updated.read_text())
+        self.assertEqual(self.report("validate", updated, status=1)["errors"],
+                         self.report("validate", original, status=1)["errors"])
+
+        arrow["startBinding"] = None
+        rejected = self.folder / "rejected.md"
+        self.cli("convert", self.write("broken.json"), rejected, "--template", note, status=1)
+        self.assertFalse(rejected.exists())
+
+    def test_group_warning_is_not_a_binding_error(self):
+        note = self.folder / "original.md"
+        self.cli("convert", self.original, note)
+        self.data["elements"][0]["groupIds"] = ["one"]
+        updated = self.folder / "updated.md"
+        self.cli("convert", self.write("group.json"), updated, "--template", note)
+        result = self.report("validate", updated)
+        self.assertFalse(result["errors"])
+        self.assertIn("only active member", result["warnings"][0])
 
     def test_markdown_roundtrip_and_template_edit(self):
         for encoding in ("json", "compressed-json"):

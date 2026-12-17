@@ -1,3 +1,4 @@
+import json
 import os
 import unittest
 
@@ -6,14 +7,45 @@ from support import ROOT, WorkflowCase
 
 @unittest.skipUnless(os.getenv("EXCALIDRAW_RENDER") == "1", "requires Playwright and Chromium")
 class Preview(WorkflowCase):
+    def test_browser_and_cli_read_the_same_notes(self):
+        from playwright.sync_api import expect, sync_playwright
+
+        self.data["elements"][1].update(text="保存 🚀", originalText="保存 🚀")
+        source = self.write("unicode.json")
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch()
+            page = browser.new_page()
+            page.goto((ROOT / "index.html").as_uri())
+            for encoding in ("json", "compressed-json"):
+                with self.subTest(encoding=encoding):
+                    note = self.folder / f"{encoding}.md"
+                    self.cli("convert", source, note, "--encoding", encoding)
+                    text = note.read_text().replace("## Drawing", "### Drawing  \n\n")
+                    note.write_bytes(text.replace("\n", "\r\n").encode())
+                    output = self.folder / f"{encoding}.json"
+                    self.cli("convert", note, output)
+                    parsed = page.evaluate("text => parseScene(new File([text], 'note.md'))",
+                                           note.read_bytes().decode())
+                    self.assertEqual(parsed, json.loads(output.read_text()))
+                    self.assertEqual(parsed, self.data)
+
+            duplicate = self.folder / "duplicate.md"
+            duplicate.write_text(text + text)
+            self.cli("convert", duplicate, self.folder / "bad.json", status=1)
+            page.locator("#picker").set_input_files(duplicate)
+            expect(page.locator("#message")).to_contain_text("one Excalidraw drawing")
+            browser.close()
+
     def test_browser_preview_from_disk(self):
-        from playwright.sync_api import sync_playwright, expect
+        from playwright.sync_api import expect, sync_playwright
 
         note = self.folder / "note.excalidraw.md"
         self.cli("convert", self.original, note, "--encoding", "compressed-json")
         with sync_playwright() as pw:
             browser = pw.chromium.launch()
             page = browser.new_page(viewport={"width": 360, "height": 700})
+            errors = []
+            page.on("pageerror", lambda error: errors.append(str(error)))
             page.goto((ROOT / "web/render_template.html").as_uri())
             expect(page).to_have_url((ROOT / "index.html").as_uri())
             page.goto((ROOT / "index.html").as_uri())
@@ -55,6 +87,17 @@ class Preview(WorkflowCase):
             expect(page.get_by_role("img", name=note.name)).to_be_visible(timeout=130000)
             expect(page.locator("#message")).to_be_hidden()
             self.assertEqual(page.evaluate("document.body.scrollWidth"), 360)
+            # A failed image decode must release the temporary URL and keep the last preview.
+            page.evaluate("""() => {
+                const decode = Image.prototype.decode;
+                Image.prototype.decode = function () {
+                    Image.prototype.decode = decode;
+                    return Promise.reject(new Error("Image decode failed"));
+                };
+            }""")
+            page.locator("#picker").set_input_files(self.original)
+            expect(page.locator("#message")).to_contain_text("Image decode failed")
+            expect(page.get_by_role("img", name=note.name)).to_be_visible()
             plain = self.folder / "plain.excalidraw.md"
             self.cli("convert", self.original, plain)
             native = self.write("scene.excalidraw.json")
@@ -64,6 +107,7 @@ class Preview(WorkflowCase):
                 chooser.value.set_files(drawing)
                 expect(page.get_by_role("img", name=drawing.name)).to_be_visible()
                 expect(page.locator("#message")).to_be_hidden()
+            self.assertEqual(errors, [])
             browser.close()
 
 

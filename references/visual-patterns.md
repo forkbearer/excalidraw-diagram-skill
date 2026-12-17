@@ -1,269 +1,99 @@
 # Visual patterns
 
-Use the [pattern library](#visual-pattern-library) to sketch relationships. For implementation, see [shapes](#shape-meaning), [arrows](#arrow-semantics), [legends](#legend), [layout](#layout-principles) and [text](#text-rules). Use the [element templates](element-templates.md) for editable JSON.
+Use these defaults for new drawings. Preserve a drawing's existing conventions on local edits. See [layout](#layout-principles), [typography](#text-rules), [connectors](#arrow-semantics) and [legends](#legend). Use the [palette](color-palette.md) for all colors and the [templates](element-templates.md) for JSON.
 
-## Visual Pattern Library
+## Visual pattern library
 
-### Fan-Out (One-to-Many)
-Central element with arrows radiating to multiple targets. Use for: sources, PRDs, root causes, central hubs.
-```
-        ○
-       ↗
-  □ → ○
-       ↘
-        ○
-```
+Choose a local pattern for the behavior inside each part of the [overall topology](design-principles.md#topology-reference).
 
-### Convergence (Many-to-One)
-Multiple inputs merging through arrows to single output. Use for: aggregation, funnels, synthesis.
-```
-  ○ ↘
-  ○ → □
-  ○ ↗
-```
+| Relationship | Pattern | How to draw it |
+| --- | --- | --- |
+| One source, several outputs | Fan-out | Spread arrows from a single point to distinct targets. |
+| Several inputs, one result | Convergence | Route inputs toward a shared destination. |
+| Parent and children | Tree | Use a trunk with branch lines and free-standing labels. |
+| Time or sequence | Timeline | Place marker dots on a line and label each milestone. |
+| Feedback or iteration | Cycle | Route the return arrow outside the main path. |
+| Abstract context or state | Cloud | Overlap ellipses of different sizes intentionally. |
+| Transformation | Assembly line | Place representative inputs and outputs around the operation. |
+| Alternatives | Side by side | Align equivalent parts so changes stand out. |
+| Phase change | Gap or divider | Leave whitespace or use a thin dashed line between sections. |
 
-### Tree (Hierarchy)
-Parent-child branching with connecting lines and free-floating text (no boxes needed). Use for: file systems, org charts, taxonomies.
-```
-  label
-  ├── label
-  │   ├── label
-  │   └── label
-  └── label
-```
-Use `line` elements for the trunk and branches, free-floating text for labels.
-
-### Spiral/Cycle (Continuous Loop)
-Elements in sequence with arrow returning to start. Use for: feedback loops, iterative processes, evolution.
-```
-  □ → □
-  ↑     ↓
-  □ ← □
+```text
+Fan-out      Convergence      Cycle           Transformation
+    ↗ ○       ○ ↘             □ → □
+  □ → ○       ○ → □           ↑   ↓           ○○○ → [sort] → □□□
+    ↘ ○       ○ ↗             □ ← □
 ```
 
-### Cloud (Abstract State)
-Overlapping ellipses with varied sizes. Use for: context, memory, conversations, mental states.
-
-### Assembly Line (Transformation)
-Input → Process Box → Output with clear before/after. Use for: transformations, processing, conversion.
-```
-  ○○○ → [PROCESS] → □□□
-  chaos              order
-```
-
-### Side-by-Side (Comparison)
-Two parallel structures with visual contrast. Use for: before/after, options, trade-offs.
-
-### Gap/Break (Separation)
-Visual whitespace or barrier between sections. Use for: phase changes, context resets, boundaries.
-
-### Lines as Structure
-Use lines (type: `line`, not arrows) as primary structural elements instead of boxes:
-- **Timelines**: Vertical or horizontal line with small dots (10-20px ellipses) at intervals, free-floating labels beside each dot
-- **Tree structures**: Vertical trunk line + horizontal branch lines, with free-floating text labels (no boxes needed)
-- **Dividers**: Thin dashed lines to separate sections
-- **Flow spines**: A central line that elements relate to, rather than connecting boxes
-
-```
-Timeline:           Tree:
-  ●─── Label 1        │
-  │                   ├── item
-  ●─── Label 2        │   ├── sub
-  │                   │   └── sub
-  ●─── Label 3        └── item
+```text
+Timeline              Tree
+  ●── Received        account
+  │                   ├── profile
+  ●── Queued          ├── settings
+  │                   │   └── alerts
+  ●── Delivered       └── history
 ```
 
-Lines + free-floating text often creates a cleaner result than boxes + contained text.
+## Shape meaning
 
----
+Use free-standing text for headings, annotations and descriptions. Add a shape when it represents an entity, groups related items or provides a connection target. A container should earn its space even when the text is short.
 
-## Shape Meaning
+| Role | Element |
+| --- | --- |
+| Start, trigger, result or user | Ellipse |
+| Decision | Diamond |
+| Process or service | Rectangle |
+| External system | Dashed rectangle |
+| Data store | Rectangle with a shallow ellipse as a cylinder cap |
+| Queue | Wide, short rectangle |
+| Ownership zone | Light background rectangle with a heading above it |
+| Timeline or connection marker | Small dot about 16px across |
 
-Choose shape based on what it represents—or use no shape at all:
+For standard component dimensions and editable examples, see the [architecture templates](element-templates.md#architecture-element-templates). A gateway can use a wider service shape, for example 200×72.
 
-| Concept Type | Shape | Why |
-|--------------|-------|-----|
-| Labels, descriptions, details | **none** (free-floating text) | Typography creates hierarchy |
-| Section titles, annotations | **none** (free-floating text) | Font size/weight is enough |
-| Markers on a timeline | small `ellipse` (10-20px) | Visual anchor, not container |
-| Start, trigger, input | `ellipse` | Soft, origin-like |
-| End, output, result | `ellipse` | Completion, destination |
-| Decision, condition | `diamond` | Classic decision symbol |
-| Process, action, step | `rectangle` | Contained action |
-| Abstract state, context | overlapping `ellipse` | Fuzzy, cloud-like |
-| Hierarchy node | lines + text (no boxes) | Structure through lines |
+## Arrow semantics
 
-**Rule**: Default to no container. Add shapes only when they carry meaning. Aim for <30% of text elements to be inside containers.
+Use `line` for structural branches, spines and dividers. Use a connector for each interaction so the reader can trace its direction.
 
----
+| Meaning | `strokeStyle` | `endArrowhead` |
+| --- | --- | --- |
+| Synchronous request or ordinary flow | `solid` | `arrow` |
+| Asynchronous message or event | `dashed` | `arrow` |
+| Dependency or reference | `dashed` | `null` |
+| Continuous stream | `solid` | `dot` |
 
-## Color as Meaning
-
-Colors encode information, not decoration. Every color choice should come from [the palette](color-palette.md) — the semantic shape colors, text hierarchy colors, and evidence artifact colors are all defined there.
-
-**Key principles:**
-- Each semantic purpose (start, end, decision, AI, error, etc.) has a specific fill/stroke pair
-- Free-floating text uses color for hierarchy (titles, subtitles, details — each at a different level)
-- Evidence artifacts (code snippets, JSON examples) use their own dark background + colored text scheme
-- Always pair a darker stroke with a lighter fill for contrast
-
-**Do not invent new colors.** If a concept doesn't fit an existing semantic category, use Primary/Neutral or Secondary.
-
----
-
-## Arrow Semantics
-
-Arrows carry meaning beyond just "A connects to B". Use style consistently so a viewer can read the interaction type without a label.
-
-| Arrow Style | `strokeStyle` | `endArrowhead` | Meaning |
-|-------------|--------------|----------------|---------|
-| Solid + filled arrow | `"solid"` | `"arrow"` | Synchronous call / request |
-| Dashed + filled arrow | `"dashed"` | `"arrow"` | Asynchronous message / event |
-| Dashed + no arrowhead | `"dashed"` | `null` | Dependency / reference (no active flow) |
-| Solid + open circle | `"solid"` | `"dot"` | Data stream / continuous flow |
-
-**Rules:**
-- Every arrow must use one of the styles above — do not mix styles arbitrarily.
-- The arrow's `strokeColor` should match the source element's semantic stroke color from the palette.
-- Label arrows only when the interaction name adds meaning not already clear from source/target (e.g. `"POST /orders"`, `"OrderPlaced event"`). Keep labels at 14px.
-
----
+Label a connector when the interaction itself matters, for example `POST /orders` or `OrderPlaced`. Use intermediate waypoints to route around other elements. When binding endpoints, follow the [binding format](json-schema.md#binding-format).
 
 ## Legend
 
-**Architecture diagrams must include a legend.** Viewers should not have to guess what a dashed box, a color, or an arrow style means.
+Include a legend for technical or architecture drawings and whenever you mix connector styles, external boundaries or color-coded zones. Show a small sample of each distinct symbol, line style and zone color with its meaning. Keep the group unboxed in a spare corner. Use a section heading and detail labels.
 
-### When to include a legend
-- Any diagram with more than one arrow style
-- Any diagram with external systems (dashed stroke)
-- Any diagram with color-coded domains or zones
-- Any comprehensive/technical diagram
+## Layout principles
 
-### What the legend must explain
-- Each distinct shape type used (service, database, queue, external system, user)
-- Each arrow style used (sync call, async event, dependency)
-- Each zone color if domain color-coding is used
+Use the [scene grid](json-schema.md#json-structure) for shape positions, dimensions and spacing. Text measurements, centering offsets, curves and optical adjustments may fall between grid lines.
 
-### How to render the legend
-Place it as a group of small examples in a corner of the canvas (bottom-left or bottom-right), away from the main diagram. Use:
-- A small version of each shape (60×32) with a short label beside it (14px free-floating text)
-- A short arrow sample for each arrow style used
-- A section title "Legend" at 20px above the group
+| Spacing | Default |
+| --- | --- |
+| Between sections or zones | At least 80px |
+| Between sibling components | At least 40px |
+| Inside containers or lanes | At least 24px |
+| Connector gap | One grid unit at each bound end |
 
-Do NOT use a container box around the legend — free-floating elements with consistent spacing are cleaner.
+Guide the eye left to right or top to bottom for sequences and radially for hubs. Give the main component extra space or a larger footprint. Keep peers similar in size. Increase gaps for diagrams intended for reduced zoom.
 
----
+Use smooth edges (`roughness: 0`) unless the user wants a hand-drawn look (`1`). Set element opacity to 100. Use a 1px stroke for dividers, 2px for shapes and primary arrows, and 4px sparingly for emphasis.
 
-## Modern Aesthetics
+## Text rules
 
-For clean, professional diagrams:
+Use monospace (`fontFamily: 3`). Left-align free-standing annotations. Center bound labels horizontally and vertically within their parent shapes. Keep Obsidian block markers such as `^s1L` in the Markdown index, outside visible text. Store bindings in the [structural fields](json-schema.md#binding-format).
 
-### Roughness
-- `roughness: 0` — Clean, crisp edges. Use for modern/technical diagrams.
-- `roughness: 1` — Hand-drawn, organic feel. Use for brainstorming/informal diagrams.
+### Font size hierarchy
 
-**Default to 0** for most professional use cases.
+| Role | Size |
+| --- | --- |
+| Diagram title | 36px |
+| Section heading or primary label | 20px |
+| Standard component or secondary label | 16px |
+| Detail, arrow label or legend entry | 14px |
 
-### Stroke Width
-- `strokeWidth: 1` — Thin, elegant. Good for lines, dividers, subtle connections.
-- `strokeWidth: 2` — Standard. Good for shapes and primary arrows.
-- `strokeWidth: 3` — Bold. Use sparingly for emphasis (main flow line, key connections).
-
-### Opacity
-**Always use `opacity: 100` for all elements.** Use color, size, and stroke width to create hierarchy instead of transparency.
-
-### Small Markers Instead of Shapes
-Instead of full shapes, use small dots (10-20px ellipses) as:
-- Timeline markers
-- Bullet points
-- Connection nodes
-- Visual anchors for free-floating text
-
----
-
-## Layout Principles
-
-### Hierarchy Through Scale
-- **Hero**: 300×150 - visual anchor, most important
-- **Primary**: 180×90
-- **Secondary**: 120×60
-- **Small**: 60×40
-
-### Architecture Element Sizes
-
-Standard sizes for common system design components. Consistent sizing signals component importance and makes diagrams scannable.
-
-| Component Type | Width × Height | Label Font | Notes |
-|----------------|---------------|------------|-------|
-| External system / actor | 160×80 | 16px | Dashed stroke to signal external |
-| Service / microservice | 160×72 | 16px | Core building block |
-| API gateway / load balancer | 200×72 | 16px | Wider to suggest breadth |
-| Database / data store | 160×80 | 16px | Use cylinder hint (see templates) |
-| Message queue / event bus | 200×64 | 16px | Wider + thinner to suggest channel |
-| User / client | 80×80 | 14px | Ellipse, not rectangle |
-| Zone / swimlane container | varies | 20px header | Background fill, no visible stroke |
-| Diagram title | — | 36px | Free-floating, top of canvas |
-| Section heading | — | 20px | Free-floating, above its zone |
-
-### Spacing & Grid System
-
-Use the **8-point grid**: all x/y coordinates, widths, heights, and gaps should be multiples of 8 (8, 16, 24, 32, 40, 48, 64, 80…). This creates subconscious visual rhythm and makes diagrams feel intentional rather than randomly placed.
-
-| Spacing Context | Value |
-|-----------------|-------|
-| Between major sections / zones | 80px minimum |
-| Between sibling components (same section) | 40px minimum |
-| Inner padding inside a container/swimlane | 24px |
-| Arrow gap from element edge | 8px (`gap: 8` in binding) |
-| Grid snap unit | 8px |
-
-**Why it matters for exports**: Diagrams rendered to PNG at reduced zoom levels collapse perceived spacing. What looks like adequate whitespace at 100% can feel cramped at 50%. Use the 80/40/24 values as floors, not targets — err toward more space.
-
-### Whitespace = Importance
-The most important element has the most empty space around it (200px+).
-
-### Flow Direction
-Guide the eye: typically left→right or top→bottom for sequences, radial for hub-and-spoke.
-
-### Connections Required
-Position alone doesn't show relationships. If A relates to B, there must be an arrow.
-
----
-
-## Text Rules
-
-**CRITICAL**: The JSON `text` property contains ONLY readable words.
-
-```json
-{
-  "id": "myElement1",
-  "text": "Start",
-  "originalText": "Start"
-}
-```
-
-Settings: `fontFamily: 3`, `textAlign: "center"`, `verticalAlign: "middle"`
-
-### No Element ID References in Text
-
-The `text` and `originalText` fields must contain ONLY human-readable words. Never include:
-- Element ID references like `^s1L`, `^t1`, `^arrow1`
-- Any `^` prefix followed by an element ID
-- Raw binding syntax or internal references
-
-These are element IDs that belong ONLY in structural fields (`id`, `containerId`, `startBinding.elementId`, `endBinding.elementId`, `boundElements[].id`). They must NEVER appear in `text` or `originalText`.
-
-**Self-check after generating each section**: Scan every `"text"` and `"originalText"` value. If any contains `^` followed by alphanumeric characters, it's a leaked element ID — replace it with the actual readable label.
-
-### Font Size Hierarchy
-
-Use consistent font sizes across the diagram to establish visual hierarchy. Never go below 14px — text smaller than that becomes unreadable in PNG exports.
-
-| Tier | Size | Use For |
-|------|------|---------|
-| Title | `36px` | Diagram title, major section headings |
-| Primary | `20px` | Component/service names, key labels |
-| Secondary | `16px` | Sub-labels, supporting element names |
-| Detail | `14px` | Annotations, metadata, arrow labels, legend entries |
-
-**Rule**: A diagram title (36px) should always be one tier larger than the largest label inside a shape. Never mix more than three tiers within a single diagram section — it creates noise rather than hierarchy.
+Use at most three tiers inside a section. If text does not fit, shorten the label, adjust line breaks or enlarge the shape. Keep the smallest text readable at export size.

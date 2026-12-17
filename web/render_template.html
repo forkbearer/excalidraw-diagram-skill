@@ -8,31 +8,30 @@
   </style>
 </head>
 <body>
-  <script type="module">
-    // Only the Python renderer injects export.mjs and supplies a scene.
+  <script src="dependencies.js"></script>
+  <script>
     if (location.hash !== "#render") {
       location.replace("../index.html");
-    } else try {
+    }
+
+    // Playwright intercepts this import with the verified, cached module.
+    async function renderDiagram(data) {
       const { exportScene } = await import("./export.mjs");
-      window.renderDiagram = async (data) => {
-        const svg = await exportScene({ type: "svg", data });
-        document.body.replaceChildren(svg);
-        svg.getBoundingClientRect();
-        await document.fonts.ready;
-        // Keep overflowing text visible for review even when the saved text
-        // dimensions are stale. Do not change the drawing's element geometry.
-        const box = svg.getBBox();
-        const view = svg.viewBox.baseVal;
-        const x = Math.min(view.x, Math.floor(box.x));
-        const y = Math.min(view.y, Math.floor(box.y));
-        const width = Math.max(view.x + view.width, Math.ceil(box.x + box.width)) - x;
-        const height = Math.max(view.y + view.height, Math.ceil(box.y + box.height)) - y;
-        svg.setAttribute("viewBox", [x, y, width, height].join(" "));
-        svg.setAttribute("width", width);
-        svg.setAttribute("height", height);
-      };
-    } catch (error) {
-      window.moduleError = String(error);
+      const svg = await exportScene({ type: "svg", data });
+      document.body.replaceChildren(svg);
+      svg.getBoundingClientRect();
+      await document.fonts.ready;
+      // Keep overflowing text visible for review even when the saved text
+      // dimensions are stale. Do not change the drawing's element geometry.
+      const box = svg.getBBox();
+      const view = svg.viewBox.baseVal;
+      const x = Math.min(view.x, Math.floor(box.x));
+      const y = Math.min(view.y, Math.floor(box.y));
+      const width = Math.max(view.x + view.width, Math.ceil(box.x + box.width)) - x;
+      const height = Math.max(view.y + view.height, Math.ceil(box.y + box.height)) - y;
+      svg.setAttribute("viewBox", [x, y, width, height].join(" "));
+      svg.setAttribute("width", width);
+      svg.setAttribute("height", height);
     }
   </script>
 </body>

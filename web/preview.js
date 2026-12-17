@@ -9,32 +9,32 @@ const message = byId("message");
 // Local file pages cannot import neighboring ES modules. Load pinned bundles
 // independently of the user's file, and verify their bytes before execution.
 const modules = new Map();
-async function download(path, digest) {
-  const response = await fetch("https://esm.sh/" + path, {
+async function download(url, digest) {
+  const response = await fetch(url, {
     credentials: "omit",
     integrity: "sha256-" + digest,
     cache: "force-cache",
     signal: AbortSignal.timeout(120000),
   });
   if (!response.ok) throw new Error(response.statusText);
-  const url = URL.createObjectURL(await response.blob());
+  const blobUrl = URL.createObjectURL(await response.blob());
   try {
-    return await import(url);
+    return await import(blobUrl);
   } finally {
-    URL.revokeObjectURL(url);
+    URL.revokeObjectURL(blobUrl);
   }
 }
 
-function loadModule(path, digest) {
-  if (!modules.has(path)) {
-    const request = download(path, digest).catch(error => {
-      modules.delete(path);
+function loadModule({ url, sha256 }) {
+  if (!modules.has(url)) {
+    const request = download(url, sha256).catch(error => {
+      modules.delete(url);
       console.error(error);
       throw new Error("Couldn’t load the preview library. Check your connection and reopen the file.");
     });
-    modules.set(path, request);
+    modules.set(url, request);
   }
-  return modules.get(path);
+  return modules.get(url);
 }
 
 async function parseScene(file) {
@@ -45,10 +45,7 @@ async function parseScene(file) {
     const [, encoding, body] = blocks[0];
     text = body;
     if (encoding === "compressed-json") {
-      const { decompressFromBase64 } = await loadModule(
-        "lz-string@1.5.0/es2022/lz-string.bundle.mjs",
-        "45LjVVdkqZMwBx3aYDOR298Cpr62j2FVabnSPnRnuMM="
-      );
+      const { decompressFromBase64 } = await loadModule(compressionModule);
       text = decompressFromBase64(body.replace(/\s/g, ""));
     }
   }
@@ -99,10 +96,7 @@ async function openFile(file) {
     const data = await parseScene(file);
     if (current !== generation) return;
     message.textContent = "Loading the preview library (19 MB)…";
-    const { exportScene } = await loadModule(
-      "@excalidraw/utils@0.1.10/es2022/utils.bundle.mjs",
-      "NeHYNopG8caWmHY3heNFWoo9fwQivvNp2jByIpNj4uA="
-    );
+    const { exportScene } = await loadModule(exportModule);
     if (current !== generation) return;
     message.textContent = "Drawing the preview…";
     const svg = await exportScene({ type: "svg", data });

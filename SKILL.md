@@ -7,7 +7,7 @@ description: Create, explain, edit, validate, or compare Excalidraw diagrams. Us
 
 ## Choose the operation
 
-Resolve paths relative to this skill directory. Use absolute paths for the user's files. For setup see [README.md](README.md).
+Resolve paths relative to this skill directory. Use absolute paths for the user's files.
 
 | Request | Start here |
 |---|---|
@@ -22,20 +22,14 @@ For read-only requests, finish after reporting findings. The following design ru
 
 ## Create or redesign a diagram
 
-1. Read the [design principles](references/design-principles.md). Decide how much detail the reader needs and state which topology best shows the main relationship. A pipeline shows order, a fan-out shows distribution, and a tree shows hierarchy. The structure should still make sense with labels hidden.
-2. For technical diagrams, verify API names, formats and behavior. Show concrete evidence such as an actual payload beside the relevant step. Identify illustrative data and assumptions. Keep the overall flow readable at a distance.
-3. Plan the layout using the [visual patterns](references/visual-patterns.md) and [color palette](references/color-palette.md). Use free-standing labels for annotations. Reserve shapes for meaningful components. Use solid arrows for synchronous calls and dashed arrows for asynchronous events. Include a legend for architecture diagrams and mixed styles.
-4. Build the editable scene using the [JSON schema](references/json-schema.md) and [element templates](references/element-templates.md). Use stable IDs, reciprocal text and arrow bindings, and readable labels without embedded block IDs. Work section by section for large diagrams. Keep cross-section bindings current on both ends.
-5. Validate and render the result, then review the [quality checklist](references/design-principles.md#quality-checklist).
+1. Use the [design principles](references/design-principles.md) to choose the level of detail and explain the topology. Verify technical behavior and distinguish real evidence from illustrative examples.
+2. Choose [visual patterns](references/visual-patterns.md) and [palette colors](references/color-palette.md) for the relationships, layout and legend.
+3. Build the editable scene using the [JSON schema](references/json-schema.md) and [element templates](references/element-templates.md). Keep IDs stable and bindings reciprocal. Build [large diagrams](references/design-principles.md#large-diagrams) in sections.
+4. Validate and render the result, then review the [quality checklist](references/design-principles.md#quality-checklist).
 
 ## Validate and render
 
-Run commands from the skill directory. For first-time setup, install [uv](https://docs.astral.sh/uv/) and run the following commands.
-
-```bash
-uv sync --locked
-uv run playwright install chromium
-```
+Run from the skill directory after [setting up the Python tools](README.md#set-up-the-python-tools).
 
 After creating or modifying a drawing, check its structure and export a PNG to a fresh path. Fix new structural errors before rendering. Report pre-existing issues outside the requested change separately.
 

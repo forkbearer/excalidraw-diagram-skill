@@ -44,21 +44,12 @@ The first PNG export downloads the pinned export module from esm.sh, verifies it
 
 ```bash
 python3 scripts/inspect_excalidraw.py examples/system-design.excalidraw
-python3 scripts/inspect_excalidraw.py examples/system-design.excalidraw --element api
 python3 scripts/validate_excalidraw.py examples/simple-flow.excalidraw
 uv run python scripts/compare_excalidraw.py examples/simple-flow.excalidraw examples/obsidian.excalidraw.md
 uv run python scripts/render_excalidraw.py examples/system-design.excalidraw -o preview.png
 ```
 
-To edit an Obsidian drawing, convert to a new native file first. After editing the native scene, use the original note as the template to retain surrounding text and the original encoding. The converter requires fresh output paths.
-
-```bash
-uv run python scripts/convert_excalidraw.py examples/obsidian.excalidraw.md working.excalidraw
-uv run python scripts/convert_excalidraw.py working.excalidraw edited.excalidraw.md --template examples/obsidian.excalidraw.md
-uv run python scripts/validate_excalidraw.py edited.excalidraw.md
-```
-
-The [operations guide](references/operations.md) covers inferred labels, validation diagnostics, comparison rules and Obsidian editing. Connection summaries rely on explicit bindings. Check a preview for hand-drawn connections. See the [context guide](references/context-management.md) for large files and the [system design walkthrough](references/system-design.md) for interview diagrams.
+The [operations guide](references/operations.md) covers inferred labels, validation diagnostics, comparison rules and [Obsidian editing](references/operations.md#obsidian). Connection summaries rely on explicit bindings. Check a preview for hand-drawn connections. See the [context guide](references/context-management.md) for large files and the [system design walkthrough](references/system-design.md) for interview diagrams.
 
 ## Run the tests
 
@@ -66,7 +57,7 @@ The [operations guide](references/operations.md) covers inferred labels, validat
 EXCALIDRAW_RENDER=1 uv run --locked python -m unittest discover -s tests -v
 ```
 
-Omit `EXCALIDRAW_RENDER=1` to skip Chromium. The full suite exercises the CLI from outside the repository, checks the examples, opens the viewer directly from disk and compares PNG exports. The browser tests need access to esm.sh. [GitHub Actions](.github/workflows/tests.yml) runs the suite on pushes and pull requests.
+Omit `EXCALIDRAW_RENDER=1` to skip Chromium. The full suite exercises the CLI from outside the repository, checks the examples, opens the viewer directly from disk and compares PNG exports. The browser tests need access to esm.sh. [GitHub Actions](.github/workflows/tests.yml) runs the suite on pull requests and pushes to `main`.
 
 ## Repository layout
 

@@ -3,6 +3,7 @@
 import json
 import sys
 from collections import defaultdict
+from dataclasses import dataclass
 
 from scene import load, parser, run
 
@@ -33,7 +34,19 @@ def geometry(e):
             yield "zero-size shape"
 
 
-def validate(scene, *, reading=False):
+@dataclass
+class Validation:
+    errors: list[str]
+    group_warnings: list[str]
+    binding_issues: list[str]
+
+    @property
+    def warnings(self):
+        """Readers can use forward links even when the reverse index is stale."""
+        return self.group_warnings + self.binding_issues
+
+
+def validate(scene):
     errors, warnings = [], []
     active, seen = {}, set()
     groups = defaultdict(list)
@@ -123,27 +136,28 @@ def validate(scene, *, reading=False):
                 if (uid, ref) in reverse:
                     errors.append(f"{uid}: duplicate boundElements entry for {ref}")
                 reverse.add((uid, ref))
-    # Read-only consumers use the forward references, even in older exports
-    # whose reverse index has gone stale.
-    binding_issues = warnings if reading else errors
+    binding_issues = []
     for parent, child in sorted(forward - reverse):
         binding_issues.append(f"{parent}: missing boundElements entry for {child}")
     for parent, child in sorted(reverse - forward):
         binding_issues.append(f"{child}: missing binding back to {parent}")
-    return errors, warnings
+    return Validation(errors, warnings, binding_issues)
 
 
-def checked(scene, *, reading=False):
-    errors, warnings = validate(scene, reading=reading)
-    if errors:
-        raise ValueError(f"{len(errors)} structural issue(s), first: {errors[0]}. Run validate_excalidraw.py for details.")
-    return warnings
+def checked(scene):
+    result = validate(scene)
+    if result.errors:
+        raise ValueError(f"{len(result.errors)} structural issue(s), first: {result.errors[0]}. "
+                         "Run validate_excalidraw.py for details.")
+    return result
 
 
 def main():
     args = parser(__doc__).parse_args()
     scene = load(args.input)
-    errors, warnings = validate(scene)
+    result = validate(scene)
+    errors = result.errors + result.binding_issues
+    warnings = result.group_warnings
     if args.json:
         print(json.dumps({"errors": errors, "warnings": warnings}, ensure_ascii=False))
     else:

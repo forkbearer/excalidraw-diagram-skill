@@ -28,7 +28,7 @@ def endpoints(e):
 
 
 def summarize(scene):
-    warnings = checked(scene, reading=True)
+    warnings = checked(scene).warnings
     elements = scene.elements
     links = [e for e in elements if e["type"] == "arrow" or
              (e["type"] == "line" and any(endpoints(e)))]
@@ -88,8 +88,12 @@ def summarize(scene):
                 connections=connections, notes=[dict(id=e["id"], text=e["text"]) for e in notes])
 
 
+def normalized(text):
+    return " ".join(text.split())
+
+
 def compact(text, limit=90):
-    text = " ".join(text.split())
+    text = normalized(text)
     return text if len(text) <= limit else text[:limit - 1] + "…"
 
 
@@ -114,9 +118,10 @@ def report(summary):
     print("Components:")
     for node in summary["components"]:
         uid = node["id"]
-        names[uid] = compact(node["label"]) or uid
+        label = compact(node["label"])
+        names[uid] = label or uid
         suffix = " [inferred]" if node["inferred"] else ""
-        print(f"  {uid} ({node['type']}) {compact(node['label'])}{suffix}")
+        print(f"  {uid} ({node['type']}) {label}{suffix}")
     print("Connections:")
     for edge in summary["connections"]:
         print(f"  {edge['id']}  {compact(connection_text(edge, names), 230)}")
