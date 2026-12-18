@@ -1,132 +1,72 @@
 # Excalidraw Diagram Skill
 
-A coding agent skill for creating, understanding, editing and comparing Excalidraw diagrams. It supports native `.excalidraw` and `.excalidraw.json` files as well as plain and compressed Obsidian `.excalidraw.md` drawings.
-
-### Preview a drawing in your browser
-
-1. Clone or download and unzip the repository. Keep the `references` folder next to [index.html](index.html).
-2. Double-click `index.html` in the checkout. Opening `references/render_template.html` also takes you to the viewer.
-3. Choose a file or drop it anywhere on the page. Use **+** and **−** to zoom, drag to pan, and select **Fit** to see the whole drawing.
-
-The viewer reads files locally and needs no server, Python installation or build step. It downloads the pinned Excalidraw library from esm.sh on first use (about 19 MB) and LZ-String for compressed notes. Subsequent loads depend on the browser cache. The browser does not upload your drawing. Images stored separately in an Obsidian vault need to be embedded in the drawing to appear. The viewer is read-only.
-
-Compatible with any coding agent that supports skills. For agents that read from `.claude/skills/` (like [Claude Code](https://docs.anthropic.com/en/docs/claude-code) and [OpenCode](https://github.com/nicepkg/OpenCode)), just drop it in and go.
-
----
+Create, explain, edit and compare Excalidraw drawings with a coding agent. You can also preview files directly in a browser or run the Python tools independently. The skill supports native `.excalidraw`, `.excalidraw.json` and both plain and compressed Obsidian `.excalidraw.md` drawings.
 
 Based on the [original diagram creation skill by coleam00](https://github.com/coleam00/excalidraw-diagram-skill).
 
-### What Makes This Different
+## Preview a drawing
 
-- **Diagrams that argue, not display.** Every shape/group of shapes mirrors the concept it represents — fan-outs for one-to-many, timelines for sequences, convergence for aggregation. No uniform card grids.
-- **Evidence artifacts.** Technical diagrams include real code snippets and actual JSON payloads.
-- **Built-in visual validation.** A Playwright-based render pipeline lets the agent see its own output, catch layout issues (overlapping text, misaligned arrows, unbalanced spacing), and fix them in a loop before delivering.
-- **Brand-customizable.** All colors and brand styles live in a single file (`references/color-palette.md`). Swap it out and every diagram follows your palette.
+1. Clone or download and unzip this repository. Keep the `web/` folder next to [index.html](index.html).
+2. Double-click `index.html` on your computer. No server, Python installation or build step is needed.
+3. Choose a file or drop it on the page. Use **+** and **−** to zoom, drag to pan and select **Fit** to see the whole drawing.
 
-### Installation
+Try the [publishing flow](examples/simple-flow.excalidraw), the [webhook delivery architecture](examples/system-design.excalidraw) or the [same publishing flow in a compressed Obsidian note](examples/obsidian.excalidraw.md).
 
-Clone or download this repo, then copy it into your project's `.claude/skills/` directory:
+The read-only viewer keeps drawings on your device. It downloads the pinned Excalidraw library from esm.sh on first use (about 19 MB) and LZ-String for compressed notes. Later loads depend on the browser cache. Embed images in your drawing if they are stored separately in an Obsidian vault.
+
+## Install the agent skill
+
+For agents that read `.claude/skills/`, run these commands from your project directory. For other agents, clone into their skills directory under the name `excalidraw-diagram`.
 
 ```bash
-git clone https://github.com/forkbearer/excalidraw-diagram-skill.git
-cp -r excalidraw-diagram-skill .claude/skills/excalidraw-diagram
+git clone https://github.com/forkbearer/excalidraw-diagram-skill.git .claude/skills/excalidraw-diagram
+cd .claude/skills/excalidraw-diagram
 ```
 
-### Setup
+Keep the whole checkout together. [SKILL.md](SKILL.md) routes requests to the relevant guides and scripts. For example, ask your agent to explain the retry path in a drawing, add a cache while preserving layout, or compare two versions of a payment flow.
 
-The scripts use Python 3.11 or newer. Native JSON inspection, comparison, validation and plain Markdown conversion use only the standard library. The included uv project supplies LZ-String for compressed Obsidian notes and Playwright for rendering. PNG previews use Chromium. The first render downloads a pinned Excalidraw export module from esm.sh, checks its SHA-256 digest and caches it under `~/.cache/excalidraw-diagram`.
+For new diagrams, the agent chooses a layout that shows the main relationship, adds concrete technical examples where useful, then renders and reviews the drawing. Customize the [color palette](references/color-palette.md) to match your brand.
 
-The skill includes a render pipeline that lets the agent visually validate its diagrams. There are two ways to set it up:
+## Set up the Python tools
 
-**Option A: Ask your coding agent (easiest)**
-
-Just tell your agent: *"Set up the Excalidraw diagram skill renderer by following the instructions in SKILL.md."* It will run the commands for you.
-
-**Option B: Manual**
+Run all commands below from the repository root. Python 3.11+ is enough for native files and uncompressed Markdown. Install [uv](https://docs.astral.sh/uv/) for the locked environment with LZ-String and Playwright. PNG export and browser tests also need Chromium.
 
 ```bash
-cd .claude/skills/excalidraw-diagram/references
-uv sync
+uv sync --locked
 uv run playwright install chromium
 ```
 
-### Usage
+The first PNG export downloads the pinned export module from esm.sh, verifies its SHA-256 digest and caches it under `~/.cache/excalidraw-diagram`.
 
-Ask your coding agent to create a diagram:
+**Upgrading an existing checkout?** Run setup again from the root. Remove `--project references` from previous commands, use `scripts/render_excalidraw.py` for PNG export and open the root `index.html` for interactive previews.
 
-> "Create an Excalidraw diagram showing how the AG-UI protocol streams events from an AI agent to a frontend UI"
-
-The skill handles the rest — concept mapping, layout, JSON generation, rendering, and visual validation.
-
-For existing files, try “Explain the retry path in checkout.excalidraw”, “Add a cache to this diagram and preserve its layout”, or “Compare the two versions and list changes to the payment flow”.
-
-### Command-line tools
-
-Run these examples from the repository root. Replace the example filenames with your own paths.
+## Try the commands
 
 ```bash
-python3 scripts/inspect_excalidraw.py design.excalidraw
-python3 scripts/inspect_excalidraw.py design.excalidraw --element api
-python3 scripts/validate_excalidraw.py design.excalidraw
-python3 scripts/compare_excalidraw.py before.excalidraw after.excalidraw
-uv run --project references python scripts/convert_excalidraw.py note.excalidraw.md working.excalidraw
-uv run --project references python scripts/convert_excalidraw.py working.excalidraw edited.excalidraw.md --template note.excalidraw.md
-uv run --project references python references/render_excalidraw.py edited.excalidraw.md -o preview.png
+python3 scripts/inspect_excalidraw.py examples/system-design.excalidraw
+python3 scripts/validate_excalidraw.py examples/simple-flow.excalidraw
+uv run python scripts/compare_excalidraw.py examples/simple-flow.excalidraw examples/obsidian.excalidraw.md
+uv run python scripts/render_excalidraw.py examples/system-design.excalidraw -o preview.png
 ```
 
-The [operations guide](references/operations.md) explains comparison rules, inferred labels, validation diagnostics and the Obsidian editing workflow. Read-only summaries use explicit endpoint bindings. Check a preview for connections drawn by hand. The [context guide](references/context-management.md) covers large files and optional subagent review. For interview diagrams see the [system design walkthrough](references/system-design.md).
+The [operations guide](references/operations.md) covers inferred labels, validation diagnostics, comparison rules and [Obsidian editing](references/operations.md#obsidian). Connection summaries rely on explicit bindings. Check a preview for hand-drawn connections. See the [context guide](references/context-management.md) for large files and the [system design walkthrough](references/system-design.md) for interview diagrams.
 
-### Run the workflow tests
-
-From the repository root after setup, run the following command to include Chromium previews.
+## Run the tests
 
 ```bash
-EXCALIDRAW_RENDER=1 uv run --project references python -m unittest discover -s tests -v
+EXCALIDRAW_RENDER=1 uv run --locked python -m unittest discover -s tests -v
 ```
 
-Omit `EXCALIDRAW_RENDER=1` to skip the browser tests. The suite builds temporary drawings from the included templates and exercises the CLI from outside the repository. The browser tests open the viewer directly from disk, load its dependencies from esm.sh, and check PNG export.
+Omit `EXCALIDRAW_RENDER=1` to skip Chromium. The full suite exercises the CLI from outside the repository, checks the examples, opens the viewer directly from disk and compares PNG exports. The browser tests need access to esm.sh. [GitHub Actions](.github/workflows/tests.yml) runs the suite on pull requests and pushes to `main`.
 
-### Customize Colors
+## Repository layout
 
-Edit `references/color-palette.md` to match your brand. Everything else in the skill is universal design methodology.
-
-### File Structure
-
-```
-excalidraw-diagram/
-  index.html                        # Open directly in a browser to preview drawings
-  SKILL.md                          # Operation selection and design methodology
-  scripts/
-    scene.py                        # Shared native and Markdown reader
-    inspect_excalidraw.py           # Labels, relationships and selected elements
-    compare_excalidraw.py           # Component, connection and text differences
-    validate_excalidraw.py          # Geometry and reference checks
-    convert_excalidraw.py           # Native JSON and Obsidian conversion
-  references/
-    preview.js                       # File loading, rendering and zoom controls
-    preview.css                      # Browser viewer layout
-    operations.md                   # Existing diagram workflows
-    context-management.md           # Large files and optional delegation
-    system-design.md                # Interview and high-level design prompts
-    color-palette.md                # Brand colors (edit this to customize)
-    element-templates.md            # JSON templates for each element type
-    json-schema.md                  # Excalidraw JSON format reference
-    render_excalidraw.py            # Render .excalidraw to PNG
-    render_template.html            # Browser template for rendering
-    pyproject.toml                  # Playwright and LZ-String
-```
-
----
-
-## Template notes
-
-### Fixed: Text inside circles is now centered
-
-Text placed inside ellipses/circles was aligning to the top-left instead of the center. The root cause was that the ellipse template had no `boundElements` and the text had no `containerId`, so the agent was using the free-floating text template (which defaults to `textAlign: left`, `verticalAlign: top`) and just visually overlaying it on the circle.
-
-**Fix:** Added a proper ellipse-with-text template to `references/element-templates.md` that:
-- Sets `boundElements` on the ellipse to reference the text element
-- Sets `containerId` on the text to reference the ellipse
-- Uses `textAlign: center` and `verticalAlign: middle`
-
-This matches the binding pattern already in place for rectangles.
+| Path | Contents |
+| --- | --- |
+| [SKILL.md](SKILL.md) | Agent instructions and workflow selection |
+| [references/](references/) | [Design principles](references/design-principles.md), [visual patterns](references/visual-patterns.md), [schema](references/json-schema.md), [templates](references/element-templates.md) and workflow guides |
+| [scripts/](scripts/) | Shared scene reader and commands to inspect, validate, compare, convert and render drawings |
+| [index.html](index.html) and [web/](web/) | Viewer entry point, styles, JavaScript and headless rendering template |
+| [examples/](examples/) | Editable native drawings and compressed Obsidian example |
+| [tests/](tests/) | CLI, renderer and viewer tests with shared fixtures |
+| [pyproject.toml](pyproject.toml) and [uv.lock](uv.lock) | Python requirements and locked dependencies |

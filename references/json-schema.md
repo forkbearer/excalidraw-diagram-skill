@@ -1,14 +1,34 @@
 # Excalidraw JSON Schema
 
+## JSON Structure
+
+```json
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "https://excalidraw.com",
+  "elements": [],
+  "appState": {
+    "viewBackgroundColor": "transparent",
+    "gridSize": 8
+  },
+  "files": {}
+}
+```
+
+Populate `elements` using the [element templates](element-templates.md) before validating a scene.
+
+See the [layout guide](visual-patterns.md#layout-principles) for spacing and the [palette](color-palette.md#background) for background choices.
+
 ## Element Types
 
 | Type | Use For |
 |------|---------|
 | `rectangle` | Processes, actions, components |
-| `ellipse` | Entry/exit points, external systems |
+| `ellipse` | Entry/exit points, users and markers |
 | `diamond` | Decisions, conditionals |
 | `arrow` | Connections between shapes |
-| `text` | Labels inside shapes |
+| `text` | Free-standing and bound labels |
 | `line` | Non-arrow connections |
 | `frame` | Grouping containers |
 
@@ -27,7 +47,7 @@ All elements share these:
 | `fillStyle` | string | "solid", "hachure", "cross-hatch" |
 | `strokeWidth` | number | 1, 2, or 4 |
 | `strokeStyle` | string | "solid", "dashed", "dotted" |
-| `roughness` | number | 0 (smooth), 1 (default), 2 (rough) |
+| `roughness` | number | 0 (smooth), 1 (hand-drawn), 2 (rough) |
 | `opacity` | number | 0-100 |
 | `seed` | number | Random seed for roughness |
 
@@ -36,9 +56,9 @@ All elements share these:
 | Property | Description |
 |----------|-------------|
 | `text` | The display text |
-| `originalText` | Same as text |
-| `fontSize` | Size in pixels (16-20 recommended) |
-| `fontFamily` | 3 for monospace (use this) |
+| `originalText` | Source label before automatic wrapping |
+| `fontSize` | Size in pixels from the [type scale](visual-patterns.md#font-size-hierarchy) |
+| `fontFamily` | Numeric font identifier |
 | `textAlign` | "left", "center", "right" |
 | `verticalAlign` | "top", "middle", "bottom" |
 | `containerId` | ID of parent shape |
@@ -47,7 +67,7 @@ All elements share these:
 
 | Property | Description |
 |----------|-------------|
-| `points` | Array of [x, y] coordinates |
+| `points` | Array of [x, y] offsets from the connector origin |
 | `startBinding` | Connection to start shape |
 | `endBinding` | Connection to end shape |
 | `startArrowhead` | null, "arrow", "bar", "dot", "triangle" |
@@ -59,13 +79,12 @@ All elements share these:
 {
   "elementId": "shapeId",
   "focus": 0,
-  "gap": 2
+  "gap": 8
 }
 ```
 
+Each bound endpoint points to a shape by ID. On that shape, add an entry with the connector’s ID and type to `boundElements`. For bound text, set its `containerId` and add the corresponding text entry to the parent. Keep existing entries for other elements.
+
 ## Rectangle Roundness
 
-Add for rounded corners:
-```json
-"roundness": { "type": 3 }
-```
+For a rounded rectangle, add `"roundness": { "type": 3 }`.

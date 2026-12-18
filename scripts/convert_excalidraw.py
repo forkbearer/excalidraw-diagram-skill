@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 from scene import codec, load, run
-from validate_excalidraw import checked, validate
+from validate_excalidraw import checked
 
 
 def text_index(scene):
@@ -100,14 +100,15 @@ def main():
     cli.add_argument("--encoding", choices=("json", "compressed-json"), help="Markdown drawing encoding")
     args = cli.parse_args()
     scene = load(args.input)
-    for warning in checked(scene, reading=True):
+    result = checked(scene)
+    for warning in result.warnings:
         print("Warning:", warning, file=sys.stderr)
     if args.output.suffix.lower() == ".md":
         template = scene if scene.note else None
         if args.template:
             template = load(args.template)
-            checked(template, reading=True)
-            new_errors = set(validate(scene)[0]) - set(validate(template)[0])
+            baseline = checked(template)
+            new_errors = set(result.binding_issues) - set(baseline.binding_issues)
             if new_errors:
                 raise ValueError(sorted(new_errors)[0])
         output = markdown(scene, template, args.encoding)

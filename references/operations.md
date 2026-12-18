@@ -1,6 +1,6 @@
 # Working with Excalidraw files
 
-Run these commands from the skill directory. Replace example paths with the actual files. Python 3.11+ works directly for native scenes and uncompressed notes. Use `uv run --project references python` in place of `python3` for compressed notes or rendering. All readers accept `.excalidraw`, `.excalidraw.json` and Obsidian `.excalidraw.md`.
+Run these commands from the skill directory. Replace example paths with the actual files. For compressed notes or rendering, [set up the Python tools](../README.md#set-up-the-python-tools) and use `uv run python` in place of `python3`.
 
 ## Understand
 
@@ -21,7 +21,7 @@ Use `--json` for full labels, element IDs, attached label IDs, notes and warning
 2. Inspect the target, its labels, incident arrows and neighboring shapes. Preserve element order, IDs, groups, frames, custom data, embedded files, styling and unrelated content. Use the original coordinate system.
 3. For a rename, update `text`, `originalText` and any `rawText` consistently. Preserve deliberate wrapping and markup. For a move, update bound text geometry and arrow points as needed. Points are relative to the arrow origin.
 4. For a new connection, update the arrow's endpoint bindings and both shapes' `boundElements`. For a label, pair its `containerId` with a reciprocal text entry. Remove obsolete reverse entries on reconnect or deletion. See [the schema](json-schema.md) and [templates](element-templates.md).
-5. Validate and inspect the rendered result using the main skill's render loop. Compare the original and edited scenes if the change could affect other flows. Report the saved path and any unresolved issues.
+5. Validate and inspect the rendered result using the [render loop](../SKILL.md#validate-and-render). Compare the original and edited scenes if the change could affect other flows. Report the saved path and any unresolved issues.
 
 ## Validate
 
@@ -31,7 +31,7 @@ python3 scripts/validate_excalidraw.py design.excalidraw --json
 
 Checks include unique IDs, finite geometry, line points, group membership, frame references, missing or deleted targets and reciprocal text and arrow bindings. Groups are shared IDs, so a single remaining member is a warning. A horizontal or vertical connector may have a zero dimension. Unbound endpoints are legal.
 
-Exit status 1 indicates errors. Warnings alone succeed. Omit `--json` for human-readable results. Malformed input and I/O errors go to stderr. Inspection, comparison and previews tolerate stale reciprocal entries and warn, relying on explicit forward links. The validator does not check visual collisions or the full Excalidraw schema.
+Exit status 1 indicates errors. Warnings alone succeed. Omit `--json` for human-readable results. Malformed input and I/O errors go to stderr. The CLI summary, comparison and PNG renderer warn about stale reciprocal entries, relying on explicit forward links. The validator does not check visual collisions or the full Excalidraw schema.
 
 ## Compare
 
@@ -48,18 +48,18 @@ The report includes component type and label changes, added or removed connectio
 The converter reads the fenced `json` or `compressed-json` block under a Drawing heading. The embedded drawing supplies the scene. The Markdown text index can contain raw markup or unwrapped text. External vault attachments are not resolved. Prefer an original note as the template so links and surrounding text survive.
 
 ```bash
-uv run --project references python scripts/convert_excalidraw.py original.excalidraw.md working.excalidraw
+uv run python scripts/convert_excalidraw.py examples/obsidian.excalidraw.md working.excalidraw
 ```
 
 Edit and validate the working scene, then produce a new note using the original template.
 
 ```bash
-uv run --project references python scripts/convert_excalidraw.py working.excalidraw edited.excalidraw.md --template original.excalidraw.md
-uv run --project references python scripts/validate_excalidraw.py edited.excalidraw.md
+uv run python scripts/convert_excalidraw.py working.excalidraw edited.excalidraw.md --template examples/obsidian.excalidraw.md
+uv run python scripts/validate_excalidraw.py edited.excalidraw.md
 ```
 
-The template retains frontmatter, surrounding Markdown and drawing encoding. Changed text blocks must match the template's old text and ID. If they diverge, reconcile the note before editing. New notes default to plain JSON. Use `--encoding compressed-json` to compress, or `--encoding json` to decompress. Conversion always writes a new path. Inspect the final note and preview before replacing an original.
+The template retains frontmatter, surrounding Markdown and drawing encoding. Conversion accepts pre-existing reciprocal binding issues in the template and rejects newly introduced ones. Changed text blocks must match the template's old text and ID. If they diverge, reconcile the note before editing. New notes default to plain JSON. Use `--encoding compressed-json` to compress, or `--encoding json` to decompress. Conversion always writes a new path. Inspect the final note and preview before replacing an original.
 
 ```bash
-uv run --project references python scripts/convert_excalidraw.py design.excalidraw new.excalidraw.md --encoding compressed-json
+uv run python scripts/convert_excalidraw.py design.excalidraw new.excalidraw.md --encoding compressed-json
 ```

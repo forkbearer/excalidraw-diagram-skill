@@ -24,7 +24,7 @@ Show the boundary with one concrete operation and a small request or response. F
 
 ## 4. Architecture
 
-Choose the dominant topology from the main skill. Give each component a responsibility that serves a requirement. Show who owns durable state, where trust boundaries matter, and where acknowledgements are issued. Add a queue, cache, replica or separate service only when the design calls for it.
+Choose the dominant topology from the [topology table](design-principles.md#topology-reference). Give each component a responsibility that serves a requirement. Show who owns durable state, where trust boundaries matter, and where acknowledgements are issued. Add a queue, cache, replica or separate service only when the design calls for it.
 
 ## 5. Data flow
 

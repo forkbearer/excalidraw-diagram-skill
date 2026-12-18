@@ -1,0 +1,338 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "https://excalidraw.com",
+  "elements": [
+    {
+      "type": "text",
+      "id": "title",
+      "x": 0,
+      "y": 0,
+      "width": 373,
+      "height": 45,
+      "text": "Publishing a post",
+      "originalText": "Publishing a post",
+      "fontSize": 36,
+      "fontFamily": 3,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "strokeColor": "#3b82f6",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "angle": 0,
+      "seed": 1117,
+      "version": 1,
+      "versionNonce": 1124,
+      "isDeleted": false,
+      "groupIds": [],
+      "boundElements": null,
+      "link": null,
+      "locked": false,
+      "containerId": null,
+      "lineHeight": 1.25
+    },
+    {
+      "type": "ellipse",
+      "id": "draft",
+      "x": 0,
+      "y": 80,
+      "width": 112,
+      "height": 112,
+      "strokeColor": "#fdba74",
+      "backgroundColor": "#ffedd5",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "angle": 0,
+      "seed": 2234,
+      "version": 1,
+      "versionNonce": 2241,
+      "isDeleted": false,
+      "groupIds": [],
+      "boundElements": [
+        {
+          "id": "draft-text",
+          "type": "text"
+        },
+        {
+          "id": "draft-to-review",
+          "type": "arrow"
+        }
+      ],
+      "link": null,
+      "locked": false
+    },
+    {
+      "type": "text",
+      "id": "draft-text",
+      "x": 31.5,
+      "y": 126.0,
+      "width": 49,
+      "height": 20,
+      "text": "Draft",
+      "originalText": "Draft",
+      "fontSize": 16,
+      "fontFamily": 3,
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "strokeColor": "#374151",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "angle": 0,
+      "seed": 3351,
+      "version": 1,
+      "versionNonce": 3358,
+      "isDeleted": false,
+      "groupIds": [],
+      "boundElements": null,
+      "link": null,
+      "locked": false,
+      "containerId": "draft",
+      "lineHeight": 1.25
+    },
+    {
+      "type": "rectangle",
+      "id": "review",
+      "x": 208,
+      "y": 96,
+      "width": 160,
+      "height": 80,
+      "strokeColor": "#93c5fd",
+      "backgroundColor": "#dbeafe",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "angle": 0,
+      "seed": 4468,
+      "version": 1,
+      "versionNonce": 4475,
+      "isDeleted": false,
+      "groupIds": [],
+      "boundElements": [
+        {
+          "id": "review-text",
+          "type": "text"
+        },
+        {
+          "id": "draft-to-review",
+          "type": "arrow"
+        },
+        {
+          "id": "review-to-publish",
+          "type": "arrow"
+        }
+      ],
+      "link": null,
+      "locked": false,
+      "roundness": {
+        "type": 3
+      }
+    },
+    {
+      "type": "text",
+      "id": "review-text",
+      "x": 258.5,
+      "y": 126.0,
+      "width": 59,
+      "height": 20,
+      "text": "Review",
+      "originalText": "Review",
+      "fontSize": 16,
+      "fontFamily": 3,
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "strokeColor": "#374151",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "angle": 0,
+      "seed": 5585,
+      "version": 1,
+      "versionNonce": 5592,
+      "isDeleted": false,
+      "groupIds": [],
+      "boundElements": null,
+      "link": null,
+      "locked": false,
+      "containerId": "review",
+      "lineHeight": 1.25
+    },
+    {
+      "type": "ellipse",
+      "id": "publish",
+      "x": 464,
+      "y": 80,
+      "width": 112,
+      "height": 112,
+      "strokeColor": "#6ee7b7",
+      "backgroundColor": "#d1fae5",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "angle": 0,
+      "seed": 6702,
+      "version": 1,
+      "versionNonce": 6709,
+      "isDeleted": false,
+      "groupIds": [],
+      "boundElements": [
+        {
+          "id": "publish-text",
+          "type": "text"
+        },
+        {
+          "id": "review-to-publish",
+          "type": "arrow"
+        }
+      ],
+      "link": null,
+      "locked": false
+    },
+    {
+      "type": "text",
+      "id": "publish-text",
+      "x": 486.0,
+      "y": 126.0,
+      "width": 68,
+      "height": 20,
+      "text": "Publish",
+      "originalText": "Publish",
+      "fontSize": 16,
+      "fontFamily": 3,
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "strokeColor": "#374151",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "angle": 0,
+      "seed": 7819,
+      "version": 1,
+      "versionNonce": 7826,
+      "isDeleted": false,
+      "groupIds": [],
+      "boundElements": null,
+      "link": null,
+      "locked": false,
+      "containerId": "publish",
+      "lineHeight": 1.25
+    },
+    {
+      "type": "arrow",
+      "id": "draft-to-review",
+      "x": 120,
+      "y": 136.0,
+      "width": 80,
+      "height": 0,
+      "strokeColor": "#fdba74",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "angle": 0,
+      "seed": 8936,
+      "version": 1,
+      "versionNonce": 8943,
+      "isDeleted": false,
+      "groupIds": [],
+      "boundElements": null,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          80,
+          0
+        ]
+      ],
+      "startBinding": {
+        "elementId": "draft",
+        "gap": 8,
+        "focus": 0
+      },
+      "endBinding": {
+        "elementId": "review",
+        "gap": 8,
+        "focus": 0
+      },
+      "startArrowhead": null,
+      "endArrowhead": "arrow"
+    },
+    {
+      "type": "arrow",
+      "id": "review-to-publish",
+      "x": 376,
+      "y": 136.0,
+      "width": 80,
+      "height": 0,
+      "strokeColor": "#93c5fd",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "angle": 0,
+      "seed": 10053,
+      "version": 1,
+      "versionNonce": 10060,
+      "isDeleted": false,
+      "groupIds": [],
+      "boundElements": null,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          80,
+          0
+        ]
+      ],
+      "startBinding": {
+        "elementId": "review",
+        "gap": 8,
+        "focus": 0
+      },
+      "endBinding": {
+        "elementId": "publish",
+        "gap": 8,
+        "focus": 0
+      },
+      "startArrowhead": null,
+      "endArrowhead": "arrow"
+    }
+  ],
+  "appState": {
+    "viewBackgroundColor": "transparent",
+    "gridSize": 8
+  },
+  "files": {}
+}
