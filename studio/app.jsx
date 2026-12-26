@@ -1,3 +1,4 @@
+import { Workspace, hosted, apiHeaders, cloud } from "./workspace";
 import {
   appendVersions,
   restored,
@@ -373,7 +374,9 @@ function App() {
   async function importProject(file) {
     if (!file) return;
     try {
-      const data = readBackup(await file.text());
+      const data = readBackup(
+        typeof file === "string" ? file : await file.text(),
+      );
       let name = data.project.name,
         suffix = 1;
       while (all.some((i) => nameKey(i.name) === nameKey(name)))
@@ -391,6 +394,20 @@ function App() {
       item.name.toLowerCase().replace(/[^a-z0-9]+/g, "-") + ".foundry.json",
       JSON.stringify(backup(current, runs)),
     );
+  }
+  async function uploadSnapshot() {
+    try {
+      const current = snapshot();
+      current.approved = active;
+      const result = await cloud("", backup(current, runs));
+      toast(
+        result.approved
+          ? "Approved snapshot saved to cloud"
+          : "Draft snapshot saved to cloud",
+      );
+    } catch (e) {
+      alert(e.message);
+    }
   }
   function compare() {
     const elements = boardElements(versions, convertToExcalidrawElements);
@@ -689,7 +706,7 @@ function App() {
     busySet(
       lookup
         ? "Checking documentation and Wikipedia…"
-        : "Drawing three variations with local AI…",
+        : "Drawing three variations…",
     );
     fail("");
     try {
@@ -710,7 +727,7 @@ function App() {
           };
       const response = await fetch("/api/" + kind, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: apiHeaders(),
         body: JSON.stringify(payload),
       });
       const result = await response.json();
@@ -949,6 +966,11 @@ function App() {
             </div>
             <div className="between projects">
               <h3>Project history</h3>
+              {hosted && (
+                <button className="text" onClick={() => M("cloud")}>
+                  Cloud workspace
+                </button>
+              )}
               <label className="upload">
                 <Upload />
                 Import backup
@@ -1234,6 +1256,11 @@ function App() {
                     }
                   </h2>
                   {issue && <p role="alert">{issue}</p>}
+                  {hosted && [1, 2, 4].includes(stage) && (
+                    <button className="text" onClick={() => M("cloud")}>
+                      Cloud workspace
+                    </button>
+                  )}
                   {stage === 0 && (
                     <>
                       <h4>Component</h4>
@@ -1391,7 +1418,7 @@ function App() {
                       </label>
                       <small>
                         Analysis runs in your browser. Only the measurements
-                        enter the local AI brief.
+                        enter the AI brief.
                       </small>
                     </>
                   )}
@@ -1404,8 +1431,8 @@ function App() {
                       {aiButton}
                       <p>
                         Uses the brief, selected form and{" "}
-                        {selectedSources.length} web sources locally with
-                        Ollama.
+                        {selectedSources.length} web sources with{" "}
+                        {hosted ? "Cloudflare Workers AI" : "local Ollama"}.
                       </p>
                       {Object.entries({
                         purpose: "Why it exists",
@@ -1545,6 +1572,21 @@ function App() {
                       <button className="outline wide" onClick={exportProject}>
                         Export project backup
                       </button>
+                      {hosted && (
+                        <>
+                          <button
+                            className="outline wide"
+                            onClick={uploadSnapshot}
+                          >
+                            Save cloud snapshot
+                          </button>
+                          <p>
+                            Uploads the current version history and related
+                            runs. Only the selected approved version is
+                            available to the skill.
+                          </p>
+                        </>
+                      )}
                       <button
                         disabled={v.status === "rejected"}
                         className="primary wide"
@@ -1626,6 +1668,9 @@ function App() {
                 catalog={catalog}
                 Preview={Preview}
               />
+            )}
+            {modal === "cloud" && (
+              <Workspace load={importProject} close={() => M("")} />
             )}
             {modal === "versions" && (
               <>

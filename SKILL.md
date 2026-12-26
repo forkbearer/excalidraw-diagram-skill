@@ -5,6 +5,10 @@ description: Create, explain, edit, validate, or compare Excalidraw diagrams. Us
 
 # Excalidraw Diagrams
 
+## Reuse approved Foundry icons
+
+Run `python3 scripts/foundry_icons.py` from this skill directory to list bundled designs. When the user requests their connected workspace library, add `--cloud` to include the latest approved snapshots. Use `--icon "Redis" --output /path/to/new.excalidraw` to retrieve a drawing. The helper reads the local workspace key without printing it. Never include credentials in a drawing or command argument. Drafts remain excluded.
+
 ## Choose the operation
 
 Resolve paths relative to this skill directory. Use absolute paths for the user's files.

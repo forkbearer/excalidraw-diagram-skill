@@ -4,6 +4,26 @@ Create, explain, edit and compare Excalidraw drawings with a coding agent. You c
 
 Based on the [original diagram creation skill by coleam00](https://github.com/coleam00/excalidraw-diagram-skill).
 
+## Hosted Icon Foundry
+
+[Open Icon Foundry](https://forkbearer-icon-foundry.samareddyofficial.workers.dev/). The public site supports browsing, manual design, comparison and file export. **Cloud workspace** accepts the workspace key for live research, hosted generation and private snapshots. This is a single shared workspace. Everyone with the key can read and add snapshots. Disconnect clears the tab’s key. Browser drafts persist on that device.
+
+**Output → Save cloud snapshot** explicitly uploads a copy of the project and related runs to Cloudflare D1. Each save creates a new snapshot (maximum 1,800,000 bytes). Select a snapshot in **Cloud workspace** to open an independent local draft. Existing browser data is never automatically uploaded. Hosted generation sends the brief, included source text and measurements to Workers AI. Use the local service below for Ollama.
+
+The installed skill can run `python3 scripts/foundry_icons.py --cloud` to list bundled icons and the latest approved snapshot per name. Add `--icon "Redis" --output redis.excalidraw` to retrieve a new file. The helper uses the workspace key in `~/.config/icon-foundry/access-key`. Without `--cloud`, it reads only bundled files.
+
+### Deployment
+
+The frontend is a static esbuild bundle. The Worker serves the same-origin API and uses the same design engine as the Node server. For a separate deployment, change the Worker name, create your own D1 database, update its binding in `studio/wrangler.jsonc`, and point the skill helper and hosted smoke test to that trusted deployment. Use Wrangler from `studio/` with the intended Cloudflare account. The checked-in configuration targets the live service.
+
+1. Run `npm ci && npm run build` from a clean checkout.
+2. Apply `wrangler d1 execute forkbearer-icon-foundry --remote --file=schema.sql` once for the configured database.
+3. Review `wrangler deploy --dry-run`, then deploy with `wrangler deploy`. The API denies access until a key is configured.
+4. Set a strong random secret using `wrangler secret put ACCESS_KEY` and keep the matching local file private (mode 600). Never commit the key. Rotate it by updating both locations.
+5. Run `.venv/bin/python studio/hosted_smoke.py` from the repository root to test live research, Workers AI, saving a private draft, recovery in a second browser profile and exports. This opt-in test creates a draft snapshot and consumes Cloudflare resources.
+
+Configure the hosted structured-output model with `FOUNDRY_MODEL` in the Worker configuration. Local Node reads the same setting from the environment for Ollama. Cloudflare usage and storage limits apply. CI runs offline tests only and does not deploy.
+
 ## Create icons in Icon Foundry
 
 With Node.js 22 or later, run `cd studio && npm ci && npm start` from the repository. Open [Icon Foundry](http://127.0.0.1:49732/) and select **New icon**. Choose a reference, describe the component and its visual metaphor, compare sketches, then edit the selected version in Excalidraw.
