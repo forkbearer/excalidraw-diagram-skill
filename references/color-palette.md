@@ -54,3 +54,15 @@ Use light panels for code snippets and sample payloads.
 | Arrows | Use the stroke color of the source element's semantic purpose |
 | Structural lines (dividers, trees, timelines) | `#cbd5e1` (light slate) |
 | Marker dots (fill + stroke) | `#93c5fd` |
+
+## Reusable icons
+
+Follow the [icon prompt](icon-design.md) for opacity and stroke settings. For new roles, pair a light hatch color with a darker outline and solid marks in the same color family.
+
+| Component | Hatching | Outline and marks |
+| --- | --- | --- |
+| Database | `#93c5fd` | `#3867a6` |
+| Redis | `#ffc9c9` | `#c92a2a` |
+| Amazon S3 | `#a4df9b` | `#246633` |
+| Networking | `#c4b5fd` | `#68459f` |
+| Generic cache | `#fde68a` | `#956410` |

@@ -4,6 +4,20 @@ Create, explain, edit and compare Excalidraw drawings with a coding agent. You c
 
 Based on the [original diagram creation skill by coleam00](https://github.com/coleam00/excalidraw-diagram-skill).
 
+## Create icons in Icon Foundry
+
+With Node.js 22 or later, run `cd studio && npm ci && npm start` from the repository. Open [Icon Foundry](http://127.0.0.1:49732/) and select **New icon**. Choose a reference, describe the component and its visual metaphor, compare sketches, then edit the selected version in Excalidraw.
+
+Home searches the library by name, purpose and role. Reopen the last five sketch runs from this browser or use the included Rate Limiter example. The **Output** stage downloads editable Excalidraw scenes and library items, SVG vectors or transparent PNGs.
+
+For optional live research, choose **References → Research online**. The topic goes to English Wikipedia. Illustration previews load from Wikimedia and link to file credits. Review the results and exclude unrelated summaries. The offline workflow still includes Lucide symbols and cloud references from the [history board](examples/icons/icon-history.excalidraw).
+
+For AI variations, run Ollama locally and install the default model once with `ollama pull qwen3:4b-instruct` (about 2.5 GB). To use another installed model that supports structured output, set `FOUNDRY_MODEL` before starting the studio. Choose **Philosophy → Generate 3 AI sketches**. The local model receives the brief and included source text. Images are for visual review. The model selects marks and accents and explains each choice. The studio draws them as editable shapes using the selected layout. Verify the proposed rationale before approving.
+
+Run `.venv/bin/python studio/smoke.py` from the repository root with Python Playwright and Chromium installed and the studio running. Append `--live` for the network and Ollama test. Run `.venv/bin/python studio/regression.py` for the full catalog and multi-tab checks, and `node --test studio/history.test.mjs` for revision layout.
+
+Drafts and approvals stay in this browser on this port. Saves use Web Locks to coordinate tabs. If another tab updates the same design, export your work before reloading. A local approval with the same name as a bundled icon takes its place in the library view and export. The bundled file remains unchanged. The [studio history board](http://127.0.0.1:49732/history.html) adds approved designs when opened or refreshed. Export a scene or library to keep a portable copy. Editing the board does not overwrite repository files.
+
 ## Preview a drawing
 
 1. Clone or download and unzip this repository. Keep the `web/` folder next to [index.html](index.html).
@@ -26,6 +40,8 @@ cd .claude/skills/excalidraw-diagram
 Keep the whole checkout together. [SKILL.md](SKILL.md) routes requests to the relevant guides and scripts. For example, ask your agent to explain the retry path in a drawing, add a cache while preserving layout, or compare two versions of a payment flow.
 
 For new diagrams, the agent chooses a layout that shows the main relationship, adds concrete technical examples where useful, then renders and reviews the drawing. Customize the [color palette](references/color-palette.md) to match your brand.
+
+For a reusable diagram symbol, try “Create one editable Redis cache icon at 64px.” The [icon generation prompt](references/icon-design.md) uses [Database, Redis, Amazon S3, Load Balancer, Application Server, API Gateway, Message Queue, Worker, CDN, DNS, Client, Generic Cache and Object Storage](examples/icons/final-icons.excalidraw) as style references for new components.
 
 ## Set up the Python tools
 

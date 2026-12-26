@@ -1,6 +1,6 @@
 ---
 name: excalidraw-diagram
-description: Create, explain, edit, validate, or compare Excalidraw diagrams. Use for workflow, architecture and system design visuals or work with .excalidraw, .excalidraw.json and Obsidian .excalidraw.md files.
+description: Create, explain, edit, validate, or compare Excalidraw diagrams. Use for editable system design icons, workflow, architecture and system design visuals or work with .excalidraw, .excalidraw.json and Obsidian .excalidraw.md files.
 ---
 
 # Excalidraw Diagrams
@@ -11,6 +11,7 @@ Resolve paths relative to this skill directory. Use absolute paths for the user'
 
 | Request | Start here |
 |---|---|
+| Icon | For a reusable component icon or library item, follow the [icon generation prompt](references/icon-design.md). Generate one component at a time. |
 | Create | Follow the design process below. For an interview or high-level system design, also use [system-design.md](references/system-design.md). Default to editable `.excalidraw`. |
 | Understand | Run `scripts/inspect_excalidraw.py` and explain the main flow, evidence and uncertainties. For a structural audit use `scripts/validate_excalidraw.py`. |
 | Modify | Inspect the affected elements, preserve existing IDs and visual conventions, edit only the requested scope, then validate and render. |

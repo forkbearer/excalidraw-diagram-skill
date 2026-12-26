@@ -1,0 +1,1216 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "https://excalidraw.com",
+  "elements": [
+    {
+      "id": "coral-2-body",
+      "type": "line",
+      "x": 10,
+      "y": 59,
+      "width": 76,
+      "height": 26.599999999999994,
+      "angle": 0,
+      "strokeColor": "#E3393C",
+      "backgroundColor": "#E3393C",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "redis-coral"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 7919,
+      "version": 1,
+      "versionNonce": 3127,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0.5,
+          1.5
+        ],
+        [
+          2,
+          2.5
+        ],
+        [
+          35,
+          18
+        ],
+        [
+          38,
+          18.6
+        ],
+        [
+          41,
+          18
+        ],
+        [
+          74,
+          2.5
+        ],
+        [
+          75.5,
+          1.5
+        ],
+        [
+          76,
+          0
+        ],
+        [
+          76,
+          8
+        ],
+        [
+          75.5,
+          9.5
+        ],
+        [
+          74,
+          10.5
+        ],
+        [
+          41,
+          26
+        ],
+        [
+          38,
+          26.6
+        ],
+        [
+          35,
+          26
+        ],
+        [
+          2,
+          10.5
+        ],
+        [
+          0.5,
+          9.5
+        ],
+        [
+          0,
+          8
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "lastCommittedPoint": null
+    },
+    {
+      "id": "coral-2-shade",
+      "type": "line",
+      "x": 48,
+      "y": 77.6,
+      "width": 38,
+      "height": 26.599999999999994,
+      "angle": 0,
+      "strokeColor": "#B42338",
+      "backgroundColor": "#B42338",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "redis-coral"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 15838,
+      "version": 1,
+      "versionNonce": 6254,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0.0
+        ],
+        [
+          3,
+          -0.6
+        ],
+        [
+          36,
+          -16.1
+        ],
+        [
+          37.5,
+          -17.1
+        ],
+        [
+          38,
+          -18.6
+        ],
+        [
+          38,
+          -10.6
+        ],
+        [
+          37.5,
+          -9.1
+        ],
+        [
+          36,
+          -8.1
+        ],
+        [
+          3,
+          7.4
+        ],
+        [
+          0,
+          8.0
+        ],
+        [
+          0,
+          0.0
+        ]
+      ],
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "lastCommittedPoint": null
+    },
+    {
+      "id": "coral-2-top",
+      "type": "line",
+      "x": 10,
+      "y": 59,
+      "width": 76,
+      "height": 37.19999999999999,
+      "angle": 0,
+      "strokeColor": "#FF665A",
+      "backgroundColor": "#FF665A",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "redis-coral"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 23757,
+      "version": 1,
+      "versionNonce": 9381,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0.5,
+          1.5
+        ],
+        [
+          2,
+          2.5
+        ],
+        [
+          35,
+          18
+        ],
+        [
+          38,
+          18.6
+        ],
+        [
+          41,
+          18
+        ],
+        [
+          74,
+          2.5
+        ],
+        [
+          75.5,
+          1.5
+        ],
+        [
+          76,
+          0
+        ],
+        [
+          75.5,
+          -1.5
+        ],
+        [
+          74,
+          -2.5
+        ],
+        [
+          41,
+          -18
+        ],
+        [
+          38,
+          -18.6
+        ],
+        [
+          35,
+          -18
+        ],
+        [
+          2,
+          -2.5
+        ],
+        [
+          0.5,
+          -1.5
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "lastCommittedPoint": null
+    },
+    {
+      "id": "coral-1-body",
+      "type": "line",
+      "x": 10,
+      "y": 44,
+      "width": 76,
+      "height": 26.599999999999994,
+      "angle": 0,
+      "strokeColor": "#E3393C",
+      "backgroundColor": "#E3393C",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "redis-coral"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 31676,
+      "version": 1,
+      "versionNonce": 12508,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0.5,
+          1.5
+        ],
+        [
+          2,
+          2.5
+        ],
+        [
+          35,
+          18
+        ],
+        [
+          38,
+          18.6
+        ],
+        [
+          41,
+          18
+        ],
+        [
+          74,
+          2.5
+        ],
+        [
+          75.5,
+          1.5
+        ],
+        [
+          76,
+          0
+        ],
+        [
+          76,
+          8
+        ],
+        [
+          75.5,
+          9.5
+        ],
+        [
+          74,
+          10.5
+        ],
+        [
+          41,
+          26
+        ],
+        [
+          38,
+          26.6
+        ],
+        [
+          35,
+          26
+        ],
+        [
+          2,
+          10.5
+        ],
+        [
+          0.5,
+          9.5
+        ],
+        [
+          0,
+          8
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "lastCommittedPoint": null
+    },
+    {
+      "id": "coral-1-shade",
+      "type": "line",
+      "x": 48,
+      "y": 62.6,
+      "width": 38,
+      "height": 26.599999999999994,
+      "angle": 0,
+      "strokeColor": "#B42338",
+      "backgroundColor": "#B42338",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "redis-coral"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 39595,
+      "version": 1,
+      "versionNonce": 15635,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0.0
+        ],
+        [
+          3,
+          -0.6
+        ],
+        [
+          36,
+          -16.1
+        ],
+        [
+          37.5,
+          -17.1
+        ],
+        [
+          38,
+          -18.6
+        ],
+        [
+          38,
+          -10.6
+        ],
+        [
+          37.5,
+          -9.1
+        ],
+        [
+          36,
+          -8.1
+        ],
+        [
+          3,
+          7.4
+        ],
+        [
+          0,
+          8.0
+        ],
+        [
+          0,
+          0.0
+        ]
+      ],
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "lastCommittedPoint": null
+    },
+    {
+      "id": "coral-1-top",
+      "type": "line",
+      "x": 10,
+      "y": 44,
+      "width": 76,
+      "height": 37.2,
+      "angle": 0,
+      "strokeColor": "#FF665A",
+      "backgroundColor": "#FF665A",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "redis-coral"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 47514,
+      "version": 1,
+      "versionNonce": 18762,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0.5,
+          1.5
+        ],
+        [
+          2,
+          2.5
+        ],
+        [
+          35,
+          18
+        ],
+        [
+          38,
+          18.6
+        ],
+        [
+          41,
+          18
+        ],
+        [
+          74,
+          2.5
+        ],
+        [
+          75.5,
+          1.5
+        ],
+        [
+          76,
+          0
+        ],
+        [
+          75.5,
+          -1.5
+        ],
+        [
+          74,
+          -2.5
+        ],
+        [
+          41,
+          -18
+        ],
+        [
+          38,
+          -18.6
+        ],
+        [
+          35,
+          -18
+        ],
+        [
+          2,
+          -2.5
+        ],
+        [
+          0.5,
+          -1.5
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "lastCommittedPoint": null
+    },
+    {
+      "id": "coral-0-body",
+      "type": "line",
+      "x": 10,
+      "y": 29,
+      "width": 76,
+      "height": 26.6,
+      "angle": 0,
+      "strokeColor": "#E3393C",
+      "backgroundColor": "#E3393C",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "redis-coral"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 55433,
+      "version": 1,
+      "versionNonce": 21889,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0.5,
+          1.5
+        ],
+        [
+          2,
+          2.5
+        ],
+        [
+          35,
+          18
+        ],
+        [
+          38,
+          18.6
+        ],
+        [
+          41,
+          18
+        ],
+        [
+          74,
+          2.5
+        ],
+        [
+          75.5,
+          1.5
+        ],
+        [
+          76,
+          0
+        ],
+        [
+          76,
+          8
+        ],
+        [
+          75.5,
+          9.5
+        ],
+        [
+          74,
+          10.5
+        ],
+        [
+          41,
+          26
+        ],
+        [
+          38,
+          26.6
+        ],
+        [
+          35,
+          26
+        ],
+        [
+          2,
+          10.5
+        ],
+        [
+          0.5,
+          9.5
+        ],
+        [
+          0,
+          8
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "lastCommittedPoint": null
+    },
+    {
+      "id": "coral-0-shade",
+      "type": "line",
+      "x": 48,
+      "y": 47.6,
+      "width": 38,
+      "height": 26.6,
+      "angle": 0,
+      "strokeColor": "#B42338",
+      "backgroundColor": "#B42338",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "redis-coral"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 63352,
+      "version": 1,
+      "versionNonce": 25016,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0.0
+        ],
+        [
+          3,
+          -0.6
+        ],
+        [
+          36,
+          -16.1
+        ],
+        [
+          37.5,
+          -17.1
+        ],
+        [
+          38,
+          -18.6
+        ],
+        [
+          38,
+          -10.6
+        ],
+        [
+          37.5,
+          -9.1
+        ],
+        [
+          36,
+          -8.1
+        ],
+        [
+          3,
+          7.4
+        ],
+        [
+          0,
+          8.0
+        ],
+        [
+          0,
+          0.0
+        ]
+      ],
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "lastCommittedPoint": null
+    },
+    {
+      "id": "coral-0-top",
+      "type": "line",
+      "x": 10,
+      "y": 29,
+      "width": 76,
+      "height": 37.2,
+      "angle": 0,
+      "strokeColor": "#FF665A",
+      "backgroundColor": "#FF665A",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "redis-coral"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 71271,
+      "version": 1,
+      "versionNonce": 28143,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0.5,
+          1.5
+        ],
+        [
+          2,
+          2.5
+        ],
+        [
+          35,
+          18
+        ],
+        [
+          38,
+          18.6
+        ],
+        [
+          41,
+          18
+        ],
+        [
+          74,
+          2.5
+        ],
+        [
+          75.5,
+          1.5
+        ],
+        [
+          76,
+          0
+        ],
+        [
+          75.5,
+          -1.5
+        ],
+        [
+          74,
+          -2.5
+        ],
+        [
+          41,
+          -18
+        ],
+        [
+          38,
+          -18.6
+        ],
+        [
+          35,
+          -18
+        ],
+        [
+          2,
+          -2.5
+        ],
+        [
+          0.5,
+          -1.5
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "lastCommittedPoint": null
+    },
+    {
+      "id": "coral-diamond",
+      "type": "line",
+      "x": 60,
+      "y": 24,
+      "width": 16,
+      "height": 8,
+      "angle": 0,
+      "strokeColor": "#FFF8F3",
+      "backgroundColor": "#FFF8F3",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "redis-coral"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 79190,
+      "version": 1,
+      "versionNonce": 31270,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          8,
+          4
+        ],
+        [
+          0,
+          8
+        ],
+        [
+          -8,
+          4
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "lastCommittedPoint": null
+    },
+    {
+      "id": "coral-triangle",
+      "type": "line",
+      "x": 40,
+      "y": 35,
+      "width": 14,
+      "height": 7,
+      "angle": 0,
+      "strokeColor": "#FFF8F3",
+      "backgroundColor": "#FFF8F3",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "redis-coral"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 87109,
+      "version": 1,
+      "versionNonce": 34397,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          14,
+          -2
+        ],
+        [
+          10,
+          5
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "lastCommittedPoint": null
+    },
+    {
+      "id": "coral-dot",
+      "type": "line",
+      "x": 40.0,
+      "y": 28.0,
+      "width": 12.0,
+      "height": 6.799999999999997,
+      "angle": 0,
+      "strokeColor": "#FFF8F3",
+      "backgroundColor": "#FFF8F3",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "redis-coral"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 95028,
+      "version": 1,
+      "versionNonce": 37524,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -0.204,
+          0.88
+        ],
+        [
+          -0.804,
+          1.7
+        ],
+        [
+          -1.757,
+          2.404
+        ],
+        [
+          -3.0,
+          2.944
+        ],
+        [
+          -4.447,
+          3.284
+        ],
+        [
+          -6.0,
+          3.4
+        ],
+        [
+          -7.553,
+          3.284
+        ],
+        [
+          -9.0,
+          2.944
+        ],
+        [
+          -10.243,
+          2.404
+        ],
+        [
+          -11.196,
+          1.7
+        ],
+        [
+          -11.796,
+          0.88
+        ],
+        [
+          -12.0,
+          0.0
+        ],
+        [
+          -11.796,
+          -0.88
+        ],
+        [
+          -11.196,
+          -1.7
+        ],
+        [
+          -10.243,
+          -2.404
+        ],
+        [
+          -9.0,
+          -2.944
+        ],
+        [
+          -7.553,
+          -3.284
+        ],
+        [
+          -6.0,
+          -3.4
+        ],
+        [
+          -4.447,
+          -3.284
+        ],
+        [
+          -3.0,
+          -2.944
+        ],
+        [
+          -1.757,
+          -2.404
+        ],
+        [
+          -0.804,
+          -1.7
+        ],
+        [
+          -0.204,
+          -0.88
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "lastCommittedPoint": null
+    },
+    {
+      "id": "coral-spark",
+      "type": "line",
+      "x": 47,
+      "y": 16,
+      "width": 18,
+      "height": 10,
+      "angle": 0,
+      "strokeColor": "#FFF8F3",
+      "backgroundColor": "#FFF8F3",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "redis-coral"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 102947,
+      "version": 1,
+      "versionNonce": 40651,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          9,
+          5
+        ],
+        [
+          2,
+          6
+        ],
+        [
+          0,
+          10
+        ],
+        [
+          -2,
+          6
+        ],
+        [
+          -9,
+          5
+        ],
+        [
+          -2,
+          4
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "lastCommittedPoint": null
+    }
+  ],
+  "appState": {
+    "gridSize": 4,
+    "viewBackgroundColor": "transparent"
+  },
+  "files": {}
+}

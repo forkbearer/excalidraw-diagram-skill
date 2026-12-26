@@ -1,0 +1,334 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "https://excalidraw.com",
+  "elements": [
+    {
+      "id": "worker-0",
+      "type": "rectangle",
+      "x": 20,
+      "y": 0,
+      "width": 200,
+      "height": 100,
+      "angle": 0,
+      "strokeColor": "#4959a8",
+      "backgroundColor": "#b1bff9",
+      "fillStyle": "hachure",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 50,
+      "groupIds": [
+        "worker"
+      ],
+      "frameId": null,
+      "roundness": {
+        "type": 3
+      },
+      "seed": 560,
+      "version": 1,
+      "versionNonce": 28143,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1,
+      "link": null,
+      "locked": false
+    },
+    {
+      "id": "worker-1",
+      "type": "rectangle",
+      "x": 10,
+      "y": 8,
+      "width": 200,
+      "height": 100,
+      "angle": 0,
+      "strokeColor": "#4959a8",
+      "backgroundColor": "#b1bff9",
+      "fillStyle": "hachure",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 50,
+      "groupIds": [
+        "worker"
+      ],
+      "frameId": null,
+      "roundness": {
+        "type": 3
+      },
+      "seed": 561,
+      "version": 1,
+      "versionNonce": 28143,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1,
+      "link": null,
+      "locked": false
+    },
+    {
+      "id": "worker-2",
+      "type": "rectangle",
+      "x": 0,
+      "y": 16,
+      "width": 200,
+      "height": 100,
+      "angle": 0,
+      "strokeColor": "#4959a8",
+      "backgroundColor": "#b1bff9",
+      "fillStyle": "hachure",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 50,
+      "groupIds": [
+        "worker"
+      ],
+      "frameId": null,
+      "roundness": {
+        "type": 3
+      },
+      "seed": 562,
+      "version": 1,
+      "versionNonce": 28143,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1,
+      "link": null,
+      "locked": false
+    },
+    {
+      "id": "worker-gear",
+      "type": "line",
+      "x": 121.25,
+      "y": 57.2,
+      "width": 61.24,
+      "height": 61.24,
+      "angle": 0,
+      "strokeColor": "#39498e",
+      "backgroundColor": "#39498e",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "worker"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 613,
+      "version": 1,
+      "versionNonce": 173,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.16,
+          3.63
+        ],
+        [
+          9.37,
+          3.95
+        ],
+        [
+          9.37,
+          13.65
+        ],
+        [
+          1.16,
+          13.97
+        ],
+        [
+          0.0,
+          17.6
+        ],
+        [
+          -1.74,
+          20.99
+        ],
+        [
+          3.83,
+          27.02
+        ],
+        [
+          -3.03,
+          33.88
+        ],
+        [
+          -9.06,
+          28.31
+        ],
+        [
+          -12.45,
+          30.05
+        ],
+        [
+          -16.08,
+          31.21
+        ],
+        [
+          -16.4,
+          39.42
+        ],
+        [
+          -26.1,
+          39.42
+        ],
+        [
+          -26.42,
+          31.21
+        ],
+        [
+          -30.05,
+          30.05
+        ],
+        [
+          -33.44,
+          28.31
+        ],
+        [
+          -39.47,
+          33.88
+        ],
+        [
+          -46.33,
+          27.02
+        ],
+        [
+          -40.76,
+          20.99
+        ],
+        [
+          -42.5,
+          17.6
+        ],
+        [
+          -43.66,
+          13.97
+        ],
+        [
+          -51.87,
+          13.65
+        ],
+        [
+          -51.87,
+          3.95
+        ],
+        [
+          -43.66,
+          3.63
+        ],
+        [
+          -42.5,
+          0.0
+        ],
+        [
+          -40.76,
+          -3.39
+        ],
+        [
+          -46.33,
+          -9.42
+        ],
+        [
+          -39.47,
+          -16.28
+        ],
+        [
+          -33.44,
+          -10.71
+        ],
+        [
+          -30.05,
+          -12.45
+        ],
+        [
+          -26.42,
+          -13.61
+        ],
+        [
+          -26.1,
+          -21.82
+        ],
+        [
+          -16.4,
+          -21.82
+        ],
+        [
+          -16.08,
+          -13.61
+        ],
+        [
+          -12.45,
+          -12.45
+        ],
+        [
+          -9.06,
+          -10.71
+        ],
+        [
+          -3.03,
+          -16.28
+        ],
+        [
+          3.83,
+          -9.42
+        ],
+        [
+          -1.74,
+          -3.39
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "lastCommittedPoint": null
+    },
+    {
+      "id": "worker-hub",
+      "type": "ellipse",
+      "x": 89,
+      "y": 55,
+      "width": 22,
+      "height": 22,
+      "angle": 0,
+      "strokeColor": "#e6ebff",
+      "backgroundColor": "#e6ebff",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "worker"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 560,
+      "version": 1,
+      "versionNonce": 28143,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1,
+      "link": null,
+      "locked": false
+    }
+  ],
+  "appState": {
+    "gridSize": 4,
+    "viewBackgroundColor": "transparent"
+  },
+  "files": {}
+}

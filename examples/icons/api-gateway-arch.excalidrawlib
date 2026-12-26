@@ -1,0 +1,627 @@
+{
+  "type": "excalidrawlib",
+  "version": 2,
+  "source": "https://excalidraw.com",
+  "libraryItems": [
+    {
+      "name": "API Gateway",
+      "id": "api-gateway",
+      "status": "unpublished",
+      "created": 1798181830840,
+      "elements": [
+        {
+          "id": "gateway-soffit",
+          "type": "line",
+          "x": 47,
+          "y": 258.52,
+          "width": 42.989999999999995,
+          "height": 169.14999999999998,
+          "angle": 0,
+          "strokeColor": "#b35b17",
+          "backgroundColor": "#ffc077",
+          "fillStyle": "hachure",
+          "strokeWidth": 1,
+          "strokeStyle": "solid",
+          "roughness": 1,
+          "opacity": 50,
+          "groupIds": [
+            "api-gateway"
+          ],
+          "frameId": null,
+          "roundness": null,
+          "seed": 574,
+          "version": 1,
+          "versionNonce": 173,
+          "isDeleted": false,
+          "boundElements": null,
+          "updated": 1,
+          "link": null,
+          "locked": false,
+          "points": [
+            [
+              0,
+              0.0
+            ],
+            [
+              0.0,
+              -120.0
+            ],
+            [
+              0.5,
+              -127.49
+            ],
+            [
+              1.98,
+              -134.7
+            ],
+            [
+              4.41,
+              -141.49
+            ],
+            [
+              7.77,
+              -147.76
+            ],
+            [
+              11.99,
+              -153.39
+            ],
+            [
+              16.99,
+              -158.29
+            ],
+            [
+              22.69,
+              -162.38
+            ],
+            [
+              29.0,
+              -165.59
+            ],
+            [
+              35.8,
+              -167.86
+            ],
+            [
+              42.99,
+              -169.15
+            ],
+            [
+              42,
+              -143.1
+            ],
+            [
+              42,
+              -23.1
+            ],
+            [
+              0,
+              0.0
+            ]
+          ],
+          "startBinding": null,
+          "endBinding": null,
+          "startArrowhead": null,
+          "endArrowhead": null,
+          "lastCommittedPoint": null
+        },
+        {
+          "id": "gateway-roof",
+          "type": "line",
+          "x": 41.08,
+          "y": 54.27,
+          "width": 210.92000000000002,
+          "height": 266.19,
+          "angle": 0,
+          "strokeColor": "#b35b17",
+          "backgroundColor": "#ffc077",
+          "fillStyle": "hachure",
+          "strokeWidth": 1,
+          "strokeStyle": "solid",
+          "roughness": 1,
+          "opacity": 50,
+          "groupIds": [
+            "api-gateway"
+          ],
+          "frameId": null,
+          "roundness": null,
+          "seed": 575,
+          "version": 1,
+          "versionNonce": 173,
+          "isDeleted": false,
+          "boundElements": null,
+          "updated": 1,
+          "link": null,
+          "locked": false,
+          "points": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              11.42,
+              -5.8
+            ],
+            [
+              23.74,
+              -9.91
+            ],
+            [
+              36.74,
+              -12.24
+            ],
+            [
+              50.21,
+              -12.76
+            ],
+            [
+              63.92,
+              -11.47
+            ],
+            [
+              77.63,
+              -8.38
+            ],
+            [
+              91.1,
+              -3.54
+            ],
+            [
+              104.1,
+              2.95
+            ],
+            [
+              116.42,
+              11.0
+            ],
+            [
+              127.84,
+              20.46
+            ],
+            [
+              138.17,
+              31.16
+            ],
+            [
+              147.22,
+              42.94
+            ],
+            [
+              154.85,
+              55.58
+            ],
+            [
+              160.93,
+              68.87
+            ],
+            [
+              165.34,
+              82.58
+            ],
+            [
+              168.02,
+              96.48
+            ],
+            [
+              168.92,
+              110.33
+            ],
+            [
+              168.92,
+              230.33
+            ],
+            [
+              210.92,
+              207.23
+            ],
+            [
+              210.92,
+              87.23
+            ],
+            [
+              210.02,
+              73.38
+            ],
+            [
+              207.34,
+              59.48
+            ],
+            [
+              202.93,
+              45.77
+            ],
+            [
+              196.85,
+              32.48
+            ],
+            [
+              189.22,
+              19.84
+            ],
+            [
+              180.17,
+              8.06
+            ],
+            [
+              169.84,
+              -2.64
+            ],
+            [
+              158.42,
+              -12.1
+            ],
+            [
+              146.1,
+              -20.15
+            ],
+            [
+              133.1,
+              -26.64
+            ],
+            [
+              119.63,
+              -31.48
+            ],
+            [
+              105.92,
+              -34.57
+            ],
+            [
+              92.21,
+              -35.86
+            ],
+            [
+              78.74,
+              -35.34
+            ],
+            [
+              65.74,
+              -33.01
+            ],
+            [
+              53.42,
+              -28.9
+            ],
+            [
+              42.0,
+              -23.1
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ],
+          "startBinding": null,
+          "endBinding": null,
+          "startArrowhead": null,
+          "endArrowhead": null,
+          "lastCommittedPoint": null
+        },
+        {
+          "id": "gateway-portal",
+          "type": "line",
+          "x": 0,
+          "y": 251.0,
+          "width": 210.0,
+          "height": 243.09000000000003,
+          "angle": 0,
+          "strokeColor": "#b35b17",
+          "backgroundColor": "#ffc077",
+          "fillStyle": "hachure",
+          "strokeWidth": 1,
+          "strokeStyle": "solid",
+          "roughness": 1,
+          "opacity": 50,
+          "groupIds": [
+            "api-gateway"
+          ],
+          "frameId": null,
+          "roundness": null,
+          "seed": 576,
+          "version": 1,
+          "versionNonce": 173,
+          "isDeleted": false,
+          "boundElements": null,
+          "updated": 1,
+          "link": null,
+          "locked": false,
+          "points": [
+            [
+              0,
+              0.0
+            ],
+            [
+              0.0,
+              -120.0
+            ],
+            [
+              0.9,
+              -133.56
+            ],
+            [
+              3.58,
+              -146.6
+            ],
+            [
+              7.99,
+              -158.9
+            ],
+            [
+              14.07,
+              -170.25
+            ],
+            [
+              21.7,
+              -180.45
+            ],
+            [
+              30.75,
+              -189.33
+            ],
+            [
+              41.08,
+              -196.73
+            ],
+            [
+              52.5,
+              -202.53
+            ],
+            [
+              64.82,
+              -206.64
+            ],
+            [
+              77.82,
+              -208.97
+            ],
+            [
+              91.29,
+              -209.49
+            ],
+            [
+              105.0,
+              -208.2
+            ],
+            [
+              118.71,
+              -205.11
+            ],
+            [
+              132.18,
+              -200.27
+            ],
+            [
+              145.18,
+              -193.78
+            ],
+            [
+              157.5,
+              -185.73
+            ],
+            [
+              168.92,
+              -176.27
+            ],
+            [
+              179.25,
+              -165.57
+            ],
+            [
+              188.3,
+              -153.79
+            ],
+            [
+              195.93,
+              -141.15
+            ],
+            [
+              202.01,
+              -127.86
+            ],
+            [
+              206.42,
+              -114.15
+            ],
+            [
+              209.1,
+              -100.25
+            ],
+            [
+              210.0,
+              -86.4
+            ],
+            [
+              210,
+              33.6
+            ],
+            [
+              163,
+              26.08
+            ],
+            [
+              163.0,
+              -93.92
+            ],
+            [
+              162.5,
+              -101.57
+            ],
+            [
+              161.02,
+              -109.25
+            ],
+            [
+              158.59,
+              -116.82
+            ],
+            [
+              155.23,
+              -124.16
+            ],
+            [
+              151.01,
+              -131.15
+            ],
+            [
+              146.01,
+              -137.65
+            ],
+            [
+              140.31,
+              -143.57
+            ],
+            [
+              134.0,
+              -148.79
+            ],
+            [
+              127.2,
+              -153.23
+            ],
+            [
+              120.01,
+              -156.82
+            ],
+            [
+              112.57,
+              -159.49
+            ],
+            [
+              105.0,
+              -161.2
+            ],
+            [
+              97.43,
+              -161.92
+            ],
+            [
+              89.99,
+              -161.63
+            ],
+            [
+              82.8,
+              -160.34
+            ],
+            [
+              76.0,
+              -158.07
+            ],
+            [
+              69.69,
+              -154.86
+            ],
+            [
+              63.99,
+              -150.77
+            ],
+            [
+              58.99,
+              -145.87
+            ],
+            [
+              54.77,
+              -140.24
+            ],
+            [
+              51.41,
+              -133.97
+            ],
+            [
+              48.98,
+              -127.18
+            ],
+            [
+              47.5,
+              -119.97
+            ],
+            [
+              47.0,
+              -112.48
+            ],
+            [
+              47,
+              7.52
+            ],
+            [
+              0,
+              0.0
+            ]
+          ],
+          "startBinding": null,
+          "endBinding": null,
+          "startArrowhead": null,
+          "endArrowhead": null,
+          "lastCommittedPoint": null
+        },
+        {
+          "id": "gateway-request",
+          "type": "line",
+          "x": 39,
+          "y": 249,
+          "width": 118,
+          "height": 106,
+          "angle": 0,
+          "strokeColor": "#b35b17",
+          "backgroundColor": "#b35b17",
+          "fillStyle": "solid",
+          "strokeWidth": 1,
+          "strokeStyle": "solid",
+          "roughness": 0,
+          "opacity": 100,
+          "groupIds": [
+            "api-gateway"
+          ],
+          "frameId": null,
+          "roundness": null,
+          "seed": 577,
+          "version": 1,
+          "versionNonce": 173,
+          "isDeleted": false,
+          "boundElements": null,
+          "updated": 1,
+          "link": null,
+          "locked": false,
+          "points": [
+            [
+              0,
+              0
+            ],
+            [
+              87,
+              -67
+            ],
+            [
+              68,
+              -74
+            ],
+            [
+              118,
+              -94
+            ],
+            [
+              103,
+              -44
+            ],
+            [
+              96,
+              -56
+            ],
+            [
+              9,
+              12
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "startBinding": null,
+          "endBinding": null,
+          "startArrowhead": null,
+          "endArrowhead": null,
+          "lastCommittedPoint": null
+        }
+      ]
+    }
+  ]
+}
