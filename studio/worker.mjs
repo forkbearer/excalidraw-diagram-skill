@@ -1,3 +1,4 @@
+import { accessConfigured, checkAccess } from "./access.mjs";
 import { authorize } from "./session.mjs";
 import engine from "./engine.cjs";
 import { readBackup } from "./projects.mjs";
@@ -60,7 +61,9 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const path = url.pathname;
-    const denied = await authorize(request, env.ACCESS_KEY, url);
+    const denied = accessConfigured(env)
+      ? await checkAccess(request, env)
+      : await authorize(request, env.ACCESS_KEY, url);
     if (denied) return denied;
     if (!path.startsWith("/api/")) {
       if (path === "/") url.pathname = "/index.html";

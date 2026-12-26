@@ -122,3 +122,13 @@ Omit `EXCALIDRAW_RENDER=1` to skip Chromium. The full suite exercises the CLI fr
 | [examples/](examples/) | Editable native drawings and compressed Obsidian example |
 | [tests/](tests/) | CLI, renderer and viewer tests with shared fixtures |
 | [pyproject.toml](pyproject.toml) and [uv.lock](uv.lock) | Python requirements and locked dependencies |
+
+### Cloudflare Access for the private studio
+
+Only the studio hostname belongs in Access. The public library and portfolio stay anonymous. The current shared-key mode remains active until Access settings are supplied.
+
+1. Configure a self-hosted Access application covering every path on the studio hostname. Enable [One-time PIN](https://developers.cloudflare.com/cloudflare-one/integrations/identity-providers/one-time-pin/) and restrict the Allow policy to the owner's exact email. Remove any broader default Allow policies. Do not add a bypass rule.
+2. For optional cloud reads from the CLI, add a dedicated [Service Auth policy](https://developers.cloudflare.com/cloudflare-one/access-controls/service-credentials/service-tokens/) for a single service token. Set the Worker's `ACCESS_SERVICE_CN` to its client ID. Supply `CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET` from the local secret store alongside the existing workspace key. The Worker limits this identity to reading project snapshots. Without a service token, use the bundled icons offline.
+3. Build and deploy the studio Worker. Set `ACCESS_TEAM` (team slug only), `ACCESS_AUD` (the application's audience tag) and `ACCESS_EMAIL` (the same exact email) together via Wrangler secrets bulk input. Keep values outside Git. A partial configuration denies requests. The Worker verifies the [signed Access assertion](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/authorization-cookie/validating-json/) before serving any studio resource. Key-only browser login is disabled in this mode.
+4. Run `.venv/bin/python studio/hosted_smoke.py --access` from the root. Complete email login in each of the two temporary browser profiles. This creates a draft and uses Workers AI. Check anonymous denials, authenticated editing, history, restore, downloads and logout. Recheck the public site with `.venv/bin/python studio/library_smoke.py https://forkbearer-icon-library.samareddyofficial.workers.dev`.
+5. To roll back, keep the edge policy in place, restore the previous Worker version with the existing workspace key and verify key login before removing the edge policy.
