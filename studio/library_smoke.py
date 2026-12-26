@@ -38,6 +38,17 @@ with sync_playwright() as pw:
     with page.expect_download() as download:
         page.locator("dialog a").click()
     assert download.value.suggested_filename == "rate-limiter.excalidraw"
+    studio = page.get_by_role("link", name="Studio", exact=True)
+    page.get_by_role("button", name="Close").click()
+    expect(studio).to_have_attribute("href", "https://forkbearer-icon-foundry.samareddyofficial.workers.dev/")
+    for width in (320, 1280):
+        page.set_viewport_size({"width": width, "height": 800})
+        expect(studio).to_be_in_viewport()
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    if base.startswith("https://"):
+        studio.click()
+        expect(page).to_have_url(re.compile(r"^https://[a-z0-9-]+\.cloudflareaccess\.com/cdn-cgi/access/login/"))
+        expect(page.get_by_role("button", name="Send login code")).to_be_visible()
     assert not errors, errors
     browser.close()
     print("Public library isolation, previews, filtering and downloads passed", base)
