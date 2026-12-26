@@ -101,7 +101,9 @@ with sync_playwright() as pw:
     click("Cloud workspace")
     click("Sign out")
     if ACCESS:
-        page.wait_for_url("**/cdn-cgi/access/logout**", wait_until="commit")
+        page.get_by_text("You successfully logged out.", exact=False).wait_for()
+        page.goto(URL)
+        page.get_by_role("button", name="Send login code").wait_for()
         assert page.request.get(URL + "/api/projects", max_redirects=0).status in (302, 303, 403)
     else:
         page.get_by_role("button", name="Sign in").wait_for()

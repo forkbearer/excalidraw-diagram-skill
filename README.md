@@ -8,11 +8,11 @@ Based on the [original diagram creation skill by coleam00](https://github.com/co
 
 [Public icon library](https://forkbearer-icon-library.samareddyofficial.workers.dev/) serves only approved drawings, previews and downloads. It has no API, database or AI bindings. Run `python3 -m http.server 49744 --bind 127.0.0.1 --directory studio/public-dist` after building for a local preview.
 
-[Private design studio](https://forkbearer-icon-foundry.samareddyofficial.workers.dev/) uses the existing shared workspace key. Sign in at the root before opening studio links. The session lasts eight hours. **Cloud workspace → Sign out** removes the browser cookie. Browser drafts remain on that device. Anyone with the key can read and add snapshots. Rotate the secret to invalidate all sessions. This gate protects the hosted studio, while historical examples checked into this public repository remain public. Keep confidential projects out of Git.
+[Private design studio](https://forkbearer-icon-foundry.samareddyofficial.workers.dev/) uses Cloudflare Access with an owner-only email policy and a six-hour application session. Enter the emailed PIN at sign-in. **Cloud workspace → Sign out** ends the session. Browser drafts remain on that device. This gate protects the hosted studio, while historical examples checked into this public repository remain public. Keep confidential projects out of Git.
 
 **Output → Save cloud snapshot** explicitly uploads a copy of the project and related runs to Cloudflare D1. Each save creates a new snapshot (maximum 1,800,000 bytes). Select a snapshot in **Cloud workspace** to open an independent local draft. Existing browser data is never automatically uploaded. Hosted generation sends the brief, included source text and measurements to Workers AI. Use the local service below for Ollama.
 
-The installed skill can run `python3 scripts/foundry_icons.py --cloud` to list bundled icons and the latest approved snapshot per name. Add `--icon "Redis" --output redis.excalidraw` to retrieve a new file. The helper uses the workspace key in `~/.config/icon-foundry/access-key`. Without `--cloud`, it reads only bundled files.
+The installed skill can run `python3 scripts/foundry_icons.py --cloud` to list bundled icons and the latest approved snapshot per name. Add `--icon "Redis" --output redis.excalidraw` to retrieve a new file. Cloud reads require the Access service credentials described below and the workspace key in `~/.config/icon-foundry/access-key`. Without `--cloud`, it reads only bundled files.
 
 ### Deployment
 
@@ -23,7 +23,7 @@ The build creates separate outputs. Only deploy `public-dist` to the library. Th
 3. Apply `wrangler d1 execute forkbearer-icon-foundry --remote --file=schema.sql` once for the configured database.
 4. Review `wrangler deploy --dry-run`, then deploy with `wrangler deploy`. The API denies access until a key is configured.
 5. For a new studio, set a strong random secret using `wrangler secret put ACCESS_KEY` and keep the matching local file private (mode 600). Never commit the key. Rotate it by updating both locations.
-6. Run `.venv/bin/python studio/hosted_smoke.py` from the repository root to test live research, Workers AI, saving a private draft, recovery in a second browser profile and exports. This opt-in test creates a draft snapshot and consumes Cloudflare resources.
+6. Run `.venv/bin/python studio/hosted_smoke.py --access` from the repository root to test live research, Workers AI, saving a private draft, recovery in a second browser profile and exports. This opt-in test creates a draft snapshot and consumes Cloudflare resources.
 
 Configure the hosted structured-output model with `FOUNDRY_MODEL` in the Worker configuration. Local Node reads the same setting from the environment for Ollama. Cloudflare usage and storage limits apply. CI runs offline tests only and does not deploy.
 
@@ -125,7 +125,7 @@ Omit `EXCALIDRAW_RENDER=1` to skip Chromium. The full suite exercises the CLI fr
 
 ### Cloudflare Access for the private studio
 
-Only the studio hostname belongs in Access. The public library and portfolio stay anonymous. The current shared-key mode remains active until Access settings are supplied.
+Only the studio hostname belongs in Access. The public library and portfolio stay anonymous. Deployments without Access settings use shared-key mode.
 
 1. Configure a self-hosted Access application covering every path on the studio hostname. Enable [One-time PIN](https://developers.cloudflare.com/cloudflare-one/integrations/identity-providers/one-time-pin/) and restrict the Allow policy to the owner's exact email. Remove any broader default Allow policies. Do not add a bypass rule.
 2. For optional cloud reads from the CLI, add a dedicated [Service Auth policy](https://developers.cloudflare.com/cloudflare-one/access-controls/service-credentials/service-tokens/) for a single service token. Set the Worker's `ACCESS_SERVICE_CN` to its client ID. Supply `CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET` from the local secret store alongside the existing workspace key. The Worker limits this identity to reading project snapshots. Without a service token, use the bundled icons offline.
