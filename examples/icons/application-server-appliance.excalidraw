@@ -1,0 +1,668 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "https://excalidraw.com",
+  "elements": [
+    {
+      "id": "app-side0",
+      "type": "line",
+      "x": 184.0,
+      "y": 100.0,
+      "width": 94.0,
+      "height": 101.608,
+      "angle": 0,
+      "strokeColor": "#13796f",
+      "backgroundColor": "#85dbcd",
+      "fillStyle": "hachure",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 50,
+      "groupIds": [
+        "application-server"
+      ],
+      "frameId": null,
+      "roundness": {
+        "type": 2
+      },
+      "seed": 332,
+      "version": 1,
+      "versionNonce": 173,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          8.829,
+          -14.696
+        ],
+        [
+          25.624,
+          -23.63
+        ],
+        [
+          68.376,
+          -46.37
+        ],
+        [
+          85.171,
+          -55.304
+        ],
+        [
+          94.0,
+          -50.0
+        ],
+        [
+          94.0,
+          -40.98
+        ],
+        [
+          94.0,
+          -18.02
+        ],
+        [
+          94.0,
+          -9.0
+        ],
+        [
+          85.171,
+          5.696
+        ],
+        [
+          68.376,
+          14.63
+        ],
+        [
+          25.624,
+          37.37
+        ],
+        [
+          8.829,
+          46.304
+        ],
+        [
+          0.0,
+          41.0
+        ],
+        [
+          0.0,
+          31.98
+        ],
+        [
+          0.0,
+          9.02
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "lastCommittedPoint": null
+    },
+    {
+      "id": "app-front0",
+      "type": "line",
+      "x": 0.0,
+      "y": 60.0,
+      "width": 184.0,
+      "height": 96.75200000000001,
+      "angle": 0,
+      "strokeColor": "#13796f",
+      "backgroundColor": "#85dbcd",
+      "fillStyle": "hachure",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 50,
+      "groupIds": [
+        "application-server"
+      ],
+      "frameId": null,
+      "roundness": {
+        "type": 2
+      },
+      "seed": 333,
+      "version": 1,
+      "versionNonce": 173,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          9.772,
+          -7.876
+        ],
+        [
+          45.952,
+          -0.011
+        ],
+        [
+          138.048,
+          20.011
+        ],
+        [
+          174.228,
+          27.876
+        ],
+        [
+          184.0,
+          40.0
+        ],
+        [
+          184.0,
+          49.02
+        ],
+        [
+          184.0,
+          71.98
+        ],
+        [
+          184.0,
+          81.0
+        ],
+        [
+          174.228,
+          88.876
+        ],
+        [
+          138.048,
+          81.011
+        ],
+        [
+          45.952,
+          60.989
+        ],
+        [
+          9.772,
+          53.124
+        ],
+        [
+          0.0,
+          41.0
+        ],
+        [
+          0.0,
+          31.98
+        ],
+        [
+          0.0,
+          9.02
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "lastCommittedPoint": null
+    },
+    {
+      "id": "app-lid0",
+      "type": "line",
+      "x": 9.772,
+      "y": 52.124,
+      "width": 260.342,
+      "height": 85.752,
+      "angle": 0,
+      "strokeColor": "#13796f",
+      "backgroundColor": "#85dbcd",
+      "fillStyle": "hachure",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 50,
+      "groupIds": [
+        "application-server"
+      ],
+      "frameId": null,
+      "roundness": {
+        "type": 2
+      },
+      "seed": 334,
+      "version": 1,
+      "versionNonce": 173,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -0.943,
+          -6.82
+        ],
+        [
+          15.852,
+          -15.754
+        ],
+        [
+          58.604,
+          -38.494
+        ],
+        [
+          75.399,
+          -47.428
+        ],
+        [
+          94.0,
+          -50.0
+        ],
+        [
+          130.18,
+          -42.135
+        ],
+        [
+          222.276,
+          -22.113
+        ],
+        [
+          258.456,
+          -14.248
+        ],
+        [
+          259.399,
+          -7.428
+        ],
+        [
+          242.604,
+          1.506
+        ],
+        [
+          199.852,
+          24.246
+        ],
+        [
+          183.057,
+          33.18
+        ],
+        [
+          164.456,
+          35.752
+        ],
+        [
+          128.276,
+          27.887
+        ],
+        [
+          36.18,
+          7.865
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "lastCommittedPoint": null
+    },
+    {
+      "id": "app-led00",
+      "type": "ellipse",
+      "x": 18,
+      "y": 79.21739130434783,
+      "width": 12,
+      "height": 12,
+      "angle": 0,
+      "strokeColor": "#13796f",
+      "backgroundColor": "#13796f",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "application-server"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 335,
+      "version": 1,
+      "versionNonce": 346,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1,
+      "link": null,
+      "locked": false
+    },
+    {
+      "id": "app-led01",
+      "type": "ellipse",
+      "x": 40,
+      "y": 84.0,
+      "width": 12,
+      "height": 12,
+      "angle": 0,
+      "strokeColor": "#13796f",
+      "backgroundColor": "#13796f",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "application-server"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 336,
+      "version": 1,
+      "versionNonce": 346,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1,
+      "link": null,
+      "locked": false
+    },
+    {
+      "id": "app-vent00",
+      "type": "line",
+      "x": 105,
+      "y": 91.82608695652173,
+      "width": 5,
+      "height": 22,
+      "angle": 0,
+      "strokeColor": "#13796f",
+      "backgroundColor": "#13796f",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "application-server"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 337,
+      "version": 1,
+      "versionNonce": 173,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          5,
+          22
+        ],
+        [
+          0,
+          21
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "lastCommittedPoint": null
+    },
+    {
+      "id": "app-vent01",
+      "type": "line",
+      "x": 117,
+      "y": 94.43478260869566,
+      "width": 5,
+      "height": 22,
+      "angle": 0,
+      "strokeColor": "#13796f",
+      "backgroundColor": "#13796f",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "application-server"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 338,
+      "version": 1,
+      "versionNonce": 173,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          5,
+          22
+        ],
+        [
+          0,
+          21
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "lastCommittedPoint": null
+    },
+    {
+      "id": "app-vent02",
+      "type": "line",
+      "x": 129,
+      "y": 97.04347826086956,
+      "width": 5,
+      "height": 22,
+      "angle": 0,
+      "strokeColor": "#13796f",
+      "backgroundColor": "#13796f",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "application-server"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 339,
+      "version": 1,
+      "versionNonce": 173,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          5,
+          22
+        ],
+        [
+          0,
+          21
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "lastCommittedPoint": null
+    },
+    {
+      "id": "app-vent03",
+      "type": "line",
+      "x": 141,
+      "y": 99.65217391304347,
+      "width": 5,
+      "height": 22,
+      "angle": 0,
+      "strokeColor": "#13796f",
+      "backgroundColor": "#13796f",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "application-server"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 340,
+      "version": 1,
+      "versionNonce": 173,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          5,
+          22
+        ],
+        [
+          0,
+          21
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "lastCommittedPoint": null
+    },
+    {
+      "id": "app-vent04",
+      "type": "line",
+      "x": 153,
+      "y": 102.26086956521739,
+      "width": 5,
+      "height": 22,
+      "angle": 0,
+      "strokeColor": "#13796f",
+      "backgroundColor": "#13796f",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "application-server"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 341,
+      "version": 1,
+      "versionNonce": 173,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          5,
+          22
+        ],
+        [
+          0,
+          21
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "lastCommittedPoint": null
+    }
+  ],
+  "appState": {
+    "gridSize": 4,
+    "viewBackgroundColor": "transparent"
+  },
+  "files": {}
+}

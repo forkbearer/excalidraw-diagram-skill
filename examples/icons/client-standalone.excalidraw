@@ -1,0 +1,204 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "https://excalidraw.com",
+  "elements": [
+    {
+      "id": "client-standalone0",
+      "type": "rectangle",
+      "x": 51,
+      "y": 82,
+      "width": 18,
+      "height": 21,
+      "angle": 0,
+      "strokeColor": "#22579d",
+      "backgroundColor": "#91bef8",
+      "fillStyle": "hachure",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 50,
+      "groupIds": [
+        "client-standalone"
+      ],
+      "frameId": null,
+      "roundness": {
+        "type": 3
+      },
+      "seed": 387,
+      "version": 1,
+      "versionNonce": 28143,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1,
+      "link": null,
+      "locked": false
+    },
+    {
+      "id": "client-standalone1",
+      "type": "rectangle",
+      "x": 29,
+      "y": 102,
+      "width": 62,
+      "height": 6,
+      "angle": 0,
+      "strokeColor": "#22579d",
+      "backgroundColor": "#22579d",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "client-standalone"
+      ],
+      "frameId": null,
+      "roundness": {
+        "type": 3
+      },
+      "seed": 388,
+      "version": 1,
+      "versionNonce": 28143,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1,
+      "link": null,
+      "locked": false
+    },
+    {
+      "id": "client-standalone2",
+      "type": "rectangle",
+      "x": 0,
+      "y": 4,
+      "width": 120,
+      "height": 80,
+      "angle": 0,
+      "strokeColor": "#22579d",
+      "backgroundColor": "#91bef8",
+      "fillStyle": "hachure",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 50,
+      "groupIds": [
+        "client-standalone"
+      ],
+      "frameId": null,
+      "roundness": {
+        "type": 3
+      },
+      "seed": 389,
+      "version": 1,
+      "versionNonce": 28143,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1,
+      "link": null,
+      "locked": false
+    },
+    {
+      "id": "client-standalone3",
+      "type": "rectangle",
+      "x": 7,
+      "y": 11,
+      "width": 106,
+      "height": 65,
+      "angle": 0,
+      "strokeColor": "#22579d",
+      "backgroundColor": "#91bef8",
+      "fillStyle": "hachure",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 50,
+      "groupIds": [
+        "client-standalone"
+      ],
+      "frameId": null,
+      "roundness": {
+        "type": 3
+      },
+      "seed": 390,
+      "version": 1,
+      "versionNonce": 28143,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1,
+      "link": null,
+      "locked": false
+    },
+    {
+      "id": "client-standalone4",
+      "type": "line",
+      "x": 49,
+      "y": 26,
+      "width": 32,
+      "height": 40,
+      "angle": 0,
+      "strokeColor": "#22579d",
+      "backgroundColor": "#22579d",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "client-standalone"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 613,
+      "version": 1,
+      "versionNonce": 173,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          32,
+          18
+        ],
+        [
+          18,
+          21
+        ],
+        [
+          27,
+          36
+        ],
+        [
+          19,
+          40
+        ],
+        [
+          11,
+          25
+        ],
+        [
+          0,
+          33
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "lastCommittedPoint": null
+    }
+  ],
+  "appState": {
+    "gridSize": 4,
+    "viewBackgroundColor": "transparent"
+  },
+  "files": {}
+}

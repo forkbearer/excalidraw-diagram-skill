@@ -1,0 +1,608 @@
+{
+  "type": "excalidrawlib",
+  "version": 2,
+  "source": "https://excalidraw.com",
+  "libraryItems": [
+    {
+      "name": "Object Storage \u00b7 Contents",
+      "id": "object-storage-contents",
+      "status": "unpublished",
+      "created": 1798185210007,
+      "elements": [
+        {
+          "id": "objects-0",
+          "type": "line",
+          "x": 5,
+          "y": 49,
+          "width": 110,
+          "height": 25,
+          "angle": 0,
+          "strokeColor": "#226c49",
+          "backgroundColor": "#226c49",
+          "fillStyle": "solid",
+          "strokeWidth": 1,
+          "strokeStyle": "solid",
+          "roughness": 0,
+          "opacity": 100,
+          "groupIds": [
+            "objects"
+          ],
+          "frameId": null,
+          "roundness": null,
+          "seed": 325,
+          "version": 1,
+          "versionNonce": 173,
+          "isDeleted": false,
+          "boundElements": null,
+          "updated": 1,
+          "link": null,
+          "locked": false,
+          "points": [
+            [
+              0,
+              0
+            ],
+            [
+              5,
+              -6
+            ],
+            [
+              20,
+              -10
+            ],
+            [
+              55,
+              -13
+            ],
+            [
+              90,
+              -10
+            ],
+            [
+              105,
+              -6
+            ],
+            [
+              110,
+              0
+            ],
+            [
+              105,
+              6
+            ],
+            [
+              80,
+              12
+            ],
+            [
+              30,
+              12
+            ],
+            [
+              5,
+              6
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "startBinding": null,
+          "endBinding": null,
+          "startArrowhead": null,
+          "endArrowhead": null,
+          "lastCommittedPoint": null
+        },
+        {
+          "id": "objects-1",
+          "type": "line",
+          "x": 53,
+          "y": 56,
+          "width": 52,
+          "height": 56,
+          "angle": 0,
+          "strokeColor": "#226c49",
+          "backgroundColor": "#edf8ef",
+          "fillStyle": "solid",
+          "strokeWidth": 2.5,
+          "strokeStyle": "solid",
+          "roughness": 0,
+          "opacity": 100,
+          "groupIds": [
+            "objects"
+          ],
+          "frameId": null,
+          "roundness": null,
+          "seed": 326,
+          "version": 1,
+          "versionNonce": 173,
+          "isDeleted": false,
+          "boundElements": null,
+          "updated": 1,
+          "link": null,
+          "locked": false,
+          "points": [
+            [
+              0,
+              0
+            ],
+            [
+              7,
+              -54
+            ],
+            [
+              38,
+              -50
+            ],
+            [
+              52,
+              -33
+            ],
+            [
+              47,
+              2
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "startBinding": null,
+          "endBinding": null,
+          "startArrowhead": null,
+          "endArrowhead": null,
+          "lastCommittedPoint": null
+        },
+        {
+          "id": "objects-2",
+          "type": "line",
+          "x": 91,
+          "y": 6,
+          "width": 16,
+          "height": 17,
+          "angle": 0,
+          "strokeColor": "#226c49",
+          "backgroundColor": "#226c49",
+          "fillStyle": "solid",
+          "strokeWidth": 1,
+          "strokeStyle": "solid",
+          "roughness": 0,
+          "opacity": 100,
+          "groupIds": [
+            "objects"
+          ],
+          "frameId": null,
+          "roundness": null,
+          "seed": 327,
+          "version": 1,
+          "versionNonce": 173,
+          "isDeleted": false,
+          "boundElements": null,
+          "updated": 1,
+          "link": null,
+          "locked": false,
+          "points": [
+            [
+              0,
+              0
+            ],
+            [
+              -2,
+              15
+            ],
+            [
+              14,
+              17
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "startBinding": null,
+          "endBinding": null,
+          "startArrowhead": null,
+          "endArrowhead": null,
+          "lastCommittedPoint": null
+        },
+        {
+          "id": "objects-3",
+          "type": "line",
+          "x": 70,
+          "y": 29,
+          "width": 24,
+          "height": 3,
+          "angle": 0,
+          "strokeColor": "#226c49",
+          "backgroundColor": "transparent",
+          "fillStyle": "solid",
+          "strokeWidth": 3,
+          "strokeStyle": "solid",
+          "roughness": 0,
+          "opacity": 100,
+          "groupIds": [
+            "objects"
+          ],
+          "frameId": null,
+          "roundness": null,
+          "seed": 328,
+          "version": 1,
+          "versionNonce": 173,
+          "isDeleted": false,
+          "boundElements": null,
+          "updated": 1,
+          "link": null,
+          "locked": false,
+          "points": [
+            [
+              0,
+              0
+            ],
+            [
+              24,
+              3
+            ]
+          ],
+          "startBinding": null,
+          "endBinding": null,
+          "startArrowhead": null,
+          "endArrowhead": null,
+          "lastCommittedPoint": null
+        },
+        {
+          "id": "objects-4",
+          "type": "line",
+          "x": 70,
+          "y": 38,
+          "width": 24,
+          "height": 3,
+          "angle": 0,
+          "strokeColor": "#226c49",
+          "backgroundColor": "transparent",
+          "fillStyle": "solid",
+          "strokeWidth": 3,
+          "strokeStyle": "solid",
+          "roughness": 0,
+          "opacity": 100,
+          "groupIds": [
+            "objects"
+          ],
+          "frameId": null,
+          "roundness": null,
+          "seed": 329,
+          "version": 1,
+          "versionNonce": 173,
+          "isDeleted": false,
+          "boundElements": null,
+          "updated": 1,
+          "link": null,
+          "locked": false,
+          "points": [
+            [
+              0,
+              0
+            ],
+            [
+              24,
+              3
+            ]
+          ],
+          "startBinding": null,
+          "endBinding": null,
+          "startArrowhead": null,
+          "endArrowhead": null,
+          "lastCommittedPoint": null
+        },
+        {
+          "id": "objects-5",
+          "type": "line",
+          "x": 21,
+          "y": 58,
+          "width": 61,
+          "height": 51,
+          "angle": 0,
+          "strokeColor": "#226c49",
+          "backgroundColor": "#f1fbf4",
+          "fillStyle": "solid",
+          "strokeWidth": 2.5,
+          "strokeStyle": "solid",
+          "roughness": 0,
+          "opacity": 100,
+          "groupIds": [
+            "objects"
+          ],
+          "frameId": null,
+          "roundness": null,
+          "seed": 330,
+          "version": 1,
+          "versionNonce": 173,
+          "isDeleted": false,
+          "boundElements": null,
+          "updated": 1,
+          "link": null,
+          "locked": false,
+          "points": [
+            [
+              0,
+              0
+            ],
+            [
+              -9,
+              -39
+            ],
+            [
+              41,
+              -50
+            ],
+            [
+              52,
+              1
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "startBinding": null,
+          "endBinding": null,
+          "startArrowhead": null,
+          "endArrowhead": null,
+          "lastCommittedPoint": null
+        },
+        {
+          "id": "objects-6",
+          "type": "line",
+          "x": 25,
+          "y": 49,
+          "width": 37,
+          "height": 31,
+          "angle": 0,
+          "strokeColor": "#226c49",
+          "backgroundColor": "#226c49",
+          "fillStyle": "solid",
+          "strokeWidth": 1,
+          "strokeStyle": "solid",
+          "roughness": 0,
+          "opacity": 100,
+          "groupIds": [
+            "objects"
+          ],
+          "frameId": null,
+          "roundness": null,
+          "seed": 331,
+          "version": 1,
+          "versionNonce": 173,
+          "isDeleted": false,
+          "boundElements": null,
+          "updated": 1,
+          "link": null,
+          "locked": false,
+          "points": [
+            [
+              0,
+              0
+            ],
+            [
+              8,
+              -18
+            ],
+            [
+              19,
+              -10
+            ],
+            [
+              28,
+              -25
+            ],
+            [
+              37,
+              0
+            ],
+            [
+              2,
+              6
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "startBinding": null,
+          "endBinding": null,
+          "startArrowhead": null,
+          "endArrowhead": null,
+          "lastCommittedPoint": null
+        },
+        {
+          "id": "objects-sun",
+          "type": "ellipse",
+          "x": 22,
+          "y": 22,
+          "width": 8,
+          "height": 8,
+          "angle": 0,
+          "strokeColor": "#226c49",
+          "backgroundColor": "#226c49",
+          "fillStyle": "solid",
+          "strokeWidth": 1,
+          "strokeStyle": "solid",
+          "roughness": 0,
+          "opacity": 100,
+          "groupIds": [
+            "objects"
+          ],
+          "frameId": null,
+          "roundness": null,
+          "seed": 387,
+          "version": 1,
+          "versionNonce": 28143,
+          "isDeleted": false,
+          "boundElements": null,
+          "updated": 1,
+          "link": null,
+          "locked": false
+        },
+        {
+          "id": "objects-8",
+          "type": "line",
+          "x": 5,
+          "y": 49,
+          "width": 110,
+          "height": 67,
+          "angle": 0,
+          "strokeColor": "#226c49",
+          "backgroundColor": "#9be0ae",
+          "fillStyle": "hachure",
+          "strokeWidth": 1.5,
+          "strokeStyle": "solid",
+          "roughness": 1,
+          "opacity": 50,
+          "groupIds": [
+            "objects"
+          ],
+          "frameId": null,
+          "roundness": null,
+          "seed": 333,
+          "version": 1,
+          "versionNonce": 173,
+          "isDeleted": false,
+          "boundElements": null,
+          "updated": 1,
+          "link": null,
+          "locked": false,
+          "points": [
+            [
+              0,
+              0
+            ],
+            [
+              7,
+              4
+            ],
+            [
+              23,
+              8
+            ],
+            [
+              55,
+              10
+            ],
+            [
+              87,
+              8
+            ],
+            [
+              103,
+              4
+            ],
+            [
+              110,
+              0
+            ],
+            [
+              99,
+              54
+            ],
+            [
+              95,
+              60
+            ],
+            [
+              83,
+              64
+            ],
+            [
+              55,
+              67
+            ],
+            [
+              27,
+              64
+            ],
+            [
+              15,
+              60
+            ],
+            [
+              11,
+              54
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "startBinding": null,
+          "endBinding": null,
+          "startArrowhead": null,
+          "endArrowhead": null,
+          "lastCommittedPoint": null
+        },
+        {
+          "id": "objects-9",
+          "type": "line",
+          "x": 5,
+          "y": 49,
+          "width": 110,
+          "height": 10,
+          "angle": 0,
+          "strokeColor": "#226c49",
+          "backgroundColor": "transparent",
+          "fillStyle": "solid",
+          "strokeWidth": 3,
+          "strokeStyle": "solid",
+          "roughness": 0,
+          "opacity": 100,
+          "groupIds": [
+            "objects"
+          ],
+          "frameId": null,
+          "roundness": null,
+          "seed": 334,
+          "version": 1,
+          "versionNonce": 173,
+          "isDeleted": false,
+          "boundElements": null,
+          "updated": 1,
+          "link": null,
+          "locked": false,
+          "points": [
+            [
+              0,
+              0
+            ],
+            [
+              7,
+              4
+            ],
+            [
+              23,
+              8
+            ],
+            [
+              55,
+              10
+            ],
+            [
+              87,
+              8
+            ],
+            [
+              103,
+              4
+            ],
+            [
+              110,
+              0
+            ]
+          ],
+          "startBinding": null,
+          "endBinding": null,
+          "startArrowhead": null,
+          "endArrowhead": null,
+          "lastCommittedPoint": null
+        }
+      ]
+    }
+  ]
+}
