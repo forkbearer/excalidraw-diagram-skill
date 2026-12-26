@@ -8,6 +8,8 @@ Based on the [original diagram creation skill by coleam00](https://github.com/co
 
 [Public icon library](https://forkbearer-icon-library.samareddyofficial.workers.dev/) serves only approved drawings, previews and downloads. It has no API, database or AI bindings. Run `python3 -m http.server 49744 --bind 127.0.0.1 --directory studio/public-dist` after building for a local preview.
 
+Choose **Add to Excalidraw** and confirm the import in the new tab. This installs the 14 icons in [community submission #3116](https://github.com/excalidraw/excalidraw-libraries/pull/3116). The link in `studio/library.html` pins the submission commit because Excalidraw restricts import origins. Update it when publishing a new version. **Download library** always uses the current local build.
+
 [Private design studio](https://forkbearer-icon-foundry.samareddyofficial.workers.dev/) uses Cloudflare Access with an owner-only email policy and a six-hour application session. Enter the emailed PIN at sign-in. **Cloud workspace → Sign out** ends the session. Browser drafts remain on that device. This gate protects the hosted studio, while historical examples checked into this public repository remain public. Keep confidential projects out of Git.
 
 **Output → Save cloud snapshot** explicitly uploads a copy of the project and related runs to Cloudflare D1. Each save creates a new snapshot (maximum 1,800,000 bytes). Select a snapshot in **Cloud workspace** to open an independent local draft. Existing browser data is never automatically uploaded. Hosted generation sends the brief, included source text and measurements to Workers AI. Use the local service below for Ollama.
