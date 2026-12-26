@@ -1,3 +1,4 @@
+import { Review, Measurements, observations } from "./review";
 import { historyScene } from "./history.mjs";
 import React, { useState as state, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
@@ -126,10 +127,10 @@ function build(item) {
     },
     {
       title: "Form study",
-      els: generate(item, form(item.role)),
+      els: generate(item, form(item.role, item.name)),
       why:
         "Explores a simplified " +
-        forms[form(item.role)].toLowerCase() +
+        forms[form(item.role, item.name)].toLowerCase() +
         " layout using a " +
         item.mark +
         " symbol.",
@@ -314,7 +315,7 @@ function App() {
     set(next);
     V(next.versions || build(next));
     select(next.chosen ?? 2);
-    F(next.layout ?? form(next.role));
+    F(next.layout ?? form(next.role, next.name));
     T(step);
     P("studio");
     M("");
@@ -368,11 +369,11 @@ function App() {
       purpose: purpose.trim() || found?.purpose || "",
       data: data.trim() || found?.data || "",
       refs: found?.refs || [],
-      layout: form(r),
+      layout: form(r, name),
       shape:
         found?.shape ||
         (/rate limit/i.test(name)
-          ? "A gauge makes the request limit visible at a glance."
+          ? "Show incoming bursts becoming a controlled flow."
           : ""),
       detail: found?.detail || "",
       approved: false,
@@ -381,6 +382,7 @@ function App() {
       Object.assign(draft, {
         web: item.web,
         pictures: item.pictures,
+        measurements: item.measurements,
         mark: item.mark,
         shape: item.shape,
         detail: item.detail,
@@ -527,7 +529,7 @@ function App() {
     M("");
     busySet(
       lookup
-        ? "Searching Wikipedia…"
+        ? "Checking documentation and Wikipedia…"
         : "Drawing three variations with local AI…",
     );
     fail("");
@@ -543,7 +545,8 @@ function App() {
             detail: item.detail,
             form: forms[layout],
             suggestedMark: item.mark,
-            sources: selectedSources.map((s) => s.summary),
+            sources: selectedSources.map((s) => s.title + " — " + s.summary),
+            visualObservations: item.measurements,
             previous: versions.slice(-6).map((v) => v.title),
           };
       const response = await fetch("/api/" + kind, {
@@ -554,7 +557,11 @@ function App() {
       const result = await response.json();
       if (!response.ok) throw Error(result.error || "Pipeline unavailable");
       if (lookup) {
-        change({ web: result.sources, pictures: result.pictures });
+        change({
+          web: result.sources,
+          pictures: result.pictures,
+          measurements: [],
+        });
         return;
       }
       const sketches = result.designs.map((d) => ({
@@ -563,7 +570,8 @@ function App() {
         model: result.model,
         web: selectedSources,
         layout,
-        els: generate({ ...item, mark: d.mark, accent: d.accent }, layout),
+        measurements: item.measurements,
+        els: generate({ ...item, mark: d.mark, quantity: d.quantity }, layout),
       }));
       logRun(sketches, {
         purpose: item.purpose || result.purpose,
@@ -592,15 +600,18 @@ function App() {
   const evidence = stage === 1 ? item.web : v.web || item.web;
   const citations = evidence?.length ? (
     <div className="evidence">
-      <h4>Wikipedia · CC BY-SA</h4>
+      <h4>Sources · Wikipedia excerpts CC BY-SA</h4>
       {evidence.map((s) => (
         <details key={s.url} open={stage === 1}>
           <summary>{s.title}</summary>
+          {s.ref && refs[s.ref] && <img alt={s.title} src={refs[s.ref]} />}
+          {s.provider && <small>{s.provider}</small>}
           {stage === 1 && (
             <button
               className="text"
               onClick={() =>
                 change({
+                  measurements: [],
                   web: item.web.map((source) =>
                     source === s
                       ? { ...source, excluded: !source.excluded }
@@ -768,7 +779,13 @@ function App() {
                         <Download />
                         Export
                       </button>
-                      Scene · Library · SVG · PNG
+                      {!runs.length && example ? (
+                        <a href="comparison.html?phase2" target="_blank">
+                          Compare in Excalidraw ↗
+                        </a>
+                      ) : (
+                        "Scene · Library · SVG · PNG"
+                      )}
                     </div>
                   </>
                 ) : (
@@ -1072,8 +1089,9 @@ function App() {
                         Research online
                       </button>
                       <p>
-                        Only the topic is sent to Wikipedia. Review results
-                        before generating.
+                        Wikipedia receives the topic. Matched official
+                        documentation is fetched directly. Review sources before
+                        generating.
                       </p>
                       {item.pictures?.length > 0 && (
                         <>
@@ -1103,6 +1121,23 @@ function App() {
                         </>
                       )}
                       {citations}
+                      <Measurements
+                        images={[
+                          ...selectedSources
+                            .filter((s) => s.ref && refs[s.ref])
+                            .map((s) => ({ url: refs[s.ref], title: s.title })),
+                          ...(item.pictures || []).map((pic) => ({
+                            url: pic.image,
+                            title: pic.title,
+                          })),
+                          ...uploaded.map((url, i) => ({
+                            url,
+                            title: "Upload " + (i + 1),
+                          })),
+                        ]}
+                        onResult={(measurements) => change({ measurements })}
+                      />
+                      {observations(item.measurements)}
                       <p>
                         Choose a Lucide symbol to build the next sketch. Search
                         by object or action.
@@ -1174,7 +1209,8 @@ function App() {
                         />
                       </label>
                       <small>
-                        Uploads are for visual comparison in this session.
+                        Analysis runs in your browser. Only the measurements
+                        enter the local AI brief.
                       </small>
                     </>
                   )}
@@ -1183,6 +1219,7 @@ function App() {
                       <p>
                         Translate the component’s job into a recognizable shape.
                       </p>
+                      {observations(item.measurements)}
                       {aiButton}
                       <p>
                         Uses the brief, selected form and{" "}
@@ -1217,7 +1254,7 @@ function App() {
                           onClick={() => F(i)}
                         >
                           {f}
-                          {i === form(item.role) && (
+                          {i === form(item.role, item.name) && (
                             <small>Suggested for {item.role}</small>
                           )}
                         </button>
@@ -1236,7 +1273,7 @@ function App() {
                         [Shapes, "Visual metaphor", currentWhy],
                         [
                           Palette,
-                          "Design choices",
+                          v.reviewNote ? "Studio review" : "Design choices",
                           v.tradeoff
                             ? v.tradeoff
                             : sel === (item.chosen ?? 2) && item.detail
@@ -1256,35 +1293,44 @@ function App() {
                           </div>
                         </div>
                       ))}
+                      <button
+                        className="outline wide"
+                        onClick={() => M("review")}
+                      >
+                        Check sizes and compare
+                      </button>
+                      {observations(v.measurements)}
                       {v.model && (
                         <p>
                           Generated by {v.model} · {forms[v.layout]} · {v.mark}
                         </p>
                       )}
                       {citations}
-                      <div className="sources">
-                        <h4>References</h4>
-                        <div className="row">
-                          {v.mark ? (
-                            <button onClick={() => T(1)}>
-                              <Mark name={v.mark} />
-                              Lucide · {v.mark}
-                            </button>
-                          ) : item.refs.length ? (
-                            item.refs.map((k) => (
-                              <button key={k} onClick={() => T(1)}>
-                                <img src={refs[k]} />
-                                {vendor[k]}
+                      {!v.quantity && (
+                        <div className="sources">
+                          <h4>References</h4>
+                          <div className="row">
+                            {v.mark ? (
+                              <button onClick={() => T(1)}>
+                                <Mark name={v.mark} />
+                                Lucide · {v.mark}
                               </button>
-                            ))
-                          ) : (
-                            <button onClick={() => T(1)}>
-                              <Mark name={item.mark} />
-                              Lucide · {item.mark}
-                            </button>
-                          )}
+                            ) : item.refs.length ? (
+                              item.refs.map((k) => (
+                                <button key={k} onClick={() => T(1)}>
+                                  <img src={refs[k]} />
+                                  {vendor[k]}
+                                </button>
+                              ))
+                            ) : (
+                              <button onClick={() => T(1)}>
+                                <Mark name={item.mark} />
+                                Lucide · {item.mark}
+                              </button>
+                            )}
+                          </div>
                         </div>
-                      </div>
+                      )}
                     </>
                   )}
                   {stage === 4 && (
@@ -1365,6 +1411,15 @@ function App() {
             <button className="x" aria-label="Close" onClick={() => M("")}>
               <X />
             </button>
+            {modal === "review" && (
+              <Review
+                els={els}
+                item={item}
+                layout={v.layout ?? layout}
+                catalog={catalog}
+                Preview={Preview}
+              />
+            )}
             {modal === "large" && <Preview els={els} />}
             {modal === "choose" && (
               <>
@@ -1490,7 +1545,7 @@ function App() {
                         "The " + item.mark + " identifies " + item.name + ".") +
                         " " +
                         [
-                          "Offset panels suggest parallel instances and leave room for connectors.",
+                          "Offset panels show depth and leave room for connectors. They do not imply a replica count.",
                           "Layers suggest stored entries or copies.",
                           "A single outline avoids implying multiple instances.",
                         ][layout],
@@ -1513,13 +1568,34 @@ async function start() {
   if (location.pathname.endsWith("/comparison.html")) {
     document.getElementById("root").style.height = "100vh";
     const comparison = await fetch("comparison.json").then((r) => r.json());
+    if (new URLSearchParams(location.search).has("phase2")) {
+      const sample = await fetch("example.json").then((r) => r.json());
+      comparison.elements = sample.versions.flatMap((v, i) => {
+        const x = i * 280;
+        const labels = convertToExcalidrawElements([
+          {
+            type: "text",
+            x,
+            y: 145,
+            text: v.title.replace(/^AI · /, ""),
+            fontSize: 20,
+            strokeColor: "#28639e",
+          },
+        ]);
+        labels[0].x += (220 - labels[0].width) / 2;
+        return [
+          ...v.els.map((e) => ({ ...e, x: e.x + x, index: null })),
+          ...labels,
+        ];
+      });
+    }
     root.render(
       <Excalidraw
         initialData={{
           ...comparison,
           scrollToContent: true,
           appState: {
-            zoom: { value: Math.min(1.45, (innerWidth - 48) / 780) },
+            zoom: { value: Math.min(1.45, (innerWidth - 110) / 780) },
           },
         }}
       />,

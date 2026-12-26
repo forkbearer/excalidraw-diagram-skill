@@ -1,3 +1,4 @@
+import { mechanism } from "./geometry";
 import nodes from "lucide-static/icon-nodes.json";
 import tags from "lucide-static/tags.json";
 import { convertToExcalidrawElements } from "@excalidraw/excalidraw";
@@ -180,7 +181,8 @@ export const palettes = {
   Endpoint: ["#0b7673", "#85dbcd"],
 };
 export const forms = ["Horizontal", "Vertical", "Standalone"];
-export function form(role) {
+export function form(role, name = "") {
+  if (/\b(s3|bucket|object storage|client|phone|user)\b/i.test(name)) return 2;
   return role === "Storage" ? 1 : role === "Endpoint" ? 2 : 0;
 }
 export function matches(q) {
@@ -249,6 +251,18 @@ export function generate(item, layout, ink) {
     [50, 80, 55],
     [60, 60, 114],
   ][layout];
+  if (item.quantity) {
+    const scale = [1, 0.52, 0.75][layout];
+    // Mid-tone blue remains visible on both white and dark diagrams.
+    const markColor = item.role === "Network" && !ink ? "#287fc4" : strokeColor;
+    shapes.push(...mechanism(item, cx, cy, scale, markColor));
+    const group = crypto.randomUUID();
+    return convertToExcalidrawElements(shapes).map((e, i) => ({
+      ...e,
+      seed: 813 + i,
+      groupIds: [group],
+    }));
+  }
   const svg = symbol(item.mark);
   svg.style.cssText = "position:fixed;left:-1000px;visibility:hidden";
   document.body.appendChild(svg);

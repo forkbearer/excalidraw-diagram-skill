@@ -979,3 +979,42 @@ progress {
   grid-template-columns: 1fr 1fr;
   font-size: 12px;
 }
+.dialog.review {
+  width: min(960px, 95vw);
+}
+.checks {
+  overflow: auto;
+}
+.checks > div {
+  display: grid;
+  grid-template-columns: 90px repeat(4, minmax(96px, 1fr));
+  place-items: center;
+  padding: 5px;
+  background: white;
+  min-width: 480px;
+}
+.checks .Dark {
+  background: #1b1b1b;
+  color: white;
+}
+.Grayscale img {
+  filter: grayscale(1);
+}
+.peers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 10px;
+}
+.peers > div {
+  text-align: center;
+  border: 1px solid var(--edge);
+  padding: 10px;
+  border-radius: 10px;
+}
+.peers > div:first-child {
+  border: 2px solid var(--green);
+}
+.peers .preview {
+  height: 64px;
+  margin-bottom: 8px;
+}

@@ -24,11 +24,15 @@ with sync_playwright() as pw:
     assert page.get_by_text("Open existing Redis").is_visible()
     page.locator("form input").first.fill("Rate Limiter")
     page.locator("form textarea").fill("Limit bursts of incoming API requests per client over time.")
+    page.locator("form input").last.fill("API requests, per-client counters and time windows")
     click("Find references")
     if live:
         click("Research online")
         page.get_by_text("Token bucket", exact=True).wait_for()
-        assert page.locator(".evidence details").count() == 3
+        for source in ("AWS API Gateway", "Google Cloud Armor", "Envoy"):
+            page.get_by_text(source, exact=True).first.wait_for()
+        click("Analyze reference images")
+        page.get_by_text("% ink",exact=False).first.wait_for()
         page.wait_for_function("Array.from(document.images).some(i => i.naturalWidth)")
         click("Define philosophy")
         with page.expect_response("**/api/design", timeout=200000) as pending:
@@ -40,7 +44,8 @@ with sync_playwright() as pw:
         page.reload()
         run = page.evaluate("JSON.parse(localStorage.getItem('foundry-runs'))[0]")
         assert len(set(v["mark"] for v in run["versions"])) == 3
-        assert all(len(v["web"]) == 3 for v in run["versions"])
+        assert all(len(v["web"]) >= 4 and v["measurements"] for v in run["versions"])
+        assert all(v["quantity"] in (2,3,4) for v in run["versions"])
         if "--save-example" in sys.argv:
             Path(__file__).with_name("example.json").write_text(json.dumps(run))
         page.locator(".resume").click()
@@ -51,6 +56,11 @@ with sync_playwright() as pw:
         click("Define philosophy")
         click("Create iteration")
         click("Create sketch")
+    click("Check sizes and compare")
+    page.locator(".checks img").nth(11).wait_for()
+    page.locator(".peers svg").nth(13).wait_for()
+    assert page.locator(".checks img").evaluate_all("imgs=>imgs.every(img=>img.complete && img.naturalWidth===img.width)")
+    page.get_by_label("Close",exact=True).click()
     click("Home")
     page.reload()
     page.locator(".last .formats button").click()
