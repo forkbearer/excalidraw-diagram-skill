@@ -45,3 +45,4 @@ jobs:
           uv run --locked python studio/smoke.py
           uv run --locked python studio/regression.py
           uv run --locked python studio/project_flow.py
+          uv run --locked python studio/approved_rate_limiter.py

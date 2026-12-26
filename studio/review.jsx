@@ -202,7 +202,7 @@ export function Review({ els, item, catalog, Preview, layout }) {
             : "Visible ink detected on both backgrounds.")}{" "}
         Can you identify the component at 32px without the label?
       </p>
-      <h3>Compare with 13 approved icons</h3>
+      <h3>Compare with {library.length} approved icons</h3>
       <div className="peers">
         {[{ id: "draft", name: item.name }, ...library].map((i) => (
           <div key={i.id}>

@@ -28,12 +28,12 @@ with sync_playwright() as pw:
     context.on("page", lambda p: p.on("pageerror", errors.append))
     first, second = home(context), home(context)
     icons = first.locator(".home .grid button")
-    assert icons.count() == 13
+    assert icons.count() == 14
     for index in range(icons.count()):
         icons.nth(index).click()
         expect(first.locator(".strip .preview svg")).to_have_count(3)
         first.get_by_text("Home", exact=True).click()
-    print("All 13 components and their studies rendered")
+    print("All 14 components and their studies rendered")
 
     choose(first, "Database")
     choose(second, "Redis")
@@ -67,7 +67,7 @@ with sync_playwright() as pw:
         button.click()
         first.get_by_text("Check sizes and compare").click()
         expect(first.locator(".checks img")).to_have_count(12)
-        expect(first.locator(".peers svg")).to_have_count(14)
+        expect(first.locator(".peers svg")).to_have_count(15)
         first.get_by_label("Close", exact=True).click()
     first.goto(URL + "comparison.html?phase2")
     first.locator(".excalidraw canvas").first.wait_for()

@@ -37,6 +37,8 @@ test("only explicitly approved versions are published to the skill", async () =>
   const project = JSON.parse(
     readFileSync(new URL("./example.json", import.meta.url)),
   );
+  project.approved = false;
+  project.versions[project.chosen].status = "draft";
   const flags = [];
   const DB = {
     prepare: () => ({

@@ -157,6 +157,18 @@ export const items = [
     "cache-ref-cacheaws",
     "cache-ref-cachegc",
   ],
+  [
+    "rate-limiter",
+    "Rate Limiter",
+    "Network",
+    "Limit incoming requests per client over time.",
+    "API requests, counters and time windows",
+    "A narrow opening turns a burst of requests into a controlled flow.",
+    "Three incoming dots and two spaced outgoing dots distinguish pacing from routing.",
+    "gauge",
+    null,
+    "ref-aws",
+  ],
 ];
 export const library = items.map(
   ([id, name, role, purpose, data, shape, detail, mark, alt, ...refs]) => ({

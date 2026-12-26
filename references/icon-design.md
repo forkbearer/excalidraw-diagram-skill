@@ -14,7 +14,7 @@ For each new design or revision, work in this order: meaning → metaphor → sh
 
 ## Default style for every new icon
 
-Open the [thirteen approved icons together](../examples/icons/final-icons.excalidraw). Use their translucent, hand-drawn bodies and solid identifying marks for generic and branded components unless the user requests another style. Reuse an existing approved icon directly when it matches the request. For a new icon, choose the closest structural reference.
+Open the [fourteen approved icons together](../examples/icons/final-icons.excalidraw). Use their translucent, hand-drawn bodies and solid identifying marks for generic and branded components unless the user requests another style. Reuse an existing approved icon directly when it matches the request. For a new icon, choose the closest structural reference.
 
 | Reference | What to carry forward |
 | --- | --- |
@@ -31,6 +31,7 @@ Open the [thirteen approved icons together](../examples/icons/final-icons.excali
 | [Client](../examples/icons/client.excalidraw) · [library](../examples/icons/client.excalidrawlib) | Standalone monitor and pointer |
 | [Generic Cache](../examples/icons/generic-cache.excalidraw) · [library](../examples/icons/generic-cache.excalidrawlib) | Three overlapping upright gold cards with one lightning bolt |
 | [Object Storage](../examples/icons/object-storage.excalidraw) · [library](../examples/icons/object-storage.excalidrawlib) | Open bucket containing a photo and document |
+| [Rate Limiter](../examples/icons/rate-limiter.excalidraw) · [library](../examples/icons/rate-limiter.excalidrawlib) | Three incoming requests narrow into two spaced dots through an aperture |
 
 ## Hand-drawn diagram rule
 
@@ -98,7 +99,7 @@ Use external references for product identity or unfamiliar geometry. Keep the ap
 
 Maintain the [icon history](../examples/icons/icon-history.excalidraw) with one row per component. Show the original visual reference and its source before the starting design. Identify later style influences separately. Where only a brief exists, record it without inventing a source. Keep the first drawing in the Starting design column. Append each revision in chronological order before the rightmost Final column. Add a column when needed. Center the component name directly beneath every approved icon in Final. Keep the caption editable and outside the icon group. Leave Final empty for drafts. Preserve prior versions when upgrading.
 
-- Place the draft beside the thirteen approved icons at equal visual scale. Check it at diagram size. Hide the identifying marks mentally. Does the shape still read as a hand-drawn object or system of parts? If it looks like a toolbar button, badge or isolated logo, redesign the silhouette and repeat the comparison before delivery.
+- Place the draft beside the fourteen approved icons at equal visual scale. Check it at diagram size. Hide the identifying marks mentally. Does the shape still read as a hand-drawn object or system of parts? If it looks like a toolbar button, badge or isolated logo, redesign the silhouette and repeat the comparison before delivery.
 
 - [Validate and render](../SKILL.md#validate-and-render) the editable scene. Inspect the actual exports at 32, 48, 64 and 96px on white and dark backgrounds. Check grayscale recognition, spacing between layers, clipping and contrast. Simplify any details that merge at the target size.
 - Deliver the editable `.excalidraw`, a single named `.excalidrawlib` item containing the same elements, a transparent PNG and a size comparison sheet. For a redesign, put both versions side by side at identical sizes.

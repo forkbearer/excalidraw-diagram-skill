@@ -17,7 +17,7 @@ export function historyScene(board, additions, convertToExcalidrawElements) {
       originalText: text,
     });
   }
-  let y = 3840;
+  let y = Math.max(...board.elements.map(e => e.y + e.height)) + 80;
   for (const item of additions) {
     const label = (text, x) => ({
       type: "text",
