@@ -73,7 +73,7 @@
         text-decoration: none;
         cursor: pointer;
       }
-      header a,
+      header a[download],
       button[aria-pressed="true"] {
         background: #155d54;
         color: white;
@@ -163,8 +163,12 @@
   </head>
   <body>
     <header>
-      <strong>Icon Foundry</strong
-      ><a href="/foundry.excalidrawlib" download>↓ Download library</a>
+      <strong>Icon Foundry</strong>
+      <div class="row">
+        <a href="https://forkbearer-icon-foundry.samareddyofficial.workers.dev/"
+           title="Private design studio · Email sign-in required">Studio</a>
+        <a href="/foundry.excalidrawlib" download>↓ Download library</a>
+      </div>
     </header>
     <h1>System design icons</h1>
     <p>
