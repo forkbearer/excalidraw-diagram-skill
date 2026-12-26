@@ -62,6 +62,15 @@ with sync_playwright() as pw:
     expect(first.locator(".toast")).to_contain_text("Added to library")
     first.reload()
     expect(first.locator(".grid button").filter(has_text="Redis")).to_have_count(1)
+    first.locator(".resume").click()
+    for button in first.locator(".strip button").all():
+        button.click()
+        first.get_by_text("Check sizes and compare").click()
+        expect(first.locator(".checks img")).to_have_count(12)
+        expect(first.locator(".peers svg")).to_have_count(14)
+        first.get_by_label("Close", exact=True).click()
+    first.goto(URL + "comparison.html?phase2")
+    first.locator(".excalidraw canvas").first.wait_for()
     first.goto(URL + "comparison.html")
     first.locator(".excalidraw canvas").first.wait_for()
     assert not errors, errors
