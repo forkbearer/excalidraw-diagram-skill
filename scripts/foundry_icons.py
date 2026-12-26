@@ -1,6 +1,7 @@
 """Read approved drawings from the installed library or private Foundry snapshots."""
 import argparse
 import json
+import os
 from pathlib import Path
 import re
 import urllib.request
@@ -16,10 +17,17 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 
 
 def fetch(path=""):
-    request = urllib.request.Request(BASE + path, headers={
+    headers = {
         "Authorization": "Bearer " + KEY.read_text().strip(),
         "User-Agent": "IconFoundrySkill/1.0",
-    })
+    }
+    client = os.environ.get("CF_ACCESS_CLIENT_ID")
+    secret = os.environ.get("CF_ACCESS_CLIENT_SECRET")
+    if client or secret:
+        if not client or not secret:
+            raise ValueError("Both Cloudflare Access service credentials are required")
+        headers.update({"CF-Access-Client-Id": client, "CF-Access-Client-Secret": secret})
+    request = urllib.request.Request(BASE + path, headers=headers)
     with urllib.request.build_opener(NoRedirect).open(request, timeout=25) as response:
         return json.load(response)
 
