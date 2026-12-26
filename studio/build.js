@@ -49,6 +49,7 @@ for (const name of ["index", "history", "comparison"])
     `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${name === "history" ? "Design history" : "Icon Foundry"} · Excalidraw</title><link rel="stylesheet" href="app.css"></head><body><div id="root"></div><script>window.EXCALIDRAW_ASSET_PATH="/"</script><script src="app.js"></script></body></html>`,
   );
 esbuild.buildSync({
+  absWorkingDir: __dirname,
   entryPoints: ["app.jsx"],
   conditions: ["production"],
   external: ["/inter.woff2"],
