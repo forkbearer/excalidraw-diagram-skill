@@ -1,3 +1,4 @@
+import { authorize } from "./session.mjs";
 import engine from "./engine.cjs";
 import { readBackup } from "./projects.mjs";
 
@@ -59,25 +60,18 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const path = url.pathname;
+    const denied = await authorize(request, env.ACCESS_KEY, url);
+    if (denied) return denied;
     if (!path.startsWith("/api/")) {
       if (path === "/") url.pathname = "/index.html";
-      return env.ASSETS.fetch(new Request(url, request));
+      const asset = await env.ASSETS.fetch(new Request(url, request));
+      const response = new Response(asset.body, asset);
+      response.headers.set("Cache-Control", "private, no-store");
+      response.headers.set("X-Frame-Options", "DENY");
+      return response;
     }
     if (path === "/api/config")
       return json({ provider: "Workers AI", model: env.FOUNDRY_MODEL });
-    if (
-      !env.ACCESS_KEY ||
-      request.headers.get("Authorization") !== "Bearer " + env.ACCESS_KEY
-    )
-      return json(
-        { error: "Connect your workspace with its access key." },
-        401,
-      );
-    if (
-      request.headers.has("Origin") &&
-      request.headers.get("Origin") !== url.origin
-    )
-      return json({ error: "Unexpected origin" }, 403);
     try {
       if (request.method === "GET") {
         if (path === "/api/projects") {

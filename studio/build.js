@@ -97,3 +97,4 @@ if (process.argv.includes("--serve"))
         "Icon Foundry on http://127.0.0.1:" + (process.env.PORT || 49732),
       ),
     );
+require("./build-library.cjs");

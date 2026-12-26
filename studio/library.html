@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Icon Foundry · System design library</title>
+    <style>
+      @font-face {
+        font-family: Inter;
+        src: url(/inter.woff2);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: auto;
+        max-width: 1220px;
+        padding: 0 5% 60px;
+        font:
+          15px Inter,
+          system-ui;
+        color: #192b39;
+        background: #f9faf8;
+      }
+      header,
+      nav,
+      footer,
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      header,
+      footer,
+      .row {
+        justify-content: space-between;
+      }
+      header {
+        padding: 23px 0;
+        border-bottom: 1px solid #dce2df;
+      }
+      strong {
+        font-size: 19px;
+        letter-spacing: -0.7px;
+      }
+      strong:before {
+        content: "◈";
+        color: #147566;
+        margin-right: 8px;
+        font-size: 26px;
+        vertical-align: middle;
+      }
+      h1 {
+        font-size: clamp(32px, 5vw, 52px);
+        letter-spacing: -0.055em;
+        margin: 48px 0 10px;
+      }
+      p,
+      small {
+        color: #536570;
+        line-height: 1.55;
+      }
+      a,
+      button,
+      input {
+        font: inherit;
+        border: 1px solid #d9e0dd;
+        border-radius: 9px;
+        background: white;
+        color: inherit;
+        padding: 10px 14px;
+        text-decoration: none;
+        cursor: pointer;
+      }
+      header a,
+      button[aria-pressed="true"] {
+        background: #155d54;
+        color: white;
+        border-color: #155d54;
+      }
+      input {
+        width: min(100%, 350px);
+        cursor: text;
+        padding: 13px 16px;
+      }
+      nav {
+        margin: 32px 0 18px;
+        gap: 7px;
+      }
+      button,
+      a {
+        font-size: 14px;
+        font-weight: 550;
+      }
+      button:hover,
+      a:hover {
+        border-color: #147566;
+      }
+      main {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 234px), 1fr));
+        gap: 17px;
+        margin-top: 18px;
+      }
+      article,
+      dialog {
+        border: 1px solid #dce2df;
+        border-radius: 15px;
+        background: white;
+        padding: 16px;
+      }
+      figure {
+        display: grid;
+        place-items: center;
+        height: 158px;
+        margin: 0;
+        background: radial-gradient(#dae2e1 0.8px, transparent 1px) 0 0/14px
+          14px;
+        border-radius: 9px;
+      }
+      svg {
+        max-height: 128px;
+        max-width: 84%;
+        width: auto;
+      }
+      footer {
+        margin-top: 15px;
+      }
+      footer a {
+        font-size: 19px;
+        padding: 4px 9px;
+      }
+      article button {
+        padding: 0;
+        border: 0;
+        text-align: left;
+        width: 100%;
+      }
+      b {
+        font-size: 16px;
+        display: block;
+        margin-top: 14px;
+      }
+      dialog {
+        width: min(94%, 500px);
+        padding: 26px;
+        color: inherit;
+      }
+      dialog::backdrop {
+        background: #142d4066;
+      }
+      dialog figure {
+        height: 240px;
+      }
+      dialog svg {
+        max-height: 210px;
+      }
+      h2 {
+        margin: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <strong>Icon Foundry</strong
+      ><a href="/foundry.excalidrawlib" download>↓ Download library</a>
+    </header>
+    <h1>System design icons</h1>
+    <p>
+      Hand-drawn components for Excalidraw. Choose an icon to preview its
+      editable drawing.
+    </p>
+    <nav aria-label="Filter icons">
+      <input
+        aria-label="Find icons"
+        type="search"
+        placeholder="Search icons and uses…"
+      />
+    </nav>
+    <small role="status">Loading icons…</small>
+    <main></main>
+    <dialog>
+      <div class="row">
+        <h2></h2>
+        <button aria-label="Close">×</button>
+      </div>
+      <figure></figure>
+      <p></p>
+      <a download>↓ Download .excalidraw</a>
+    </dialog>
+    <script>
+      window.EXCALIDRAW_ASSET_PATH = "/";
+    </script>
+    <script src="/library.js"></script>
+  </body>
+</html>

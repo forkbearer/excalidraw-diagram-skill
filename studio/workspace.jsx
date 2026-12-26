@@ -1,12 +1,7 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 export const hosted = !["localhost", "127.0.0.1"].includes(location.hostname);
-const keyName = "foundry-access";
 export function apiHeaders() {
-  const key = sessionStorage.getItem(keyName);
-  return {
-    "Content-Type": "application/json",
-    ...(hosted && key ? { Authorization: "Bearer " + key } : {}),
-  };
+  return { "Content-Type": "application/json" };
 }
 export async function cloud(path = "", payload) {
   const r = await fetch("/api/projects" + path, {
@@ -18,48 +13,20 @@ export async function cloud(path = "", payload) {
   if (!r.ok) throw Error(value.error || "Workspace unavailable");
   return value;
 }
-export function Workspace({ load, close }) {
-  const [key, setKey] = useState(""),
-    [list, setList] = useState(null),
+export function Workspace({ load }) {
+  const [list, setList] = useState(null),
     [error, setError] = useState("");
-  async function connect(e) {
-    e.preventDefault();
-    if (key.trim()) sessionStorage.setItem(keyName, key.trim());
-    try {
-      setList(await cloud());
-      setError("");
-      setKey("");
-    } catch (err) {
-      sessionStorage.removeItem(keyName);
-      setList(null);
-      setError(err.message);
-    }
-  }
+  useEffect(() => {
+    sessionStorage.removeItem("foundry-access");
+    cloud()
+      .then(setList)
+      .catch((err) => setError(err.message));
+  }, []);
   return (
     <>
       <h2>Cloud workspace</h2>
-      <p>
-        Connect for Workers AI, live research and private project snapshots. The
-        key stays in this tab until you disconnect or close it.
-      </p>
-      <form onSubmit={connect}>
-        <label>
-          Workspace access key
-          <input
-            type="password"
-            autoComplete="off"
-            value={key}
-            onChange={(e) => setKey(e.target.value)}
-            placeholder={
-              sessionStorage.getItem(keyName)
-                ? "Connected · refresh snapshots"
-                : "Paste key"
-            }
-          />
-        </label>
-        <button className="primary wide">
-          {sessionStorage.getItem(keyName) ? "Refresh snapshots" : "Connect"}
-        </button>
+      <form method="post" action="/logout">
+        <button className="text wide">Sign out</button>
       </form>
       {error && <p role="alert">{error}</p>}
       {list && (
@@ -86,17 +53,6 @@ export function Workspace({ load, close }) {
             </button>
           ))}
         </>
-      )}
-      {sessionStorage.getItem(keyName) && (
-        <button
-          className="text wide"
-          onClick={() => {
-            sessionStorage.removeItem(keyName);
-            close();
-          }}
-        >
-          Disconnect
-        </button>
       )}
     </>
   );
