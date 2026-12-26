@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import re
 import sys
+from urllib.parse import unquote
 from playwright.sync_api import sync_playwright, expect
 
 base = sys.argv[1].rstrip("/") if len(sys.argv) > 1 else "http://127.0.0.1:49744"
@@ -41,11 +42,38 @@ with sync_playwright() as pw:
     studio = page.get_by_role("link", name="Studio", exact=True)
     page.get_by_role("button", name="Close").click()
     expect(studio).to_have_attribute("href", "https://forkbearer-icon-foundry.samareddyofficial.workers.dev/")
+    install = page.get_by_role("link", name="Add to Excalidraw", exact=True)
+    href = unquote(install.get_attribute("href"))
+    prefix = "https://excalidraw.com/#addLibrary="
+    assert href.startswith(prefix + "https://raw.githubusercontent.com/excalidraw/excalidraw-libraries/"), href
     for width in (320, 1280):
         page.set_viewport_size({"width": width, "height": 800})
         expect(studio).to_be_in_viewport()
+        expect(install).to_be_in_viewport()
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     if base.startswith("https://"):
+        submitted = page.request.get(href[len(prefix):]).json()["libraryItems"]
+        assert [i["name"] for i in submitted] == [i["name"] for i in items]
+        page.set_viewport_size({"width": 1280, "height": 900})
+        confirmations = []
+
+        def confirm_import(dialog):
+            confirmations.append(dialog.message)
+            if dialog.type == "confirm" and f"add {len(items)} shape" in dialog.message:
+                dialog.accept()
+            else:
+                dialog.dismiss()
+
+        page.context.on("dialog", confirm_import)
+        with page.expect_popup() as popup:
+            install.click()
+        editor = popup.value
+        editor.get_by_role("button", name="Library", exact=True).click()
+        expect(editor.locator(".library-unit")).to_have_count(len(items), timeout=20000)
+        assert len(confirmations) == 1
+        editor.close()
+        page.context.remove_listener("dialog", confirm_import)
+        print("Imported", len(items), "items into Excalidraw")
         studio.click()
         expect(page).to_have_url(re.compile(r"^https://[a-z0-9-]+\.cloudflareaccess\.com/cdn-cgi/access/login/"))
         expect(page.get_by_role("button", name="Send login code")).to_be_visible()
