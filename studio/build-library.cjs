@@ -35,6 +35,7 @@ fs.copyFileSync("library.html", out + "/index.html");
 fs.copyFileSync("dist/inter.woff2", out + "/inter.woff2");
 fs.writeFileSync(out + "/404.html", "Page not found");
 require("esbuild").buildSync({
+  absWorkingDir: __dirname,
   loader: { ".woff2": "file" },
   entryPoints: ["library.js"],
   bundle: true,
