@@ -34,7 +34,7 @@ jobs:
         working-directory: studio
         run: |
           npm ci
-          node --test history.test.mjs
+          node --test *.test.mjs
           npm audit --audit-level=high
       - name: Test studio, catalog and multi-tab saves
         run: |
@@ -44,3 +44,4 @@ jobs:
           curl --retry 15 --retry-delay 1 --retry-connrefused --fail --silent --show-error http://127.0.0.1:49732/ -o /dev/null
           uv run --locked python studio/smoke.py
           uv run --locked python studio/regression.py
+          uv run --locked python studio/project_flow.py

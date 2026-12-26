@@ -1,7 +1,11 @@
+import { compactRuns, expandRuns } from "./projects.mjs";
 // Serialize read-modify-write across tabs sharing this origin.
 export const libraryKey = "foundry-v1";
 export const runsKey = "foundry-runs";
-export const readList = (key) => JSON.parse(localStorage.getItem(key) || "[]");
+export function readList(key) {
+  const items = JSON.parse(localStorage.getItem(key) || "[]");
+  return key === runsKey ? expandRuns(items) : items;
+}
 export const nameKey = (name) =>
   name
     .normalize("NFKC")
@@ -10,7 +14,10 @@ export const nameKey = (name) =>
 export function updateList(key, update) {
   return navigator.locks.request(key, () => {
     const next = update(readList(key));
-    localStorage.setItem(key, JSON.stringify(next));
+    localStorage.setItem(
+      key,
+      JSON.stringify(key === runsKey ? compactRuns(next) : next),
+    );
     return next;
   });
 }

@@ -8,7 +8,7 @@ Based on the [original diagram creation skill by coleam00](https://github.com/co
 
 With Node.js 22 or later, run `cd studio && npm ci && npm start` from the repository. Open [Icon Foundry](http://127.0.0.1:49732/) and select **New icon**. Choose a reference, describe the component and its visual metaphor, compare sketches, then edit the selected version in Excalidraw.
 
-Home searches the library by name, purpose and role. Reopen the last five sketch runs from this browser or use the included Rate Limiter example. The **Output** stage downloads editable Excalidraw scenes and library items, SVG vectors or transparent PNGs.
+Home searches the library by name, purpose and role. Search and reopen saved pipeline runs from this browser or use the included Rate Limiter example. The **Output** stage downloads editable Excalidraw scenes and library items, SVG vectors or transparent PNGs.
 
 For optional live research, choose **References → Research online**. The topic goes to English Wikipedia. For supported topics the server also retrieves excerpts from a curated set of AWS, Google Cloud, Redis and Envoy documentation pages. Unavailable sources are omitted. Illustration previews load from Wikimedia and link to file credits. Review the results and exclude unrelated summaries. The offline workflow still includes Lucide symbols and cloud references from the [history board](examples/icons/icon-history.excalidraw).
 
@@ -21,6 +21,15 @@ Compare the [three Rate Limiter drafts](http://127.0.0.1:49732/comparison.html?p
 Run `.venv/bin/python studio/smoke.py` from the repository root with Python Playwright and Chromium installed and the studio running. Append `--live` for the network and Ollama test. Run `.venv/bin/python studio/regression.py` for the full catalog and multi-tab checks, and `node --test studio/history.test.mjs` for revision layout.
 
 Drafts and approvals stay in this browser on this port. Saves use Web Locks to coordinate tabs. If another tab updates the same design, export your work before reloading. A local approval with the same name as a bundled icon takes its place in the library view and export. The bundled file remains unchanged. The [studio history board](http://127.0.0.1:49732/history.html) adds approved designs when opened or refreshed. Export a scene or library to keep a portable copy. Editing the board does not overwrite repository files.
+
+### Compare and review a project
+
+- **Compare all** places the project’s versions side by side on a read-only Excalidraw board. **Export board** downloads an editable scene.
+- **Version history** shows the parent version and review notes. Save a note, reject or reopen a version, or approve it as the project’s final. Restoring a drawing appends a new draft. **Create branch** starts an independent draft from the selected drawing.
+- **Home → Pipeline runs** reopens generation snapshots with earlier versions. If a saved project already has that name, the snapshot opens as a copy. Open the library project for the latest saved decisions. Runs have no fixed count limit, but browser storage quotas apply.
+- **Output → Export project backup** saves a portable `.foundry.json` containing the current timeline, saved reviews, research metadata and related runs. **Home → Import backup** loads it as a separate draft and preserves existing projects. Session-only uploads and remote image bytes are excluded. Use **Library → Export approved icons** for the complete approved Excalidraw library.
+
+Run `.venv/bin/python studio/project_flow.py` with the server running to test comparison, review, branching, restoration and import into a fresh browser profile. Append `--live` for fresh Rate Limiter sketches.
 
 ## Preview a drawing
 
