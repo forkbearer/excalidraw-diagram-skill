@@ -1018,3 +1018,38 @@ progress {
   height: 64px;
   margin-bottom: 8px;
 }
+.projects {
+  margin: 18px 0;
+}
+.projects .upload {
+  margin: 0;
+}
+.dialog.versions {
+  width: min(92vw, 550px);
+}
+.timeline {
+  max-height: 215px;
+  overflow: auto;
+}
+.timeline .option {
+  justify-content: start;
+  text-align: left;
+  gap: 16px;
+}
+.timeline .preview {
+  width: 60px;
+  height: 40px;
+  flex-shrink: 0;
+}
+.reviewActions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.annotation {
+  padding: 10px;
+  border-left: 3px solid var(--green);
+  background: #f3f8f5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

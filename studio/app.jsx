@@ -1,3 +1,11 @@
+import {
+  appendVersions,
+  restored,
+  decision,
+  boardElements,
+  backup,
+  readBackup,
+} from "./projects.mjs";
 import { Review, Measurements, observations } from "./review";
 import { historyScene } from "./history.mjs";
 import React, { useState as state, useEffect, useRef } from "react";
@@ -268,25 +276,161 @@ function App() {
     window.addEventListener("storage", sync);
     return () => window.removeEventListener("storage", sync);
   }, []);
-  async function logRun(sketches, values) {
-    const entry = {
+  const [note, writeNote] = state(""),
+    [branchName, rename] = state("");
+  function snapshot(chosen = sel) {
+    return {
       ...item,
-      ...values,
-      versions: sketches,
-      chosen: 0,
-      id: "local-" + crypto.randomUUID(),
+      versions,
+      chosen,
       layout,
+      projectId: item.projectId || item.id,
+    };
+  }
+  async function logRun(sketches, values) {
+    const id = "local-" + crypto.randomUUID();
+    const timeline = appendVersions(versions, sel, sketches, layout, id);
+    const entry = {
+      ...snapshot(),
+      ...values,
+      versions: timeline.slice(versions.length),
+      chosen: 0,
+      id,
+      approved: false,
+      created: Date.now(),
+      start: versions.length,
+    };
+    delete entry.revision;
+    const record = { ...entry, prior: versions };
+    V(timeline);
+    select(versions.length);
+    change(values);
+    M("");
+    T(3);
+    try {
+      saveRuns(await updateList(runsKey, (current) => [record, ...current]));
+    } catch {
+      saveRuns((current) => [record, ...current]);
+      toast("Run available until reload. Export to keep it.");
+    }
+  }
+  function openRun(run, step = 3) {
+    const { prior = [], ...entry } = run;
+    // Historical runs are snapshots. Save an independent copy when the project already exists.
+    if (mine.some((p) => nameKey(p.name) === nameKey(run.name))) {
+      let n = 1;
+      do {
+        entry.name = run.name + " (run " + n++ + ")";
+      } while (mine.some((p) => nameKey(p.name) === nameKey(entry.name)));
+      entry.id = "local-" + crypto.randomUUID();
+    }
+    open(
+      {
+        ...entry,
+        chosen: prior.length + entry.chosen,
+        versions: [...prior, ...entry.versions],
+      },
+      step,
+    );
+  }
+  async function saveCopy(project, name, history = []) {
+    if (!name.trim()) return;
+    const id = "local-" + crypto.randomUUID();
+    const copy = {
+      ...project,
+      name: name.trim(),
+      id,
+      projectId: id,
+      revision: crypto.randomUUID(),
       approved: false,
       created: Date.now(),
     };
     try {
-      saveRuns(
-        await updateList(runsKey, (current) => [entry, ...current].slice(0, 5)),
-      );
-    } catch {
-      saveRuns((current) => [entry, ...current].slice(0, 5));
-      toast("Run available until reload. Export to keep it.");
+      L(await updateList(libraryKey, (current) => mergeEntry(current, copy)));
+      open(copy);
+      if (history.length) {
+        const records = history.map((r) => ({
+          ...r,
+          id: "local-" + crypto.randomUUID(),
+          projectId: id,
+          name: copy.name,
+          approved: false,
+        }));
+        try {
+          saveRuns(
+            await updateList(runsKey, (current) => [...records, ...current]),
+          );
+        } catch {
+          alert(
+            "Project saved. There was not enough browser storage for the run history. Keep the backup.",
+          );
+        }
+      }
+    } catch (e) {
+      alert(e.message);
     }
+  }
+  async function importProject(file) {
+    if (!file) return;
+    try {
+      const data = readBackup(await file.text());
+      let name = data.project.name,
+        suffix = 1;
+      while (all.some((i) => nameKey(i.name) === nameKey(name)))
+        name = data.project.name + " (import " + suffix++ + ")";
+      await saveCopy(data.project, name, data.runs);
+    } catch {
+      alert(
+        "Unable to read this Icon Foundry backup. No existing project was replaced.",
+      );
+    }
+  }
+  function exportProject() {
+    const current = snapshot();
+    saveFile(
+      item.name.toLowerCase().replace(/[^a-z0-9]+/g, "-") + ".foundry.json",
+      JSON.stringify(backup(current, runs)),
+    );
+  }
+  function compare() {
+    const elements = boardElements(versions, convertToExcalidrawElements);
+    const width = Math.max(...elements.map((e) => e.x + e.width));
+    return (
+      <div className="edit">
+        <div className="between">
+          <b>
+            {item.name} · {versions.length} versions
+          </b>
+          <div>
+            <button
+              onClick={() =>
+                saveFile(
+                  "comparison.excalidraw",
+                  serializeAsJSON(elements, {}, {}, "local"),
+                )
+              }
+            >
+              Export board
+            </button>
+            <button className="primary" onClick={() => M("")}>
+              Back to studio
+            </button>
+          </div>
+        </div>
+        <Excalidraw
+          viewModeEnabled
+          initialData={{
+            ...scene(elements),
+            scrollToContent: true,
+            appState: {
+              zoom: {
+                value: Math.max(0.1, Math.min(1.3, (innerWidth - 120) / width)),
+              },
+            },
+          }}
+        />
+      </div>
+    );
   }
   const all = [
       ...mine,
@@ -313,7 +457,12 @@ function App() {
     fail("");
     searchTerm("");
     set(next);
-    V(next.versions || build(next));
+    V(
+      next.versions ||
+        build(next).map((version, i) =>
+          i === 2 ? { ...version, status: "approved" } : version,
+        ),
+    );
     select(next.chosen ?? 2);
     F(next.layout ?? form(next.role, next.name));
     T(step);
@@ -387,7 +536,12 @@ function App() {
         shape: item.shape,
         detail: item.detail,
       });
-    if (modal === "brief") draft.revision = item.revision;
+    if (modal === "brief")
+      Object.assign(draft, {
+        revision: item.revision,
+        projectId: item.projectId,
+        origin: item.origin,
+      });
     draft.versions =
       modal === "brief"
         ? versions
@@ -411,28 +565,38 @@ function App() {
   function change(values) {
     set({ ...item, ...values, approved: false });
   }
-  async function persist(approved) {
-    const id =
-      custom(item.id) &&
-      (approved || !mine.find((i) => i.id === item.id)?.approved)
-        ? item.id
-        : "local-" + crypto.randomUUID();
+  async function persist(approved, updated = versions) {
+    if (approved && updated[sel].status === "rejected")
+      return alert("Reopen the rejected version before approval.");
+    const reviewed = approved
+      ? decision(updated, sel, "approved", updated[sel].note || "")
+      : updated;
+
+    const previous = mine.find((i) => i.id === item.id);
+    // Review changes keep an existing final unless that version is rejected.
+    const finalIndex = approved
+      ? sel
+      : previous?.approved && reviewed[previous.chosen]?.status !== "rejected"
+        ? previous.chosen
+        : -1;
+    const id = custom(item.id) ? item.id : "local-" + crypto.randomUUID();
     const entry = {
-      ...item,
+      ...snapshot(),
       id,
-      approved,
-      versions,
-      chosen: sel,
+      approved: finalIndex >= 0,
+      versions: reviewed,
+      chosen: finalIndex >= 0 ? finalIndex : sel,
       layout,
       revision: crypto.randomUUID(),
     };
-
     try {
       const list = await updateList(libraryKey, (current) =>
         mergeEntry(current, entry, item.revision),
       );
       L(list);
       set(entry);
+      V(reviewed);
+      M("");
       toast(
         approved
           ? "Added to library and design history"
@@ -447,12 +611,7 @@ function App() {
     }
   }
   function add(els, title, why) {
-    logRun([{ els, title, why }], {});
-    V([...versions, { els: JSON.parse(JSON.stringify(els)), title, why }]);
-    select(versions.length);
-    change({});
-    M("");
-    T(3);
+    logRun([{ els: structuredClone(els), title, why }], {});
   }
   function download(type) {
     const file = item.name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
@@ -573,18 +732,10 @@ function App() {
         measurements: item.measurements,
         els: generate({ ...item, mark: d.mark, quantity: d.quantity }, layout),
       }));
-      logRun(sketches, {
+      await logRun(sketches, {
         purpose: item.purpose || result.purpose,
         data: item.data || result.data,
       });
-      V([...versions, ...sketches]);
-      select(versions.length);
-      change({
-        purpose: item.purpose || result.purpose,
-        data: item.data || result.data,
-      });
-      M("");
-      T(3);
     } catch (e) {
       fail(e.message);
     } finally {
@@ -762,7 +913,7 @@ function App() {
                 </div>
                 {last ? (
                   <>
-                    <button className="resume" onClick={() => open(last)}>
+                    <button className="resume" onClick={() => openRun(last)}>
                       <Preview els={last.versions[last.chosen].els} />
                       <div>
                         {last.name}
@@ -775,7 +926,7 @@ function App() {
                       <ArrowRight />
                     </button>
                     <div className="formats">
-                      <button onClick={() => open(last, 4)}>
+                      <button onClick={() => openRun(last, 4)}>
                         <Download />
                         Export
                       </button>
@@ -796,11 +947,31 @@ function App() {
                 )}
               </section>
             </div>
+            <div className="between projects">
+              <h3>Project history</h3>
+              <label className="upload">
+                <Upload />
+                Import backup
+                <input
+                  hidden
+                  type="file"
+                  accept=".json"
+                  onChange={(e) => {
+                    importProject(e.target.files[0]);
+                    e.target.value = "";
+                  }}
+                />
+              </label>
+            </div>
             {recent.length > 0 && (
               <details className="runs" open={!!query}>
-                <summary>Recent runs ({recent.length})</summary>
+                <summary>Pipeline runs ({recent.length})</summary>
                 {recent.map((r) => (
-                  <button className="option" key={r.id} onClick={() => open(r)}>
+                  <button
+                    className="option"
+                    key={r.id}
+                    onClick={() => openRun(r)}
+                  >
                     {r.name}
                     <small>
                       {r.versions.length} versions ·{" "}
@@ -920,7 +1091,11 @@ function App() {
                 </button>
                 <span className={"badge " + (active ? "green" : "")}>
                   <i />
-                  {active ? "Approved" : "Draft"}
+                  {active
+                    ? "Approved"
+                    : v.status === "rejected"
+                      ? "Rejected"
+                      : "Draft"}
                 </span>
               </div>
               <div className="row actions">
@@ -1004,6 +1179,9 @@ function App() {
                   <h3>
                     Iterations <small>{versions.length}</small>
                   </h3>
+                  <button className="text" onClick={() => M("compare")}>
+                    Compare all
+                  </button>
                   <button className="text" onClick={() => M("generate")}>
                     <Plus />
                     New iteration
@@ -1032,6 +1210,9 @@ function App() {
                       <Preview els={x.els} />
                       <span>
                         V{i + 1} <em>{x.title}</em>
+                        {x.status && x.status !== "draft" && (
+                          <small>{x.status}</small>
+                        )}
                       </span>
                       {i === sel && <Check className="tick" />}
                     </button>
@@ -1263,6 +1444,27 @@ function App() {
                   )}
                   {stage === 3 && (
                     <>
+                      <div className="between">
+                        <b>
+                          Version {sel + 1}
+                          {Number.isInteger(v.parent)
+                            ? " · from V" + (v.parent + 1)
+                            : ""}
+                        </b>
+                        <button
+                          className="text"
+                          onClick={() => {
+                            writeNote(v.note || "");
+                            rename(item.name + " branch");
+                            M("versions");
+                          }}
+                        >
+                          <GitBranch />
+                          Version history
+                        </button>
+                      </div>
+                      {item.origin && <p>Branched from {item.origin}</p>}
+                      {v.note && <p className="annotation">{v.note}</p>}
                       {[
                         [
                           Lightbulb,
@@ -1340,7 +1542,11 @@ function App() {
                       </p>
                       <p>{currentWhy}</p>
                       {Exports}
+                      <button className="outline wide" onClick={exportProject}>
+                        Export project backup
+                      </button>
                       <button
+                        disabled={v.status === "rejected"}
                         className="primary wide"
                         onClick={() => persist(true)}
                       >
@@ -1386,6 +1592,7 @@ function App() {
           </>
         )}
       </main>
+      {modal === "compare" && compare()}
       {modal === "editor" && (
         <Edit
           els={els}
@@ -1400,7 +1607,7 @@ function App() {
         />
       )}
       {modal === "export" && <div className="shield" onClick={() => M("")} />}
-      {modal && !["editor", "export"].includes(modal) && (
+      {modal && !["editor", "export", "compare"].includes(modal) && (
         <div
           className="overlay"
           onMouseDown={(e) => {
@@ -1419,6 +1626,119 @@ function App() {
                 catalog={catalog}
                 Preview={Preview}
               />
+            )}
+            {modal === "versions" && (
+              <>
+                <h2>Version history</h2>
+                <p>{item.name} · Select a version to review or restore.</p>
+                <div className="timeline">
+                  {versions.map((x, i) => (
+                    <button
+                      key={i}
+                      className={"option " + (sel === i ? "chosen" : "")}
+                      onClick={() => {
+                        select(i);
+                        writeNote(x.note || "");
+                      }}
+                    >
+                      <Preview els={x.els} />
+                      <span>
+                        V{i + 1} · {x.title}
+                        <small>
+                          {x.status || "draft"}{" "}
+                          {Number.isInteger(x.parent)
+                            ? "· from V" + (x.parent + 1)
+                            : ""}{" "}
+                          {x.created
+                            ? new Date(x.created).toLocaleString()
+                            : ""}
+                        </small>
+                      </span>
+                    </button>
+                  ))}
+                </div>
+                <label>
+                  Review note for V{sel + 1}
+                  <textarea
+                    value={note}
+                    onChange={(e) => writeNote(e.target.value)}
+                    placeholder="What works? What should change?"
+                  />
+                </label>
+                <div className="reviewActions">
+                  <button
+                    className="outline"
+                    onClick={() =>
+                      persist(
+                        false,
+                        decision(versions, sel, v.status || "draft", note),
+                      )
+                    }
+                  >
+                    Save note
+                  </button>
+                  <button
+                    className="outline"
+                    onClick={() =>
+                      persist(
+                        false,
+                        decision(
+                          versions,
+                          sel,
+                          v.status === "rejected" ? "draft" : "rejected",
+                          note,
+                        ),
+                      )
+                    }
+                  >
+                    {v.status === "rejected" ? "Reopen" : "Reject"}
+                  </button>
+                  <button
+                    className="primary"
+                    disabled={v.status === "rejected"}
+                    onClick={() =>
+                      persist(true, decision(versions, sel, "approved", note))
+                    }
+                  >
+                    Approve
+                  </button>
+                </div>
+                <button
+                  className="outline wide"
+                  onClick={() => logRun([restored(v, sel)], {})}
+                >
+                  Restore V{sel + 1} as new version
+                </button>
+                <label>
+                  Branch name
+                  <input
+                    value={branchName}
+                    onChange={(e) => rename(e.target.value)}
+                  />
+                </label>
+                <button
+                  className="primary wide"
+                  disabled={!branchName.trim()}
+                  onClick={() =>
+                    saveCopy(
+                      {
+                        ...snapshot(),
+                        origin: item.name + " · V" + (sel + 1),
+                        versions: [
+                          { ...v, parent: null, status: "draft", note },
+                        ],
+                        chosen: 0,
+                      },
+                      branchName,
+                    )
+                  }
+                >
+                  Create branch
+                </button>
+                <button className="text wide" onClick={exportProject}>
+                  Export project backup
+                </button>
+              </>
             )}
             {modal === "large" && <Preview els={els} />}
             {modal === "choose" && (
