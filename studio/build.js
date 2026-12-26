@@ -7,8 +7,6 @@ const out = "dist",
 fs.mkdirSync(out, { recursive: true });
 const read = (n) =>
   JSON.parse(fs.readFileSync(path.join(icons, n + ".excalidraw")));
-if (fs.existsSync("example.json"))
-  fs.copyFileSync("example.json", out + "/example.json");
 fs.copyFileSync("rate-limiter.excalidraw", out + "/comparison.json");
 const history = read("icon-history");
 const catalog = {};
@@ -24,6 +22,13 @@ for (const file of fs
   const n = path.basename(file, ".excalidraw");
   catalog[n] = read(n).elements;
 }
+const example = JSON.parse(fs.readFileSync("example.json"));
+require("node:assert/strict").deepEqual(
+  example.versions[example.chosen].els,
+  catalog["rate-limiter"],
+  "The bundled example must match the approved Rate Limiter",
+);
+fs.writeFileSync(out + "/example.json", JSON.stringify(example));
 fs.writeFileSync(out + "/catalog.json", JSON.stringify(catalog));
 fs.copyFileSync(icons + "/icon-history.excalidraw", out + "/history.json");
 const refs = {};

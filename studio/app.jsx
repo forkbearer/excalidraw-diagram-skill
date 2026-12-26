@@ -66,7 +66,7 @@ import {
 } from "./model";
 const steps = ["Brief", "References", "Philosophy", "Iterations", "Output"],
   icons = [Box, Images, Lightbulb, GitBranch, PackageCheck];
-let catalog, refs, board;
+let catalog, refs, board, example;
 const root = createRoot(document.querySelector("#root"));
 import {
   libraryKey,
@@ -262,12 +262,10 @@ function App() {
     [uploaded, U] = state([]);
   const [runs, saveRuns] = state(() => readList(runsKey));
   const [category, filter] = state("All");
-  const [example, setExample] = state(null);
   useEffect(() => {
-    fetch("example.json")
-      .then((r) => (r.ok ? r.json() : null))
-      .then(setExample)
-      .catch(() => {});
+    const id = new URLSearchParams(location.search).get("icon");
+    const match = library.find((icon) => icon.id === id);
+    if (match) open(match);
   }, []);
   useEffect(() => {
     function sync(event) {
@@ -562,7 +560,7 @@ function App() {
     draft.versions =
       modal === "brief"
         ? versions
-        : found
+        : found && !found.versions
           ? build(found)
           : [
               {
@@ -1973,9 +1971,12 @@ async function start() {
     root.render(<HistoryBoard />);
     return;
   }
-  [catalog, refs] = await Promise.all(
-    ["catalog", "refs"].map((n) => fetch(n + ".json").then((r) => r.json())),
+  [catalog, refs, example] = await Promise.all(
+    ["catalog", "refs", "example"].map((n) => fetch(n + ".json").then((r) => r.json())),
   );
+  const limiter = library.find((icon) => icon.id === "rate-limiter");
+  limiter.versions = example.versions;
+  limiter.chosen = example.chosen;
   root.render(<App />);
 }
 start().catch((e) => root.render(<p>{String(e)}</p>));

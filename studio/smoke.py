@@ -47,7 +47,7 @@ with sync_playwright() as pw:
         assert all(len(v["web"]) >= 4 and v["measurements"] for v in run["versions"])
         assert all(v["quantity"] in (2,3,4) for v in run["versions"])
         if "--save-example" in sys.argv:
-            Path(__file__).with_name("example.json").write_text(json.dumps(run))
+            Path("generated-example.json").write_text(json.dumps(run))
         page.locator(".resume").click()
         for button in page.locator(".strip button").all()[-3:]:
             button.click()
@@ -58,7 +58,7 @@ with sync_playwright() as pw:
         click("Create sketch")
     click("Check sizes and compare")
     page.locator(".checks img").nth(11).wait_for()
-    page.locator(".peers svg").nth(13).wait_for()
+    page.locator(".peers svg").nth(14).wait_for()
     assert page.locator(".checks img").evaluate_all("imgs=>imgs.every(img=>img.complete && img.naturalWidth===img.width)")
     page.get_by_label("Close",exact=True).click()
     click("Home")

@@ -99,7 +99,7 @@ with sync_playwright() as pw:
     page.locator('.projects input').set_input_files(
         {"name": "rate.foundry.json", "mimeType": "application/json", "buffer": payload}
     )
-    expect(page.locator("h1")).to_have_text("Rate Limiter")
+    expect(page.locator("h1")).to_have_text("Rate Limiter (import 1)")
     history()
     restored = json.loads(backup())
     assert restored["project"]["versions"] == versions
