@@ -16,9 +16,9 @@ def connect():
     p.set_default_timeout(30000)
     p.on("pageerror", errors.append)
     p.goto(URL)
-    p.get_by_text("Cloud workspace", exact=True).click()
     p.locator('input[type="password"]').fill(KEY)
-    p.get_by_role("button", name="Connect", exact=True).click()
+    p.get_by_role("button", name="Sign in", exact=True).click()
+    p.get_by_text("Cloud workspace", exact=True).click()
     p.get_by_text("Saved snapshots", exact=False).wait_for()
     return p
 
@@ -27,7 +27,10 @@ with sync_playwright() as pw:
     browser = pw.chromium.launch()
     errors = []
     api = pw.request.new_context(base_url=URL)
-    assert api.get("/api/projects").status == 401
+    for path in ("app.js", "history.html", "history.json", "refs.json", "example.json",
+                 "catalog.json", "comparison.html", "api/projects", "api/config"):
+        assert api.get("/" + path).status == 401, path
+    assert api.post("/session", form={"key": "incorrect"}, headers={"Origin": URL}).status == 401
     assert api.post("/api/design", data={"name": "Rate Limiter"}).status == 401
     page = connect()
     click("Close")
@@ -75,6 +78,13 @@ with sync_playwright() as pw:
             page.locator(".panel .menu button").nth(i).click()
         assert download.value.suggested_filename.endswith("." + ext)
         assert download.value.path().stat().st_size > 100
+    page.goto(URL + "/history.html")
+    page.locator(".excalidraw canvas").first.wait_for()
+    page.goto(URL)
+    click("Cloud workspace")
+    click("Sign out")
+    page.get_by_role("button", name="Sign in").wait_for()
+    assert page.request.get(URL + "/api/projects").status == 401
     assert not errors, errors
     print("Restored in a second context and exported all four formats")
     browser.close()

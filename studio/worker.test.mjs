@@ -60,3 +60,51 @@ test("only explicitly approved versions are published to the skill", async () =>
   await send();
   assert.deepEqual(flags, [0, 0, 1]);
 });
+test("studio assets require a valid session even on direct links", async () => {
+  const origin = "https://example.org";
+  const bindings = { ...env, ASSETS: { fetch: () => new Response("private") } };
+  const get = (path, cookie = "") =>
+    worker.fetch(
+      new Request(origin + path, { headers: { Cookie: cookie } }),
+      bindings,
+    );
+  const post = (path, key, source = origin) =>
+    worker.fetch(
+      new Request(origin + path, {
+        method: "POST",
+        headers: { Origin: source },
+        body: new URLSearchParams({ key }),
+      }),
+      bindings,
+    );
+  assert.match(await (await get("/")).text(), /Sign in/);
+  assert.equal((await post("/session", "wrong")).status, 401);
+  assert.equal(
+    (await post("/session", env.ACCESS_KEY, "https://other.example")).status,
+    403,
+  );
+  const result = await post("/session", env.ACCESS_KEY);
+  assert.equal(result.status, 303);
+  const header = result.headers.get("set-cookie");
+  assert.match(header, /Secure; HttpOnly; SameSite=Strict/);
+  assert.ok(!header.includes(env.ACCESS_KEY));
+  const cookie = header.split(";")[0];
+  for (const path of [
+    "/history.html",
+    "/history.json",
+    "/app.js",
+    "/example.json",
+    "/api/config",
+    "/refs.json",
+  ]) {
+    assert.equal((await get(path)).status, 401);
+    assert.equal((await get(path, cookie + "x")).status, 401);
+    const response = await get(path, cookie);
+    assert.equal(response.status, 200);
+    assert.match(response.headers.get("cache-control"), /no-store/);
+  }
+  assert.match(
+    (await post("/logout", "")).headers.get("set-cookie"),
+    /Max-Age=0/,
+  );
+});

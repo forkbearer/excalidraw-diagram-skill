@@ -6,7 +6,9 @@ Based on the [original diagram creation skill by coleam00](https://github.com/co
 
 ## Hosted Icon Foundry
 
-[Open Icon Foundry](https://forkbearer-icon-foundry.samareddyofficial.workers.dev/). The public site supports browsing, manual design, comparison and file export. **Cloud workspace** accepts the workspace key for live research, hosted generation and private snapshots. This is a single shared workspace. Everyone with the key can read and add snapshots. Disconnect clears the tab’s key. Browser drafts persist on that device.
+[Public icon library](https://forkbearer-icon-library.samareddyofficial.workers.dev/) serves only approved drawings, previews and downloads. It has no API, database or AI bindings. Run `python3 -m http.server 49744 --bind 127.0.0.1 --directory studio/public-dist` after building for a local preview.
+
+[Private design studio](https://forkbearer-icon-foundry.samareddyofficial.workers.dev/) uses the existing shared workspace key. Sign in at the root before opening studio links. The session lasts eight hours. **Cloud workspace → Sign out** removes the browser cookie. Browser drafts remain on that device. Anyone with the key can read and add snapshots. Rotate the secret to invalidate all sessions. This gate protects the hosted studio, while historical examples checked into this public repository remain public. Keep confidential projects out of Git.
 
 **Output → Save cloud snapshot** explicitly uploads a copy of the project and related runs to Cloudflare D1. Each save creates a new snapshot (maximum 1,800,000 bytes). Select a snapshot in **Cloud workspace** to open an independent local draft. Existing browser data is never automatically uploaded. Hosted generation sends the brief, included source text and measurements to Workers AI. Use the local service below for Ollama.
 
@@ -14,13 +16,14 @@ The installed skill can run `python3 scripts/foundry_icons.py --cloud` to list b
 
 ### Deployment
 
-The frontend is a static esbuild bundle. The Worker serves the same-origin API and uses the same design engine as the Node server. For a separate deployment, change the Worker name, create your own D1 database, update its binding in `studio/wrangler.jsonc`, and point the skill helper and hosted smoke test to that trusted deployment. Use Wrangler from `studio/` with the intended Cloudflare account. The checked-in configuration targets the live service.
+The build creates separate outputs. Only deploy `public-dist` to the library. The private studio serves `dist` through the Worker on every request. The Worker serves the same-origin API and uses the same design engine as the Node server. For a separate deployment, change both Worker names and the library link in `studio/session.mjs`, create your own D1 database, update its binding in `studio/wrangler.jsonc`, and point the skill helper and hosted smoke test to that trusted deployment. Use Wrangler from `studio/` with the intended Cloudflare account. The checked-in configuration targets the live service.
 
 1. Run `npm ci && npm run build` from a clean checkout.
-2. Apply `wrangler d1 execute forkbearer-icon-foundry --remote --file=schema.sql` once for the configured database.
-3. Review `wrangler deploy --dry-run`, then deploy with `wrangler deploy`. The API denies access until a key is configured.
-4. Set a strong random secret using `wrangler secret put ACCESS_KEY` and keep the matching local file private (mode 600). Never commit the key. Rotate it by updating both locations.
-5. Run `.venv/bin/python studio/hosted_smoke.py` from the repository root to test live research, Workers AI, saving a private draft, recovery in a second browser profile and exports. This opt-in test creates a draft snapshot and consumes Cloudflare resources.
+2. Review and publish the public library with `wrangler deploy --dry-run -c wrangler.library.jsonc` and `wrangler deploy -c wrangler.library.jsonc`. Test with `python library_smoke.py https://forkbearer-icon-library.samareddyofficial.workers.dev` using the project environment.
+3. Apply `wrangler d1 execute forkbearer-icon-foundry --remote --file=schema.sql` once for the configured database.
+4. Review `wrangler deploy --dry-run`, then deploy with `wrangler deploy`. The API denies access until a key is configured.
+5. For a new studio, set a strong random secret using `wrangler secret put ACCESS_KEY` and keep the matching local file private (mode 600). Never commit the key. Rotate it by updating both locations.
+6. Run `.venv/bin/python studio/hosted_smoke.py` from the repository root to test live research, Workers AI, saving a private draft, recovery in a second browser profile and exports. This opt-in test creates a draft snapshot and consumes Cloudflare resources.
 
 Configure the hosted structured-output model with `FOUNDRY_MODEL` in the Worker configuration. Local Node reads the same setting from the environment for Ollama. Cloudflare usage and storage limits apply. CI runs offline tests only and does not deploy.
 
@@ -36,7 +39,7 @@ For AI variations, run Ollama locally and install the default model once with `o
 
 Ollama selects three of eight original drawing patterns and their event counts. The studio constructs native Excalidraw paths and ellipses on the selected form. The manual workflow retains Lucide symbols. Open **Check sizes and compare** to inspect the draft alongside all 14 bundled designs, with white, dark and grayscale previews at 32, 48, 64 and 96 px. The ink visibility warning is a pixel heuristic. Recognition still needs human review.
 
-Open the approved [Rate Limiter V1, Aperture Flow](https://forkbearer-icon-foundry.samareddyofficial.workers.dev/?icon=rate-limiter), compare the [three iterations](http://127.0.0.1:49732/comparison.html?phase2) or explore the [previous concepts](http://127.0.0.1:49732/comparison.html).
+Open the approved [Rate Limiter V1, Aperture Flow](https://forkbearer-icon-library.samareddyofficial.workers.dev/?icon=rate-limiter), compare the [three iterations](http://127.0.0.1:49732/comparison.html?phase2) or explore the [previous concepts](http://127.0.0.1:49732/comparison.html).
 
 Run `.venv/bin/python studio/smoke.py` from the repository root with Python Playwright and Chromium installed and the studio running. Append `--live` for the network and Ollama test. Run `.venv/bin/python studio/regression.py` for the full catalog and multi-tab checks, and `node --test studio/history.test.mjs` for revision layout.
 

@@ -40,9 +40,12 @@ jobs:
         run: |
           node studio/build.js --serve &
           server=$!
-          trap 'kill "$server"' EXIT
+          python -m http.server 49744 --bind 127.0.0.1 --directory studio/public-dist &
+          library=$!
+          trap 'kill "$server" "$library"' EXIT
           curl --retry 15 --retry-delay 1 --retry-connrefused --fail --silent --show-error http://127.0.0.1:49732/ -o /dev/null
           uv run --locked python studio/smoke.py
           uv run --locked python studio/regression.py
           uv run --locked python studio/project_flow.py
           uv run --locked python studio/approved_rate_limiter.py
+          uv run --locked python studio/library_smoke.py
