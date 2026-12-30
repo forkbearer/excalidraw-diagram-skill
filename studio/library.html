@@ -7,7 +7,7 @@
     <style>
       @font-face {
         font-family: Inter;
-        src: url(/inter.woff2);
+        src: url(./inter.woff2);
       }
       * {
         box-sizing: border-box;
@@ -167,7 +167,7 @@
       <div class="row">
         <a href="https://forkbearer-icon-foundry.samareddyofficial.workers.dev/"
            title="Private design studio · Email sign-in required">Studio</a>
-        <a href="/foundry.excalidrawlib" download>↓ Download library</a>
+        <a href="./foundry.excalidrawlib" download>↓ Download library</a>
         <a class="install" target="_blank" rel="noopener noreferrer"
            href="https://excalidraw.com/#addLibrary=https%3A%2F%2Fraw.githubusercontent.com%2Fexcalidraw%2Fexcalidraw-libraries%2Fb52fecb02586f0d820ce094b914dc4856b710376%2Flibraries%2Fforkbearer%2Fsystem-design-icons.excalidrawlib" title="Install the 14-icon Excalidraw community edition">Add to Excalidraw</a>
       </div>
@@ -196,8 +196,8 @@
       <a download>↓ Download .excalidraw</a>
     </dialog>
     <script>
-      window.EXCALIDRAW_ASSET_PATH = "/";
+      window.EXCALIDRAW_ASSET_PATH = new URL("./", document.baseURI).href;
     </script>
-    <script src="/library.js"></script>
+    <script src="./library.js"></script>
   </body>
 </html>
