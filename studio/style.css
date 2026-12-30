@@ -17,6 +17,30 @@
 body {
   margin: 0;
 }
+.skip-link {
+  position: fixed;
+  z-index: 20;
+  top: 10px;
+  left: 10px;
+  padding: 10px 14px;
+  color: white;
+  background: #174d37;
+  border-radius: 7px;
+  transform: translateY(-160%);
+}
+.skip-link:focus {
+  transform: translateY(0);
+}
+:focus-visible {
+  outline: 3px solid #167b50;
+  outline-offset: 3px;
+}
+main:focus {
+  outline: none;
+}
+.visually-hidden {
+  display: none;
+}
 body:has(.excalidraw:only-child) > #root {
   height: 100vh;
 }
@@ -554,12 +578,23 @@ p {
   display: grid;
   place-items: center;
 }
+.overlay:has(dialog) {
+  background: transparent;
+}
 .dialog {
   padding: 30px;
   width: min(92vw, 470px);
   max-height: 90vh;
   overflow: auto;
   position: relative;
+  margin: auto;
+  border: 0;
+  border-radius: 14px;
+  color: inherit;
+  background: white;
+}
+.dialog::backdrop {
+  background: #13241e66;
 }
 .x {
   position: absolute;
@@ -664,6 +699,13 @@ textarea {
   display: flex;
   flex-direction: column;
   background: white;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
 }
 .edit > .between {
   padding: 10px 20px;
@@ -671,6 +713,8 @@ textarea {
 }
 .edit > .excalidraw {
   flex: 1;
+  width: 100%;
+  height: auto;
   min-height: 0;
 }
 .edit .primary {
@@ -1020,6 +1064,24 @@ progress {
 }
 .projects {
   margin: 18px 0;
+}
+.autosave {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.autosave.saving {
+  color: #202722;
+}
+.autosave.saved {
+  color: var(--green);
+}
+.autosave.error,
+.autosave.cloud-error {
+  color: #9a4c20;
 }
 .projects .upload {
   margin: 0;

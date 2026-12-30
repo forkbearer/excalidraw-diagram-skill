@@ -83,7 +83,7 @@ export default {
           ).all();
           return json(results);
         }
-        if (/^\/api\/projects\/[a-f0-9-]{36}$/.test(path)) {
+        if (/^\/api\/projects\/(?:local-)?[a-f0-9-]{36}$/.test(path)) {
           const row = await env.DB.prepare(
             "SELECT payload FROM snapshots WHERE id=?",
           )
@@ -95,11 +95,16 @@ export default {
         }
       }
       if (
-        request.method !== "POST" ||
-        request.headers.get("content-type") !== "application/json"
+        !["POST", "PUT"].includes(request.method) ||
+        request.headers.get("content-type")?.split(";")[0] !==
+          "application/json"
       )
         return json({ error: "Unsupported request" }, 400);
-      const limit = path === "/api/projects" ? 1800000 : 12000;
+      const limit =
+        path === "/api/projects" ||
+        /^\/api\/projects\/(?:local-)?[a-f0-9-]{36}$/.test(path)
+          ? 1800000
+          : 12000;
       if (Number(request.headers.get("content-length")) > limit)
         return json(
           { error: "Snapshot too large. Export a local backup." },
@@ -111,7 +116,7 @@ export default {
           { error: "Request exceeds size limit. Export a local backup." },
           413,
         );
-      if (path === "/api/projects") {
+      if (path === "/api/projects" && request.method === "POST") {
         const { project } = readBackup(raw);
         const id = crypto.randomUUID();
         const approved =
@@ -124,6 +129,30 @@ export default {
           .run();
         return json({ id, approved }, 201);
       }
+      const projectMatch = path.match(
+        /^\/api\/projects\/(?:local-)?[a-f0-9-]{36}$/,
+      );
+      if (request.method === "PUT" && projectMatch) {
+        const id = path.split("/").pop();
+        const { project } = readBackup(raw);
+        if (project.id !== id && project.projectId !== id)
+          return json(
+            { error: "Project identity does not match the save URL." },
+            409,
+          );
+        const approved =
+          project.approved === true &&
+          project.versions[project.chosen].status === "approved";
+        await env.DB.prepare(
+          "INSERT INTO snapshots(id,name,saved,approved,payload) VALUES(?,?,?,?,?) " +
+            "ON CONFLICT(id) DO UPDATE SET name=excluded.name,saved=excluded.saved,approved=excluded.approved,payload=excluded.payload",
+        )
+          .bind(id, project.name, Date.now(), approved ? 1 : 0, raw)
+          .run();
+        return json({ id, approved, saved: Date.now() });
+      }
+      if (request.method !== "POST")
+        return json({ error: "Route not found" }, 404);
       const input = JSON.parse(raw);
       if (
         typeof input.name !== "string" ||
