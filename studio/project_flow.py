@@ -82,7 +82,7 @@ with sync_playwright() as pw:
     with page.expect_download() as exported:
         click("Export approved icons")
     icons = json.loads(exported.value.path().read_text())["libraryItems"]
-    assert len(icons) == 14 and sum(i["name"] == "Rate Limiter" for i in icons) == 1
+    assert len(icons) == 84 and sum(i["name"] == "Rate Limiter" for i in icons) == 1
     page.locator(".grid button").filter(has_text="Approved").filter(has_text="Rate Limiter").click()
     history()
     payload = backup()

@@ -22,6 +22,12 @@ for (const file of fs
   const n = path.basename(file, ".excalidraw");
   catalog[n] = read(n).elements;
 }
+const distributed = require("../examples/icons/distributed/catalog.json");
+for (const { variants } of distributed) {
+  for (const { key } of variants) {
+    catalog[key] = read("distributed/" + key).elements;
+  }
+}
 const example = JSON.parse(fs.readFileSync("example.json"));
 require("node:assert/strict").deepEqual(
   example.versions[example.chosen].els,

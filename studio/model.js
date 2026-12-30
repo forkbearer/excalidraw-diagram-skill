@@ -23,12 +23,15 @@ export const library = items.map(
 export const palettes = {
   Storage: ["#26734f", "#9be0ae"],
   Network: ["#28639e", "#96c5ff"],
+  "Distributed Systems": ["#183e65", "#75b3ec"],
+  "AI & LLM": ["#6741b0", "#b197fc"],
   Compute: ["#6548aa", "#c4b5fd"],
   Messaging: ["#a43868", "#fba8c9"],
   Endpoint: ["#0b7673", "#85dbcd"],
 };
 export const forms = ["Horizontal", "Vertical", "Standalone"];
 export function form(role, name = "") {
+  if (["AI & LLM", "Distributed Systems"].includes(role)) return 2;
   if (/\b(s3|bucket|object storage|client|phone|user)\b/i.test(name)) return 2;
   return role === "Storage" ? 1 : role === "Endpoint" ? 2 : 0;
 }
@@ -75,6 +78,10 @@ export function generate(item, layout, ink) {
     fillStyle: "hachure",
     roundness: { type: 3 },
   };
+  // A standalone model retains one wide panel for input and output marks.
+
+  const panel = item.role === "AI & LLM";
+  if (panel) layout = 2;
   const shapes =
     layout === 0
       ? [0, 1, 2].map((i) => ({
@@ -92,14 +99,14 @@ export function generate(item, layout, ink) {
             width: 100,
             height: 60,
           }))
-        : [];
+        : panel ? [{ ...body, x: 0, y: 16, width: 200, height: 100 }] : [];
   const [cx, cy, size] = [
     [100, 66, 78],
     [50, 80, 55],
-    [60, 60, 114],
+    panel ? [100, 66, 78] : [60, 60, 114],
   ][layout];
   if (item.quantity) {
-    const scale = [1, 0.52, 0.75][layout];
+    const scale = [1, 0.52, panel ? 1 : 0.75][layout];
     // Mid-tone blue remains visible on both white and dark diagrams.
     const markColor = item.role === "Network" && !ink ? "#287fc4" : strokeColor;
     shapes.push(...mechanism(item, cx, cy, scale, markColor));
@@ -134,7 +141,7 @@ export function generate(item, layout, ink) {
   }
   svg.remove();
   // Compose the secondary marks in the margins of the chosen silhouette.
-  const edge = layout === 0 ? 69 : layout === 1 ? 37 : 83;
+  const edge = panel || layout === 0 ? 69 : layout === 1 ? 37 : 83;
   const line = (x, y, points) =>
     shapes.push({
       type: "line",

@@ -28,12 +28,12 @@ with sync_playwright() as pw:
     context.on("page", lambda p: p.on("pageerror", errors.append))
     first, second = home(context), home(context)
     icons = first.locator(".home .grid button")
-    assert icons.count() == 14
+    assert icons.count() == 84
     for index in range(icons.count()):
         icons.nth(index).click()
         expect(first.locator(".strip .preview svg")).to_have_count(3)
         first.get_by_text("Home", exact=True).click()
-    print("All 14 components and their studies rendered")
+    print("All 84 icons and their studies rendered")
 
     choose(first, "Database")
     choose(second, "Redis")
@@ -61,13 +61,13 @@ with sync_playwright() as pw:
     first.get_by_text("Approve & save to library").click()
     expect(first.locator(".toast")).to_contain_text("Added to library")
     first.reload()
-    expect(first.locator(".grid button").filter(has_text="Redis")).to_have_count(1)
+    expect(first.locator(".grid button").filter(has=first.get_by_text("Redis", exact=True))).to_have_count(1)
     first.locator(".resume").click()
     for button in first.locator(".strip button").all():
         button.click()
         first.get_by_text("Check sizes and compare").click()
         expect(first.locator(".checks img")).to_have_count(12)
-        expect(first.locator(".peers svg")).to_have_count(15)
+        expect(first.locator(".peers svg")).to_have_count(85)
         first.get_by_label("Close", exact=True).click()
     first.goto(URL + "comparison.html?phase2")
     first.locator(".excalidraw canvas").first.wait_for()
