@@ -18,7 +18,7 @@ with sync_playwright() as pw:
 
     search = page.get_by_label("Find icons")
     search.fill("Redis")
-    assert page.locator(".home .grid button").count() == 1
+    assert page.locator(".home .grid button").filter(has=page.get_by_text("Redis", exact=True)).count() == 1
     click("New icon")
     page.locator("form input").first.fill("Redis")
     assert page.get_by_text("Open existing Redis").is_visible()
@@ -58,7 +58,7 @@ with sync_playwright() as pw:
         click("Create sketch")
     click("Check sizes and compare")
     page.locator(".checks img").nth(11).wait_for()
-    page.locator(".peers svg").nth(14).wait_for()
+    page.locator(".peers svg").nth(84).wait_for()
     assert page.locator(".checks img").evaluate_all("imgs=>imgs.every(img=>img.complete && img.naturalWidth===img.width)")
     page.get_by_label("Close",exact=True).click()
     click("Home")

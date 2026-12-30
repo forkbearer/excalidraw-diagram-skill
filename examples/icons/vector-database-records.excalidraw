@@ -1,0 +1,693 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "https://excalidraw.com",
+  "elements": [
+    {
+      "id": "vector-db-2-0",
+      "type": "rectangle",
+      "x": 0,
+      "y": 16,
+      "width": 200,
+      "height": 100,
+      "angle": 0,
+      "strokeColor": "#6741b0",
+      "backgroundColor": "#b197fc",
+      "fillStyle": "hachure",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 50,
+      "groupIds": [
+        "vector-db-2"
+      ],
+      "frameId": null,
+      "index": null,
+      "roundness": {
+        "type": 3
+      },
+      "seed": 4632,
+      "version": 2,
+      "versionNonce": 1940358323,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1798276422917,
+      "link": null,
+      "locked": false
+    },
+    {
+      "id": "vector-db-2-1",
+      "type": "line",
+      "x": 58,
+      "y": 34,
+      "width": 13,
+      "height": 64,
+      "angle": 0,
+      "strokeColor": "#49328d",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "vector-db-2"
+      ],
+      "frameId": null,
+      "index": null,
+      "roundness": null,
+      "seed": 4649,
+      "version": 2,
+      "versionNonce": 2029925363,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1798276422917,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          -13,
+          0
+        ],
+        [
+          -13,
+          64
+        ],
+        [
+          0,
+          64
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "vector-db-2-2",
+      "type": "line",
+      "x": 146,
+      "y": 34,
+      "width": 13,
+      "height": 64,
+      "angle": 0,
+      "strokeColor": "#49328d",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "vector-db-2"
+      ],
+      "frameId": null,
+      "index": null,
+      "roundness": null,
+      "seed": 4666,
+      "version": 2,
+      "versionNonce": 2029925363,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1798276422917,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          13,
+          0
+        ],
+        [
+          13,
+          64
+        ],
+        [
+          0,
+          64
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "vector-db-2-3",
+      "type": "ellipse",
+      "x": 20,
+      "y": 38,
+      "width": 12,
+      "height": 12,
+      "angle": 0,
+      "strokeColor": "#49328d",
+      "backgroundColor": "#49328d",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "vector-db-2"
+      ],
+      "frameId": null,
+      "index": null,
+      "roundness": null,
+      "seed": 4683,
+      "version": 2,
+      "versionNonce": 537302013,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1798276422917,
+      "link": null,
+      "locked": false
+    },
+    {
+      "id": "vector-db-2-4",
+      "type": "line",
+      "x": 60,
+      "y": 44,
+      "width": 29,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#49328d",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 8,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "vector-db-2"
+      ],
+      "frameId": null,
+      "index": null,
+      "roundness": null,
+      "seed": 4700,
+      "version": 2,
+      "versionNonce": 2029925363,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1798276422917,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          29,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "vector-db-2-5",
+      "type": "line",
+      "x": 97,
+      "y": 44,
+      "width": 13,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#49328d",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 8,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "vector-db-2"
+      ],
+      "frameId": null,
+      "index": null,
+      "roundness": null,
+      "seed": 4717,
+      "version": 2,
+      "versionNonce": 2029925363,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1798276422917,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          13,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "vector-db-2-6",
+      "type": "line",
+      "x": 118,
+      "y": 44,
+      "width": 33,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#49328d",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 8,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "vector-db-2"
+      ],
+      "frameId": null,
+      "index": null,
+      "roundness": null,
+      "seed": 4734,
+      "version": 2,
+      "versionNonce": 2029925363,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1798276422917,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          33,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "vector-db-2-7",
+      "type": "ellipse",
+      "x": 20,
+      "y": 60,
+      "width": 12,
+      "height": 12,
+      "angle": 0,
+      "strokeColor": "#00776d",
+      "backgroundColor": "#00776d",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "vector-db-2"
+      ],
+      "frameId": null,
+      "index": null,
+      "roundness": null,
+      "seed": 4751,
+      "version": 2,
+      "versionNonce": 537302013,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1798276422917,
+      "link": null,
+      "locked": false
+    },
+    {
+      "id": "vector-db-2-8",
+      "type": "line",
+      "x": 60,
+      "y": 66,
+      "width": 12,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#00776d",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 8,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "vector-db-2"
+      ],
+      "frameId": null,
+      "index": null,
+      "roundness": null,
+      "seed": 4768,
+      "version": 2,
+      "versionNonce": 2029925363,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1798276422917,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          12,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "vector-db-2-9",
+      "type": "line",
+      "x": 80,
+      "y": 66,
+      "width": 41,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#00776d",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 8,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "vector-db-2"
+      ],
+      "frameId": null,
+      "index": null,
+      "roundness": null,
+      "seed": 4785,
+      "version": 2,
+      "versionNonce": 2029925363,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1798276422917,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          41,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "vector-db-2-10",
+      "type": "line",
+      "x": 129,
+      "y": 66,
+      "width": 22,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#00776d",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 8,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "vector-db-2"
+      ],
+      "frameId": null,
+      "index": null,
+      "roundness": null,
+      "seed": 4802,
+      "version": 2,
+      "versionNonce": 2029925363,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1798276422917,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          22,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "vector-db-2-11",
+      "type": "ellipse",
+      "x": 20,
+      "y": 82,
+      "width": 12,
+      "height": 12,
+      "angle": 0,
+      "strokeColor": "#49328d",
+      "backgroundColor": "#49328d",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "vector-db-2"
+      ],
+      "frameId": null,
+      "index": null,
+      "roundness": null,
+      "seed": 4819,
+      "version": 2,
+      "versionNonce": 537302013,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1798276422917,
+      "link": null,
+      "locked": false
+    },
+    {
+      "id": "vector-db-2-12",
+      "type": "line",
+      "x": 60,
+      "y": 88,
+      "width": 34,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#49328d",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 8,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "vector-db-2"
+      ],
+      "frameId": null,
+      "index": null,
+      "roundness": null,
+      "seed": 4836,
+      "version": 2,
+      "versionNonce": 2029925363,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1798276422917,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          34,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "vector-db-2-13",
+      "type": "line",
+      "x": 102,
+      "y": 88,
+      "width": 26,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#49328d",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 8,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "vector-db-2"
+      ],
+      "frameId": null,
+      "index": null,
+      "roundness": null,
+      "seed": 4853,
+      "version": 2,
+      "versionNonce": 2029925363,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1798276422917,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          26,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "vector-db-2-14",
+      "type": "line",
+      "x": 136,
+      "y": 88,
+      "width": 15,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#49328d",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 8,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "vector-db-2"
+      ],
+      "frameId": null,
+      "index": null,
+      "roundness": null,
+      "seed": 4870,
+      "version": 2,
+      "versionNonce": 2029925363,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1798276422917,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          15,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "vector-db-2-15",
+      "type": "line",
+      "x": 183,
+      "y": 56,
+      "width": 11,
+      "height": 20,
+      "angle": 0,
+      "strokeColor": "#00776d",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "vector-db-2"
+      ],
+      "frameId": null,
+      "index": null,
+      "roundness": null,
+      "seed": 4887,
+      "version": 2,
+      "versionNonce": 2029925363,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1798276422917,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          -11,
+          10
+        ],
+        [
+          0,
+          20
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    }
+  ],
+  "appState": {
+    "viewBackgroundColor": "transparent"
+  },
+  "files": {}
+}

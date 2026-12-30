@@ -107,7 +107,7 @@ function checkProject(p) {
     !p ||
     !text(p.name) ||
     !p.name.trim() ||
-    !["Compute", "Endpoint", "Messaging", "Network", "Storage"].includes(
+    !["AI & LLM", "Compute", "Distributed Systems", "Endpoint", "Messaging", "Network", "Storage"].includes(
       p.role,
     ) ||
     !Array.isArray(p.versions) ||

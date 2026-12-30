@@ -1,0 +1,445 @@
+{
+  "type": "excalidrawlib",
+  "version": 2,
+  "source": "https://excalidraw.com",
+  "libraryItems": [
+    {
+      "id": "mcp-client",
+      "name": "MCP Client",
+      "status": "unpublished",
+      "created": 0,
+      "elements": [
+        {
+          "id": "mcp-client-0-0",
+          "type": "rectangle",
+          "x": 0,
+          "y": 16,
+          "width": 200,
+          "height": 100,
+          "angle": 0,
+          "strokeColor": "#6741b0",
+          "backgroundColor": "#b197fc",
+          "fillStyle": "hachure",
+          "strokeWidth": 1,
+          "strokeStyle": "solid",
+          "roughness": 1,
+          "opacity": 50,
+          "groupIds": [
+            "mcp-client-0"
+          ],
+          "frameId": null,
+          "index": null,
+          "roundness": {
+            "type": 3
+          },
+          "seed": 4632,
+          "version": 2,
+          "versionNonce": 1940358323,
+          "isDeleted": false,
+          "boundElements": null,
+          "updated": 1798276422917,
+          "link": null,
+          "locked": false
+        },
+        {
+          "id": "mcp-client-0-1",
+          "type": "rectangle",
+          "x": 18,
+          "y": 36,
+          "width": 63,
+          "height": 60,
+          "angle": 0,
+          "strokeColor": "#49328d",
+          "backgroundColor": "transparent",
+          "fillStyle": "solid",
+          "strokeWidth": 4,
+          "strokeStyle": "solid",
+          "roughness": 0,
+          "opacity": 100,
+          "groupIds": [
+            "mcp-client-0"
+          ],
+          "frameId": null,
+          "index": null,
+          "roundness": {
+            "type": 3
+          },
+          "seed": 4649,
+          "version": 2,
+          "versionNonce": 1940358323,
+          "isDeleted": false,
+          "boundElements": null,
+          "updated": 1798276422917,
+          "link": null,
+          "locked": false
+        },
+        {
+          "id": "mcp-client-0-2",
+          "type": "line",
+          "x": 18,
+          "y": 51,
+          "width": 63,
+          "height": 0,
+          "angle": 0,
+          "strokeColor": "#49328d",
+          "backgroundColor": "transparent",
+          "fillStyle": "solid",
+          "strokeWidth": 3,
+          "strokeStyle": "solid",
+          "roughness": 0,
+          "opacity": 100,
+          "groupIds": [
+            "mcp-client-0"
+          ],
+          "frameId": null,
+          "index": null,
+          "roundness": null,
+          "seed": 4666,
+          "version": 2,
+          "versionNonce": 2029925363,
+          "isDeleted": false,
+          "boundElements": null,
+          "updated": 1798276422917,
+          "link": null,
+          "locked": false,
+          "points": [
+            [
+              0,
+              0
+            ],
+            [
+              63,
+              0
+            ]
+          ],
+          "lastCommittedPoint": null,
+          "startBinding": null,
+          "endBinding": null,
+          "startArrowhead": null,
+          "endArrowhead": null
+        },
+        {
+          "id": "mcp-client-0-3",
+          "type": "ellipse",
+          "x": 25,
+          "y": 42,
+          "width": 4,
+          "height": 4,
+          "angle": 0,
+          "strokeColor": "#49328d",
+          "backgroundColor": "#49328d",
+          "fillStyle": "solid",
+          "strokeWidth": 1,
+          "strokeStyle": "solid",
+          "roughness": 0,
+          "opacity": 100,
+          "groupIds": [
+            "mcp-client-0"
+          ],
+          "frameId": null,
+          "index": null,
+          "roundness": null,
+          "seed": 4683,
+          "version": 2,
+          "versionNonce": 537302013,
+          "isDeleted": false,
+          "boundElements": null,
+          "updated": 1798276422917,
+          "link": null,
+          "locked": false
+        },
+        {
+          "id": "mcp-client-0-4",
+          "type": "ellipse",
+          "x": 35,
+          "y": 42,
+          "width": 4,
+          "height": 4,
+          "angle": 0,
+          "strokeColor": "#49328d",
+          "backgroundColor": "#49328d",
+          "fillStyle": "solid",
+          "strokeWidth": 1,
+          "strokeStyle": "solid",
+          "roughness": 0,
+          "opacity": 100,
+          "groupIds": [
+            "mcp-client-0"
+          ],
+          "frameId": null,
+          "index": null,
+          "roundness": null,
+          "seed": 4700,
+          "version": 2,
+          "versionNonce": 537302013,
+          "isDeleted": false,
+          "boundElements": null,
+          "updated": 1798276422917,
+          "link": null,
+          "locked": false
+        },
+        {
+          "id": "mcp-client-0-5",
+          "type": "line",
+          "x": 32,
+          "y": 62,
+          "width": 11,
+          "height": 22,
+          "angle": 0,
+          "strokeColor": "#49328d",
+          "backgroundColor": "transparent",
+          "fillStyle": "solid",
+          "strokeWidth": 4,
+          "strokeStyle": "solid",
+          "roughness": 0,
+          "opacity": 100,
+          "groupIds": [
+            "mcp-client-0"
+          ],
+          "frameId": null,
+          "index": null,
+          "roundness": null,
+          "seed": 4717,
+          "version": 2,
+          "versionNonce": 2029925363,
+          "isDeleted": false,
+          "boundElements": null,
+          "updated": 1798276422917,
+          "link": null,
+          "locked": false,
+          "points": [
+            [
+              0,
+              0
+            ],
+            [
+              11,
+              11
+            ],
+            [
+              0,
+              22
+            ]
+          ],
+          "lastCommittedPoint": null,
+          "startBinding": null,
+          "endBinding": null,
+          "startArrowhead": null,
+          "endArrowhead": null
+        },
+        {
+          "id": "mcp-client-0-6",
+          "type": "line",
+          "x": 52,
+          "y": 83,
+          "width": 13,
+          "height": 0,
+          "angle": 0,
+          "strokeColor": "#49328d",
+          "backgroundColor": "transparent",
+          "fillStyle": "solid",
+          "strokeWidth": 4,
+          "strokeStyle": "solid",
+          "roughness": 0,
+          "opacity": 100,
+          "groupIds": [
+            "mcp-client-0"
+          ],
+          "frameId": null,
+          "index": null,
+          "roundness": null,
+          "seed": 4734,
+          "version": 2,
+          "versionNonce": 2029925363,
+          "isDeleted": false,
+          "boundElements": null,
+          "updated": 1798276422917,
+          "link": null,
+          "locked": false,
+          "points": [
+            [
+              0,
+              0
+            ],
+            [
+              13,
+              0
+            ]
+          ],
+          "lastCommittedPoint": null,
+          "startBinding": null,
+          "endBinding": null,
+          "startArrowhead": null,
+          "endArrowhead": null
+        },
+        {
+          "id": "mcp-client-0-7",
+          "type": "line",
+          "x": 81,
+          "y": 66,
+          "width": 47,
+          "height": 0,
+          "angle": 0,
+          "strokeColor": "#00776d",
+          "backgroundColor": "transparent",
+          "fillStyle": "solid",
+          "strokeWidth": 5,
+          "strokeStyle": "solid",
+          "roughness": 0,
+          "opacity": 100,
+          "groupIds": [
+            "mcp-client-0"
+          ],
+          "frameId": null,
+          "index": null,
+          "roundness": null,
+          "seed": 4751,
+          "version": 2,
+          "versionNonce": 2029925363,
+          "isDeleted": false,
+          "boundElements": null,
+          "updated": 1798276422917,
+          "link": null,
+          "locked": false,
+          "points": [
+            [
+              0,
+              0
+            ],
+            [
+              47,
+              0
+            ]
+          ],
+          "lastCommittedPoint": null,
+          "startBinding": null,
+          "endBinding": null,
+          "startArrowhead": null,
+          "endArrowhead": null
+        },
+        {
+          "id": "mcp-client-0-8",
+          "type": "rectangle",
+          "x": 128,
+          "y": 46,
+          "width": 31,
+          "height": 40,
+          "angle": 0,
+          "strokeColor": "#00776d",
+          "backgroundColor": "transparent",
+          "fillStyle": "solid",
+          "strokeWidth": 4,
+          "strokeStyle": "solid",
+          "roughness": 0,
+          "opacity": 100,
+          "groupIds": [
+            "mcp-client-0"
+          ],
+          "frameId": null,
+          "index": null,
+          "roundness": {
+            "type": 3
+          },
+          "seed": 4768,
+          "version": 2,
+          "versionNonce": 1940358323,
+          "isDeleted": false,
+          "boundElements": null,
+          "updated": 1798276422917,
+          "link": null,
+          "locked": false
+        },
+        {
+          "id": "mcp-client-0-9",
+          "type": "line",
+          "x": 159,
+          "y": 56,
+          "width": 19,
+          "height": 0,
+          "angle": 0,
+          "strokeColor": "#00776d",
+          "backgroundColor": "transparent",
+          "fillStyle": "solid",
+          "strokeWidth": 6,
+          "strokeStyle": "solid",
+          "roughness": 0,
+          "opacity": 100,
+          "groupIds": [
+            "mcp-client-0"
+          ],
+          "frameId": null,
+          "index": null,
+          "roundness": null,
+          "seed": 4785,
+          "version": 2,
+          "versionNonce": 2029925363,
+          "isDeleted": false,
+          "boundElements": null,
+          "updated": 1798276422917,
+          "link": null,
+          "locked": false,
+          "points": [
+            [
+              0,
+              0
+            ],
+            [
+              19,
+              0
+            ]
+          ],
+          "lastCommittedPoint": null,
+          "startBinding": null,
+          "endBinding": null,
+          "startArrowhead": null,
+          "endArrowhead": null
+        },
+        {
+          "id": "mcp-client-0-10",
+          "type": "line",
+          "x": 159,
+          "y": 76,
+          "width": 19,
+          "height": 0,
+          "angle": 0,
+          "strokeColor": "#00776d",
+          "backgroundColor": "transparent",
+          "fillStyle": "solid",
+          "strokeWidth": 6,
+          "strokeStyle": "solid",
+          "roughness": 0,
+          "opacity": 100,
+          "groupIds": [
+            "mcp-client-0"
+          ],
+          "frameId": null,
+          "index": null,
+          "roundness": null,
+          "seed": 4802,
+          "version": 2,
+          "versionNonce": 2029925363,
+          "isDeleted": false,
+          "boundElements": null,
+          "updated": 1798276422917,
+          "link": null,
+          "locked": false,
+          "points": [
+            [
+              0,
+              0
+            ],
+            [
+              19,
+              0
+            ]
+          ],
+          "lastCommittedPoint": null,
+          "startBinding": null,
+          "endBinding": null,
+          "startArrowhead": null,
+          "endArrowhead": null
+        }
+      ]
+    }
+  ]
+}

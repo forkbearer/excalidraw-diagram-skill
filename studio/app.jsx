@@ -1,3 +1,4 @@
+import distributed from "../examples/icons/distributed/catalog.json";
 import { Workspace, hosted, apiHeaders, cloud } from "./workspace";
 import {
   appendVersions,
@@ -147,6 +148,23 @@ function build(item) {
     { title: "Approved design", els: original, why: item.shape },
   ];
 }
+function groupedIcons(icons, render) {
+  const groups = ["AI & LLM", "Distributed Systems"];
+  return (
+    <>
+      {icons.filter((icon) => !groups.includes(icon.role)).map(render)}
+      {groups.map((role) => {
+        const entries = icons.filter((icon) => icon.role === role);
+        return entries.length > 0 && (
+          <React.Fragment key={role}>
+            <h3 style={{ gridColumn: "1 / -1" }}>{role}</h3>
+            {entries.map(render)}
+          </React.Fragment>
+        );
+      })}
+    </>
+  );
+}
 function Mark({ name }) {
   const ref = useRef();
   useEffect(() => {
@@ -187,6 +205,24 @@ function Edit({ els, close, commit }) {
   );
 }
 function HistoryBoard() {
+  const concept = new URLSearchParams(location.search).get("concept");
+  const entry = distributed.find(({ id }) => id === concept);
+  if (entry) {
+    const prefix = "ds-" + entry.id + "-";
+    const elements = board.elements.filter((element) =>
+      element.id.startsWith(prefix) &&
+      /^(study-|caption-|final-|label-)/.test(element.id.slice(prefix.length))
+    );
+    const top = Math.min(...elements.map(({ y }) => y));
+    return (
+      <Excalidraw initialData={{
+        ...board,
+        elements: elements.map((element) => ({ ...element, y: element.y - top })),
+        scrollToContent: true,
+        appState: { zoom: { value: Math.min(1, (innerWidth - 120) / 2020) } },
+      }} />
+    );
+  }
   const additions = saved().filter((i) => i.approved);
   const { sceneEls, shift, y } = historyScene(
     board,
@@ -503,7 +539,9 @@ function App() {
     const r =
       role ||
       found?.role ||
-      (/store|storage|cache|database|index/i.test(name)
+      (/\b(llms?|large language models?|embedding models?|vector (?:databases?|dbs?|stores?)|tokenizers?|retrievers?|rerankers?|ai agents?|tool calling|mcp servers?|mcp clients?|language models?)\b/i.test(name)
+        ? "AI & LLM"
+        : /store|storage|cache|database|index/i.test(name)
         ? "Storage"
         : /user|client|phone/i.test(name)
           ? "Endpoint"
@@ -517,6 +555,7 @@ function App() {
       matches(name + " " + purpose + " " + data)[0] ||
       {
         Storage: "database",
+        "AI & LLM": "brain-circuit",
         Compute: "cpu",
         Messaging: "mail",
         Endpoint: "monitor",
@@ -1032,7 +1071,7 @@ function App() {
               </p>
             )}
             <div className="grid">
-              {results.map((i) => (
+              {groupedIcons(results, (i) => (
                 <button key={i.id} onClick={() => open(i)}>
                   <Preview
                     els={i.versions ? i.versions[i.chosen].els : catalog[i.id]}
@@ -1075,11 +1114,9 @@ function App() {
               onChange={(e) => Q(e.target.value)}
             />
             <div className="grid">
-              {all
-                .filter((i) =>
+              {groupedIcons(all.filter((i) =>
                   i.name.toLowerCase().includes(query.toLowerCase()),
-                )
-                .map((i) => (
+                ), (i) => (
                   <button key={i.id} onClick={() => open(i)}>
                     <Preview
                       els={
@@ -1453,7 +1490,7 @@ function App() {
                         </label>
                       ))}
                       <h4>Form</h4>
-                      {forms.map((f, i) => (
+                      {forms.map((f, i) => (item.role !== "AI & LLM" || i === 2) && (
                         <button
                           key={i}
                           className={"option " + (layout === i ? "chosen" : "")}
@@ -1880,7 +1917,7 @@ function App() {
                   {item.mark}
                   <small>Change symbol</small>
                 </button>
-                {forms.map((f, i) => (
+                {forms.map((f, i) => (item.role !== "AI & LLM" || i === 2) && (
                   <button
                     key={i}
                     className={"option " + (layout === i ? "chosen" : "")}
@@ -1977,6 +2014,155 @@ async function start() {
   const limiter = library.find((icon) => icon.id === "rate-limiter");
   limiter.versions = example.versions;
   limiter.chosen = example.chosen;
+  const llm = library.find((icon) => icon.id === "llm");
+  llm.versions = [
+    { title: "Neural layers", els: catalog.llm, why: llm.shape },
+    { title: "Next token", els: catalog["llm-next-token"], why: "A highlighted continuation shows the next token in a passage." },
+    { title: "Attention", els: catalog["llm-attention"], why: "Arcs connect earlier tokens to the highlighted token." },
+  ];
+  llm.chosen = 0;
+  const embedding = library.find((icon) => icon.id === "embedding-model");
+  embedding.versions = [
+    { title: "Text to vector", els: catalog[embedding.id], why: embedding.shape },
+    {
+      title: "Compression",
+      els: catalog["embedding-model-compression"],
+      why: "Text converges into a compact sequence of vector values.",
+    },
+    {
+      title: "Semantic clusters",
+      els: catalog["embedding-model-clusters"],
+      why: "Nearby points represent texts with similar meanings.",
+    },
+  ];
+  embedding.chosen = 0;
+  const vectorDB = library.find((icon) => icon.id === "vector-database");
+  vectorDB.versions = [
+    { title: "Stored vectors", els: catalog[vectorDB.id], why: vectorDB.shape },
+    {
+      title: "Neighbor graph",
+      els: catalog["vector-database-neighbors"],
+      why: "Connected points illustrate similarity search.",
+    },
+    {
+      title: "Vector records",
+      els: catalog["vector-database-records"],
+      why: "A highlighted row marks the closest matching record.",
+    },
+  ];
+  vectorDB.chosen = 0;
+  const retriever = library.find((icon) => icon.id === "retriever");
+  retriever.versions = [
+    {
+      title: "Passage retrieval",
+      els: catalog["retriever-passage"],
+      why: "A highlighted passage leads to a document.",
+    },
+    { title: "Nearby matches", els: catalog.retriever, why: retriever.shape },
+    {
+      title: "Selected document",
+      els: catalog["retriever-document"],
+      why: "One document rises above the other candidates.",
+    },
+  ];
+  retriever.chosen = 1;
+  const reranker = library.find((icon) => icon.id === "reranker");
+  reranker.versions = [
+    { title: "Rank shift", els: catalog.reranker, why: reranker.shape },
+    {
+      title: "Relevance scores",
+      els: catalog["reranker-scores"],
+      why: "Descending bars show the new order by relevance.",
+    },
+    {
+      title: "Document priority",
+      els: catalog["reranker-priority"],
+      why: "Dots below each document represent its relevance score.",
+    },
+  ];
+  reranker.chosen = 0;
+  const tokenizer = library.find((icon) => icon.id === "tokenizer");
+  tokenizer.versions = [
+    {
+      title: "Text to tokens",
+      els: catalog["tokenizer-text"],
+      why: "Text becomes a sequence of discrete tokens.",
+    },
+    { title: "Token boundaries", els: catalog.tokenizer, why: tokenizer.shape },
+    {
+      title: "Subword split",
+      els: catalog["tokenizer-subword"],
+      why: "The word playing illustrates a possible split into play and ing.",
+    },
+  ];
+  tokenizer.chosen = 1;
+  const agent = library.find((icon) => icon.id === "ai-agent");
+  agent.versions = [
+    { title: "Tool loop", els: catalog[agent.id], why: agent.shape },
+    {
+      title: "Action choice",
+      els: catalog["ai-agent-choice"],
+      why: "A highlighted branch shows the action the model selects.",
+    },
+    {
+      title: "Plan to goal",
+      els: catalog["ai-agent-plan"],
+      why: "A path links a task list to a goal.",
+    },
+  ];
+  agent.chosen = 0;
+  const toolCalling = library.find((icon) => icon.id === "tool-calling");
+  toolCalling.versions = [
+    { title: "Arguments to tool", els: catalog[toolCalling.id], why: toolCalling.shape },
+    {
+      title: "Model invocation",
+      els: catalog["tool-calling-invocation"],
+      why: "The model requests a tool call.",
+    },
+    {
+      title: "Call and result",
+      els: catalog["tool-calling-result"],
+      why: "The tool receives input and returns a result.",
+    },
+  ];
+  toolCalling.chosen = 0;
+  const mcpServer = library.find((icon) => icon.id === "mcp-server");
+  mcpServer.versions = [
+    {
+      title: "Capability hub",
+      els: catalog["mcp-server-hub"],
+      why: "Branches show several capabilities available from one server.",
+    },
+    {
+      title: "Shared connector",
+      els: catalog["mcp-server-connector"],
+      why: "A plug represents the shared protocol.",
+    },
+    { title: "Tools and data", els: catalog[mcpServer.id], why: mcpServer.shape },
+  ];
+  mcpServer.chosen = 2;
+  const mcpClient = library.find((icon) => icon.id === "mcp-client");
+  mcpClient.versions = [
+    { title: "Client connector", els: catalog[mcpClient.id], why: mcpClient.shape },
+    {
+      title: "Request and reply",
+      els: catalog["mcp-client-exchange"],
+      why: "Two arrows show the client and server exchanging messages.",
+    },
+    {
+      title: "Inside the host",
+      els: catalog["mcp-client-host"],
+      why: "A plug at the edge of the host shows the client connection.",
+    },
+  ];
+  mcpClient.chosen = 0;
+  for (const { id, variants, chosen } of distributed) {
+    const icon = library.find((entry) => entry.id === id);
+    icon.versions = variants.map(({ key, title, why }) => ({
+      title, why, els: catalog[key],
+    }));
+    icon.chosen = chosen;
+  }
   root.render(<App />);
 }
 start().catch((e) => root.render(<p>{String(e)}</p>));

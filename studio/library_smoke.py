@@ -28,6 +28,25 @@ with sync_playwright() as pw:
         filename = item["id"] + ".excalidraw"
         expected = json.loads((root / "examples/icons" / filename).read_text())["elements"]
         assert page.request.get(base + "/" + filename).json()["elements"] == item["elements"] == expected
+    distributed = json.loads((root / "examples/icons/distributed/catalog.json").read_text())
+    assert len(distributed) == 60
+    page.goto(base + "/?category=Distributed%20Systems")
+    expect(page.locator("article:visible b")).to_have_text([entry["name"] for entry in distributed])
+    page.get_by_label("Find icons").fill("replication")
+    expect(page.locator("article:visible b")).to_have_text(["Replication", "Leaderless Replication"])
+    page.get_by_role("button", name="Replication", exact=True).click()
+    expect(page.locator("dialog h2")).to_have_text("Replication")
+    with page.expect_download() as icon_download:
+        page.locator("dialog a").click()
+    assert icon_download.value.suggested_filename == "replication.excalidraw"
+    page.get_by_role("button", name="Close").click()
+    page.get_by_label("Find icons").clear()
+    page.get_by_role("button", name="AI & LLM", exact=True).click()
+    expect(page.locator("article:visible b")).to_have_text(["LLM", "Embedding Model", "Vector Database", "Retriever", "Reranker", "Tokenizer", "AI Agent", "Tool Calling", "MCP Server", "MCP Client"])
+    for item in items:
+        if item["id"] in ("llm", "embedding-model", "vector-database", "retriever", "reranker", "tokenizer", "ai-agent", "tool-calling", "mcp-server", "mcp-client"):
+            assert sum(e["type"] == "rectangle" and e["fillStyle"] == "hachure" for e in item["elements"]) == 1
+    page.get_by_role("button", name="All", exact=True).click()
     page.get_by_label("Find icons").fill("rate limiter")
     expect(page.locator("article:visible")).to_have_count(1)
     page.get_by_role("button", name="Storage").click()
@@ -53,13 +72,14 @@ with sync_playwright() as pw:
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     if base.startswith("https://"):
         submitted = page.request.get(href[len(prefix):]).json()["libraryItems"]
-        assert [i["name"] for i in submitted] == [i["name"] for i in items]
+        assert len(submitted) == 14
+        assert {i["name"] for i in submitted} <= {i["name"] for i in items}
         page.set_viewport_size({"width": 1280, "height": 900})
         confirmations = []
 
         def confirm_import(dialog):
             confirmations.append(dialog.message)
-            if dialog.type == "confirm" and f"add {len(items)} shape" in dialog.message:
+            if dialog.type == "confirm" and f"add {len(submitted)} shape" in dialog.message:
                 dialog.accept()
             else:
                 dialog.dismiss()
@@ -69,11 +89,11 @@ with sync_playwright() as pw:
             install.click()
         editor = popup.value
         editor.get_by_role("button", name="Library", exact=True).click()
-        expect(editor.locator(".library-unit")).to_have_count(len(items), timeout=20000)
+        expect(editor.locator(".library-unit")).to_have_count(len(submitted), timeout=20000)
         assert len(confirmations) == 1
         editor.close()
         page.context.remove_listener("dialog", confirm_import)
-        print("Imported", len(items), "items into Excalidraw")
+        print("Imported", len(submitted), "items into Excalidraw")
         studio.click()
         expect(page).to_have_url(re.compile(r"^https://[a-z0-9-]+\.cloudflareaccess\.com/cdn-cgi/access/login/"))
         expect(page.get_by_role("button", name="Send login code")).to_be_visible()

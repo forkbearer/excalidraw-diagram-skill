@@ -16,9 +16,16 @@ dialog.onclose = () => history.replaceState(null, "", "/");
 async function start() {
   const icons = await (await fetch("/icons.json")).json();
   const selected = new URLSearchParams(location.search).get("icon");
+  const headings = new Map();
+  for (const role of ["AI & LLM", "Distributed Systems"]) {
+    const heading = document.createElement("h2");
+    heading.textContent = role;
+    heading.style.gridColumn = "1 / -1";
+    headings.set(role, heading);
+  }
   function filter() {
     let count = 0;
-    for (const [index, card] of [...$("main").children].entries()) {
+    for (const [index, card] of document.querySelectorAll("main article").entries()) {
       const { name, role, purpose } = icons[index];
       card.hidden =
         (category !== "All" && role !== category) ||
@@ -27,6 +34,10 @@ async function start() {
           .toLowerCase()
           .includes(input.value.trim().toLowerCase());
       if (!card.hidden) count++;
+    }
+    const cards = [...document.querySelectorAll("main article")];
+    for (const [role, heading] of headings) {
+      heading.hidden = !cards.some((card) => card.dataset.role === role && !card.hidden);
     }
     $("small").textContent = count
       ? count + " of " + icons.length + " icons"
@@ -46,6 +57,8 @@ async function start() {
     };
     $("nav").append(button);
   }
+  const initialCategory = new URLSearchParams(location.search).get("category");
+  if (icons.some((icon) => icon.role === initialCategory)) category = initialCategory;
   input.oninput = filter;
   for (const icon of icons) {
     const { id, name, role, elements } = icon;
@@ -65,6 +78,11 @@ async function start() {
     const link = card.querySelector("a");
     link.href = "/" + id + ".excalidraw";
     link.setAttribute("aria-label", "Download " + name);
+    card.dataset.role = role;
+    const heading = headings.get(role);
+    if (heading) {
+      if (!heading.isConnected) $("main").append(heading);
+    }
     $("main").append(card);
     if (selected === id) preview(icon, svg);
   }
