@@ -100,11 +100,72 @@
 .export-options button {
   display: flex;
   justify-content: space-between;
+  align-items: center;
+  gap: 12px;
   min-height: 42px;
-  padding: 0 12px;
+  padding: 10px 12px;
   border: 1px solid var(--edge);
   border-radius: 9px;
   background: white;
+  text-align: left;
+}
+.export-options button > span {
+  display: grid;
+  gap: 4px;
+}
+.export-options button small {
+  color: #66736a;
+  font-size: 11px;
+  line-height: 1.4;
+}
+.operation-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 10px 0 14px;
+  padding: 10px 12px;
+  border: 1px solid #c5d7ca;
+  border-radius: 9px;
+  background: #f1f7f2;
+  font-size: 13px;
+}
+.operation-notice .text {
+  flex: 0 0 auto;
+  padding: 4px 0 4px 8px;
+}
+.operation-error {
+  border-color: #e0b5ae;
+  background: #fff5f3;
+  color: #762e24;
+}
+.attachment-card {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+}
+.attachment-card > a {
+  display: block;
+}
+.attachment-card img {
+  width: 100%;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 7px;
+}
+.reference-privacy,
+.export-project-tools > p {
+  color: #66736a;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.export-project-tools {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--edge);
+}
+.export-project-tools h3 {
+  margin: 0 0 6px;
 }
 .export-target {
   padding: 12px;
@@ -145,6 +206,12 @@
     padding: 0 7px;
     font-size: 12px;
     white-space: nowrap;
+  }
+  .workbench-version-actions > button {
+    flex: 1 1 150px;
+  }
+  .operation-notice {
+    align-items: flex-start;
   }
   .workbench-inspector {
     max-height: none;

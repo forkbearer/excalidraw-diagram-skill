@@ -48,7 +48,7 @@ with sync_playwright() as pw:
         click("Generate 3 AI sketches")
         page.locator(".strip button").nth(3).wait_for(timeout=200000)
     else:
-        page.locator(".resume").click()
+        page.get_by_role("button", name=re.compile("Try sample project")).click()
     count = page.locator(".strip button").count()
     assert count in (3, 4)
     decision = compare(page)
@@ -104,7 +104,7 @@ with sync_playwright() as pw:
     page = browser.new_page()
     page.on("pageerror", errors.append)
     page.goto(URL)
-    page.locator('.projects input').set_input_files(
+    page.get_by_label(re.compile('Choose a studio backup JSON file')).set_input_files(
         {"name": "rate.foundry.json", "mimeType": "application/json", "buffer": payload}
     )
     expect(page.locator("h1")).to_have_text("Rate Limiter (import 1)")
@@ -112,13 +112,13 @@ with sync_playwright() as pw:
     restored = json.loads(backup())
     assert restored["project"]["versions"] == versions
     assert len(restored["runs"]) == len(data["runs"])
-    click("Home")
+    click("Projects")
     for _ in range(6):
-        page.locator(".resume").click()
+        page.get_by_role("button", name=re.compile("^Resume")).click()
         history().first.click()
         click("Restore V1 as new version")
         page.locator(".versions").wait_for(state="hidden")
-        click("Home")
+        click("Projects")
     page.reload()
     page.wait_for_function("JSON.parse(localStorage.getItem('foundry-runs')).length >= 7")
     assert not errors, errors

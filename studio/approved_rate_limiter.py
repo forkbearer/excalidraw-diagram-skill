@@ -15,7 +15,8 @@ with sync_playwright() as pw:
     errors = []
     page.on("pageerror", errors.append)
     page.goto(base + "/")
-    icons = page.locator(".home .grid button")
+    page.get_by_role("button", name="Library", exact=True).click()
+    icons = page.locator(".grid button")
     expect(icons).to_have_count(84)
     icons.filter(has_text="Rate Limiter").click()
     for url in (None, "/?icon=rate-limiter"):
