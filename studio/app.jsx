@@ -335,6 +335,10 @@ const libraryItem = (name, elements) => ({
 });
 function App() {
   const initialRoute = useRef(readStudioRoute()).current;
+  const catalogViews = useRef({
+    home: { query: "", category: "All", scrollY: 0 },
+    library: { query: "", category: "All", scrollY: 0 },
+  });
   const headingRef = useRef(null);
   const routeData = useRef({ all: [], runs: [] });
   const routeSequence = useRef(0);
@@ -368,6 +372,14 @@ function App() {
   const saveQueue = useRef(Promise.resolve());
   const latestRevision = useRef(new Map());
   const activeProjectId = useRef(item.id);
+  const operationRef = useRef(null);
+  const cancelOperation = () => {
+    const operation = operationRef.current;
+    if (!operation) return;
+    operationRef.current = null;
+    operation.controller.abort();
+    busySet("");
+  };
   useEffect(() => {
     if (hosted) return;
     let live = true;
@@ -392,6 +404,14 @@ function App() {
     let live = true;
     const openRoute = async (route, routeState = history.state) => {
       const sequence = ++routeSequence.current;
+      cancelOperation();
+      if (catalogViews.current[route.page]) {
+        catalogViews.current[route.page] = {
+          query: route.query,
+          category: route.category,
+          scrollY: routeState?.scrollY || 0,
+        };
+      }
       P(route.page);
       Q(route.query);
       filter(route.category);
@@ -470,6 +490,7 @@ function App() {
     const current = {
       ...snapshot(),
       ...(item.cloudId ? { id: targetId, projectId: targetId } : {}),
+      updated: Date.now(),
       revision: crypto.randomUUID(),
     };
     setSaveState("saving");
@@ -567,6 +588,7 @@ function App() {
       revision: crypto.randomUUID(),
       approved: false,
       created: Date.now(),
+      updated: Date.now(),
     };
     try {
       L(await updateList(libraryKey, (current) => mergeEntry(current, copy)));
@@ -649,7 +671,7 @@ function App() {
       if (activeProjectId.current !== projectId) return;
       const attachments = [...current, ...encoded];
       U(attachments);
-      change({ attachments });
+      change({ attachments, measurements: [] });
     } catch {
       alert("Could not read the selected inspiration image.");
     }
@@ -702,6 +724,7 @@ function App() {
           ),
       ),
     ],
+    approvedIcons = all.filter((i) => i.approved),
     v = versions[sel],
     els = v.els;
   routeData.current = { all, runs };
@@ -733,54 +756,65 @@ function App() {
     if (tab === "brief" && stage > 2) T(0);
     setWorkspaceTab(tab);
   }
-  function open(next, step = 3, options = {}) {
+  function open(opened, step = 3, options = {}) {
+    if (options.route !== false && catalogViews.current[page]) {
+      catalogViews.current[page].scrollY = window.scrollY;
+    }
+    cancelOperation();
     fail("");
     searchTerm("");
-    activeProjectId.current = next.id;
-    if (next.revision) latestRevision.current.set(next.id, next.revision);
-    set(next);
-    const nextVersions = next.versions || build(next);
-    const libraryIndex = next.approved ? (next.chosen ?? 2) : -1;
+    activeProjectId.current = opened.id;
+    if (opened.revision) latestRevision.current.set(opened.id, opened.revision);
+    set(opened);
+    const nextVersions = opened.versions || build(opened);
+    const libraryIndex = opened.approved ? (opened.chosen ?? 2) : -1;
     V(nextVersions.map((version, i) => ({
       ...version,
       status: version.status || (i === libraryIndex ? "approved" : "draft"),
     })));
-    select(next.selected ?? next.chosen ?? 2, false);
-    F(next.layout ?? form(next.role, next.name));
+    select(opened.selected ?? opened.chosen ?? 2, false);
+    F(opened.layout ?? form(opened.role, opened.name));
     T(step);
     setWorkspaceTab(options.tab || "versions");
     P("studio");
     M("");
     Q("");
     R("");
-    U(next.attachments || []);
+    U(opened.attachments || []);
     if (
       options.autosave ||
-      (next.id?.startsWith("local-") && !next.cloudId && !mine.some((entry) => entry.id === next.id))
+      (opened.id?.startsWith("local-") && !opened.cloudId && !mine.some((entry) => entry.id === opened.id))
     )
       markDirty();
     if (options.route !== false) {
       writeStudioRoute({
         page: "studio",
-        projectId: next.cloudId || next.id || next.projectId,
+        projectId: opened.cloudId || opened.id || opened.projectId,
       });
     }
   }
-  function navigate(nextPage, { clearQuery = false, clearCategory = false } = {}) {
-    const nextQuery = clearQuery ? "" : query;
-    const nextCategory = clearCategory ? "All" : category;
+  function navigate(nextPage) {
+    if (page === nextPage) return;
+    if (nextPage !== "studio") cancelOperation();
+    if (catalogViews.current[page]) catalogViews.current[page].scrollY = window.scrollY;
+    const view = catalogViews.current[nextPage];
     P(nextPage);
-    if (clearQuery) Q("");
-    if (clearCategory) filter("All");
+    Q(view?.query || "");
+    filter(view?.category || "All");
     writeStudioRoute({
       page: nextPage,
-      query: nextQuery,
-      category: nextCategory,
+      query: view?.query,
+      category: view?.category,
       projectId: nextPage === "studio" ? (item.cloudId || item.id || item.projectId) : "",
-    });
+    }, { scrollY: view?.scrollY });
+    if (view) restoreRouteScroll(view);
   }
   function updateCatalogRoute(nextQuery = query, nextCategory = category) {
-    writeStudioRoute({ page, query: nextQuery, category: nextCategory }, { replace: true });
+    const scrollY = window.scrollY;
+    if (catalogViews.current[page]) {
+      catalogViews.current[page] = { query: nextQuery, category: nextCategory, scrollY };
+    }
+    writeStudioRoute({ page, query: nextQuery, category: nextCategory }, { replace: true, scrollY });
   }
   function dialog(edit = false) {
     A(edit ? item.name : "");
@@ -881,6 +915,7 @@ function App() {
     open(draft, 1, { autosave: true, tab: "brief" });
   }
   function change(values, projectId) {
+    cancelOperation();
     const id = projectId || (custom(item.id) ? item.id : "local-" + crypto.randomUUID());
     if (id !== item.id) {
       activeProjectId.current = id;
@@ -895,11 +930,13 @@ function App() {
     markDirty();
   }
   function chooseLayout(value) {
+    cancelOperation();
     ensureDraft();
     F(value);
     markDirty();
   }
   async function persist(approved, updated = versions, approvalIndex = sel, approvalNote) {
+    cancelOperation();
     const savingId = item.id;
     await saveQueue.current;
     if (activeProjectId.current !== savingId) return;
@@ -925,6 +962,7 @@ function App() {
       ...snapshot(),
       id,
       projectId: id,
+      updated: Date.now(),
       approved: finalIndex >= 0,
       versions: reviewed,
       chosen: finalIndex >= 0 ? finalIndex : sel,
@@ -983,10 +1021,11 @@ function App() {
     return persist(true, versions, index, note);
   }
   function add(els, title, why) {
+    cancelOperation();
     logRun([{ els: structuredClone(els), title, why }], {});
   }
   function download(type) {
-    const file = item.name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+    const file = item.name.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-v" + (sel + 1);
     if (type === "png")
       exportToBlob({
         ...scene(els),
@@ -1039,13 +1078,13 @@ function App() {
   const Exports = (
     <div className="export-options">
       {[
-        ["excalidraw", "Excalidraw scene"],
-        ["excalidrawlib", "Library item"],
-        ["svg", "SVG vector"],
-        ["png", "PNG image"],
-      ].map(([k, t]) => (
+        ["excalidraw", "Excalidraw scene", "Editable drawing with the selected version’s elements."],
+        ["excalidrawlib", "Excalidraw library item", "Add this reusable component to an Excalidraw library."],
+        ["svg", "SVG vector", "Scalable image for documents and web pages."],
+        ["png", "PNG image", "Raster preview rendered at 3× resolution."],
+      ].map(([k, t, description]) => (
         <button key={k} onClick={() => download(k)}>
-          {t}
+          <span><b>{t}</b><small>{description}</small></span>
           <small>.{k}</small>
         </button>
       ))}
@@ -1053,17 +1092,22 @@ function App() {
   );
   const [busy, busySet] = state(""),
     [issue, fail] = state(""),
-    [term, searchTerm] = state("");
+    [term, searchTerm] = state(""),
+    [failedKind, setFailedKind] = state("");
   const selectedSources = item.web?.filter((s) => !s.excluded) || [];
   async function run(kind) {
+    cancelOperation();
+    if (modal === "generate") M("");
     const lookup = kind === "research";
-    M("");
+    const operation = { controller: new AbortController(), projectId: item.id };
+    operationRef.current = operation;
+    fail("");
+    setFailedKind("");
     busySet(
       lookup
         ? "Checking documentation and Wikipedia…"
         : "Drawing three variations…",
     );
-    fail("");
     try {
       const payload = lookup
         ? { name: term || item.name }
@@ -1084,9 +1128,11 @@ function App() {
         method: "POST",
         headers: apiHeaders(),
         body: JSON.stringify(payload),
+        signal: operation.controller.signal,
       });
       const result = await response.json();
       if (!response.ok) throw Error(result.error || "Pipeline unavailable");
+      if (operationRef.current !== operation || activeProjectId.current !== operation.projectId) return;
       if (lookup) {
         change({
           web: result.sources,
@@ -1109,17 +1155,34 @@ function App() {
         data: item.data || result.data,
       });
     } catch (e) {
-      fail(e.message);
+      if (e.name !== "AbortError" && operationRef.current === operation && activeProjectId.current === operation.projectId) {
+        fail(e.message || "The request could not finish.");
+        setFailedKind(kind);
+      }
     } finally {
-      busySet("");
+      if (operationRef.current === operation) {
+        operationRef.current = null;
+        busySet("");
+      }
     }
   }
   const aiButton = (
-    <button className="primary wide" onClick={() => run("design")}>
+    <button className="primary wide" disabled={!!busy} onClick={() => run("design")}>
       <Layers />
       Generate 3 AI sketches
     </button>
   );
+  const operationNotice = busy ? (
+    <div className="operation-notice" role="status" aria-live="polite">
+      <span>{busy}</span>
+      <button className="text" onClick={cancelOperation}>Cancel</button>
+    </div>
+  ) : issue && failedKind ? (
+    <div className="operation-notice operation-error" role="alert">
+      <span>{issue}</span>
+      <button className="text" onClick={() => run(failedKind)}>Try again</button>
+    </div>
+  ) : null;
   const evidence = stage === 1 ? item.web : v.web || item.web;
   const citations = evidence?.length ? (
     <div className="evidence">
@@ -1132,6 +1195,7 @@ function App() {
           {stage === 1 && (
             <button
               className="text"
+              aria-pressed={!s.excluded}
               onClick={() =>
                 change({
                   measurements: [],
@@ -1143,7 +1207,7 @@ function App() {
                 })
               }
             >
-              {s.excluded ? "Include in brief" : "✓ Included · Remove"}
+              {s.excluded ? "Include in AI brief" : "Included in AI brief · Exclude"}
             </button>
           )}
           {s.image && (
@@ -1162,34 +1226,40 @@ function App() {
   const duplicate = [...all, ...runs, ...(example ? [example] : [])].find((i) =>
     same(i.name, name),
   );
-  const last = runs[0] || example;
-  const results = all.filter(
-    (i) =>
-      (category === "All" || i.role === category) &&
-      normalize(i.name + " " + i.role + " " + i.purpose).includes(
-        normalize(query),
-      ),
+  // The Projects home represents saved work. Keep the bundled sample and
+  // pipeline history as explicit tools so they cannot masquerade as projects.
+  const projects = [...mine].sort(
+    (a, b) => (b.updated || b.created || 0) - (a.updated || a.created || 0),
   );
-  const recent = [...runs, ...(example ? [example] : [])].filter((i) =>
-    normalize(i.name).includes(normalize(query)),
+  const resumeProject = projects[0];
+  const projectPreview = (project) =>
+    project.versions?.[project.chosen ?? 0]?.els ||
+    project.versions?.[0]?.els ||
+    catalog[project.id] ||
+    [];
+  const matchingProjects = projects.filter((project) =>
+    normalize(project.name + " " + project.role + " " + project.purpose).includes(
+      normalize(query),
+    ) && (query || !resumeProject || project.id !== resumeProject.id),
+  );
+  const matchingRuns = runs.filter((run) =>
+    normalize(run.name + " " + run.role + " " + run.purpose).includes(
+      normalize(query),
+    ),
+  );
+  const matchingIcons = approvedIcons.filter((icon) =>
+    (category === "All" || icon.role === category) &&
+    normalize(icon.name + " " + icon.purpose + " " + icon.role).includes(normalize(query)),
   );
   const showEdit = () => M("editor");
   return (
     <>
       <a className="skip-link" href="#studio-main">Skip to main content</a>
-      {busy && (
-        <div className="overlay" role="status">
-          <section className="dialog">
-            <h3>{busy}</h3>
-            <progress />
-          </section>
-        </div>
-      )}
       <header>
         <div className="bar">
           <button
             className="brand"
-            onClick={() => navigate("home", { clearQuery: true, clearCategory: true })}
+            onClick={() => navigate("home")}
           >
             <span>
               <Layers size={23} strokeWidth={2.4} />
@@ -1199,10 +1269,10 @@ function App() {
           <nav>
             <button
               className={page === "home" ? "active" : ""}
-              onClick={() => navigate("home", { clearQuery: true, clearCategory: true })}
+              onClick={() => navigate("home")}
             >
               <Home />
-              Home
+              Projects
             </button>
             <button
               className={page === "studio" ? "active" : ""}
@@ -1213,7 +1283,7 @@ function App() {
             </button>
             <button
               className={page === "library" ? "active" : ""}
-              onClick={() => navigate("library", { clearQuery: true })}
+              onClick={() => navigate("library")}
             >
               <Library />
               Library
@@ -1232,200 +1302,180 @@ function App() {
       </header>
       <main id="studio-main" tabIndex={-1}>
         {page === "home" ? (
-          <div className="home">
-            <div className="hero">
+          <div className="home projects-home">
+            <div className="projects-heading">
               <div>
-                <div className="eyebrow">SYSTEM DESIGN ICONS</div>
-                <h1>Find an icon or create one</h1>
-                <div className="lookup">
-                  <Search />
-                  <input
-                    type="search"
-                    aria-label="Find icons"
-                    placeholder="Search by name or purpose, e.g. cache"
-                    value={query}
-                    onChange={(e) => {
-                      Q(e.target.value);
-                      updateCatalogRoute(e.target.value, category);
-                    }}
-                  />
-                </div>
-                <div className="chips">
-                  {["All", ...Object.keys(palettes)].map((c) => (
-                    <button
-                      key={c}
-                      className={category === c ? "selected" : ""}
-                      aria-pressed={category === c}
-                      onClick={() => {
-                        filter(c);
-                        updateCatalogRoute(query, c);
-                      }}
-                    >
-                      {c}
-                    </button>
-                  ))}
-                </div>
+                <div className="eyebrow">ICON FOUNDRY</div>
+                <h1>Projects</h1>
+                <p>Pick up a saved design or start a new component.</p>
               </div>
-              <section className="last">
-                <div className="between">
-                  <b>
-                    {runs.length
-                      ? "Last pipeline run"
-                      : example
-                        ? "Example pipeline run"
-                        : "Pipeline runs"}
-                  </b>
-                  <History />
-                </div>
-                {last ? (
-                  <>
-                    <button className="resume" onClick={() => openRun(last)}>
-                      <Preview els={last.versions[last.chosen].els} />
-                      <div>
-                        {last.name}
-                        <small>
-                          {last.versions.length}{" "}
-                          {last.versions.length === 1 ? "sketch" : "sketches"} ·{" "}
-                          {new Date(last.created).toLocaleString()}
-                        </small>
-                      </div>
-                      <ArrowRight />
-                    </button>
-                    <div className="formats">
-                      <button onClick={() => openRun(last, 4, { tab: "export" })}>
-                        <Download />
-                        Export
-                      </button>
-                      {!runs.length && example ? (
-                        <a href="comparison.html?phase2" target="_blank">
-                          Compare in Excalidraw ↗
-                        </a>
-                      ) : (
-                        "Scene · Library · SVG · PNG"
-                      )}
-                    </div>
-                  </>
-                ) : (
-                  <p>
-                    Your latest sketches will appear here. Export an Excalidraw
-                    scene, library item, SVG or PNG.
-                  </p>
-                )}
-              </section>
             </div>
-            <div className="between projects">
-              <h3>Project history</h3>
-              {cloudEnabled && (
-                <button className="text" onClick={() => M("cloud")}>
-                  Cloud workspace
-                </button>
-              )}
-              <button className="upload" type="button" onClick={() => backupPicker.current?.click()}>
-                <Upload />
-                Import backup
+            <div className="projects-toolbar">
+              <div className="lookup">
+                <Search />
+                <input
+                  type="search"
+                  aria-label="Search projects"
+                  placeholder="Search your projects"
+                  value={query}
+                  onChange={(e) => {
+                    Q(e.target.value);
+                    updateCatalogRoute(e.target.value, "All");
+                  }}
+                />
+              </div>
+              <button className="text" onClick={() => navigate("library")}>
+                Browse icon library <ArrowRight />
               </button>
-              <input ref={backupPicker} className="visually-hidden" type="file" accept=".json,application/json" aria-label="Choose a studio backup JSON file to import" onChange={(e) => {
-                importProject(e.target.files[0]);
-                e.target.value = "";
-              }} />
             </div>
-            {recent.length > 0 && (
+            {resumeProject && !query && (
+              <section className="resume-project" aria-label="Resume project">
+                <div className="resume-project-copy">
+                  <div className="eyebrow">RECENTLY UPDATED</div>
+                  <h2>{resumeProject.name}</h2>
+                  <p>{resumeProject.purpose || "Continue refining this component design."}</p>
+                  <small>Updated {new Date(resumeProject.updated || resumeProject.created || Date.now()).toLocaleString()}</small>
+                  <button className="primary resume-action" aria-label={`Resume project: ${resumeProject.name}`} onClick={() => open(resumeProject)}>
+                    Resume <ArrowRight />
+                  </button>
+                </div>
+                <div className="resume-project-preview">
+                  <Preview els={projectPreview(resumeProject)} />
+                </div>
+              </section>
+            )}
+            {(query || matchingProjects.length > 0) && (
+              <div className="projects-section-heading">
+                <h2>{query ? "Matching projects" : "More projects"}</h2>
+                <small>{matchingProjects.length}</small>
+              </div>
+            )}
+            {matchingProjects.length ? (
+              <div className="project-list">
+                {matchingProjects.map((project) => (
+                  <article className="project-row" key={project.id}>
+                    <div className="project-thumb">
+                      <Preview els={projectPreview(project)} />
+                    </div>
+                    <div className="project-row-info">
+                      <h3>{project.name}</h3>
+                      <p>{project.purpose || project.role || "Component design"}</p>
+                      <small>{project.approved ? "Approved design" : "Private draft"} · Updated {new Date(project.updated || project.created || 0).toLocaleDateString()}</small>
+                    </div>
+                    <button className="outline project-open" aria-label={`Open ${project.name}`} onClick={() => open(project)}>
+                      Open <ArrowRight />
+                    </button>
+                  </article>
+                ))}
+              </div>
+            ) : query ? (
+              <section className="projects-empty">
+                <FolderPlus />
+                <h3>No matching projects</h3>
+                <p>Try another search, or start a new project with the New icon button above.</p>
+              </section>
+            ) : !projects.length ? (
+              <section className="projects-empty">
+                <FolderPlus />
+                <h3>Your saved designs will appear here</h3>
+                <p>Choose New icon above to begin a project.</p>
+              </section>
+            ) : null}
+            <details className="project-tools">
+              <summary>Project tools</summary>
+              <div className="project-tool-actions">
+                <button className="outline" type="button" onClick={() => backupPicker.current?.click()}><Upload /> Import project backup</button>
+                {cloudEnabled && <button className="outline" onClick={() => M("cloud")}><Database /> Cloud workspace</button>}
+                <input ref={backupPicker} className="visually-hidden" type="file" accept=".json,application/json" aria-label="Choose a studio backup JSON file to import" onChange={(e) => { importProject(e.target.files[0]); e.target.value = ""; }} />
+              </div>
               <details className="runs" open={!!query}>
-                <summary>Pipeline runs ({recent.length})</summary>
-                {recent.map((r) => (
-                  <button
-                    className="option"
-                    key={r.id}
-                    onClick={() => openRun(r)}
-                  >
-                    {r.name}
-                    <small>
-                      {r.versions.length} versions ·{" "}
-                      {new Date(r.created).toLocaleString()}
-                    </small>
+                <summary>Pipeline run history ({matchingRuns.length})</summary>
+                {matchingRuns.length ? matchingRuns.map((run) => (
+                  <button className="option" key={run.id} onClick={() => openRun(run)}>
+                    {run.name}
+                    <small>{run.versions.length} versions · {new Date(run.created).toLocaleString()}</small>
                     <ArrowRight />
                   </button>
-                ))}
+                )) : <p>No pipeline runs match this search.</p>}
               </details>
+            </details>
+            {example && (
+              <section className="sample-project">
+                <div>
+                  <div className="eyebrow">OPTIONAL SAMPLE</div>
+                  <h3>Explore the Rate Limiter example</h3>
+                  <p>See a complete pipeline run and its design iterations.</p>
+                </div>
+                <button className="outline" aria-label="Try sample project: Rate Limiter" onClick={() => openRun(example)}>Try sample <ArrowRight /></button>
+              </section>
             )}
-            <div className="between">
-              <h2>
-                {query ? "Matching icons" : "Icon collection"}{" "}
-                <small>{results.length}</small>
-              </h2>
-              <button
-                className="text"
-                onClick={() => {
-                  navigate("library", { clearQuery: true });
-                }}
-              >
-                Open library <ArrowRight />
-              </button>
-            </div>
-            {!results.length && (
-              <p>
-                No matching library icons.{" "}
-                <button
-                  className="text"
-                  onClick={() => {
-                    dialog();
-                    A(query.slice(0, 50));
-                  }}
-                >
-                  Create {query || "an icon"} <Plus />
-                </button>
-              </p>
-            )}
-            <div className="grid">
-              {groupedIcons(results, (i) => (
-                <button key={i.id} onClick={() => open(i)}>
-                  <Preview
-                    els={i.versions ? i.versions[i.chosen].els : catalog[i.id]}
-                  />
-                  <b>{i.name}</b>
-                  <small>
-                    {i.role} · {i.approved ? "Approved" : "Draft"}
-                  </small>
-                </button>
-              ))}
-            </div>
           </div>
         ) : page === "library" ? (
           <>
             <div className="title">
               <h1>Icon library</h1>
-              <button
-                className="outline"
-                onClick={() => {
-                  const bundle = libraryItem("", []);
-                  bundle.libraryItems = all
-                    .filter((i) => i.approved)
-                    .map(
-                      (i) =>
-                        libraryItem(
-                          i.name,
-                          i.versions ? i.versions[i.chosen].els : catalog[i.id],
-                        ).libraryItems[0],
+              <div className="row library-actions">
+                <a
+                  className="outline"
+                  href="https://forkbearer-icon-library.samareddyofficial.workers.dev/"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <ExternalLink />
+                  Public library
+                </a>
+                <button
+                  className="outline"
+                  onClick={() => {
+                    const bundle = libraryItem("", []);
+                    bundle.libraryItems = approvedIcons.map((i) =>
+                      libraryItem(
+                        i.name,
+                        i.versions ? i.versions[i.chosen].els : catalog[i.id],
+                      ).libraryItems[0],
                     );
-                  saveFile("foundry.excalidrawlib", JSON.stringify(bundle));
-                }}
-              >
-                <Download />
-                Export approved icons
-              </button>
+                    saveFile("foundry-approved-icons.excalidrawlib", JSON.stringify(bundle));
+                  }}
+                  disabled={!approvedIcons.length}
+                >
+                  <Download />
+                  Export approved icons
+                </button>
+                <span className="library-count" role="status">
+                  {approvedIcons.length} approved
+                </span>
+              </div>
             </div>
-            <input
-              placeholder="Search components"
-              value={query}
-              onChange={(e) => {
-                Q(e.target.value);
-                updateCatalogRoute(e.target.value, category);
-              }}
-            />
+            <div className="lookup">
+              <Search aria-hidden="true" />
+              <input
+                type="search"
+                aria-label="Find icons"
+                placeholder="Search by name, purpose or category"
+                value={query}
+                onChange={(e) => {
+                  Q(e.target.value);
+                  updateCatalogRoute(e.target.value, category);
+                }}
+              />
+            </div>
+            <div className="chips" aria-label="Filter approved icons by category">
+              {["All", ...Object.keys(palettes)].map((c) => (
+                <button
+                  key={c}
+                  className={category === c ? "selected" : ""}
+                  aria-pressed={category === c}
+                  onClick={() => {
+                    filter(c);
+                    updateCatalogRoute(query, c);
+                  }}
+                >
+                  {c}
+                </button>
+              ))}
+            </div>
             <div className="grid">
-              {groupedIcons(all.filter((i) =>
-                  i.name.toLowerCase().includes(query.toLowerCase()),
-                ), (i) => (
+              {matchingIcons.map((i) => (
                   <button key={i.id} onClick={() => open(i)}>
                     <Preview
                       els={
@@ -1433,19 +1483,28 @@ function App() {
                       }
                     />
                     <b>{i.name}</b>
-                    <small>
-                      {custom(i.id)
-                        ? i.approved
-                          ? "Local · Approved"
-                          : "Local · Draft"
-                        : i.role}
-                    </small>
+                    <small>{i.role} · Approved</small>
+                    {i.purpose && <span className="library-purpose">{i.purpose}</span>}
                   </button>
                 ))}
             </div>
-            {!all.some((i) =>
-              i.name.toLowerCase().includes(query.toLowerCase()),
-            ) && <p>No matching icons. Try a new name.</p>}
+            {!approvedIcons.length ? (
+              <section className="library-empty">
+                <h2>No approved icons yet</h2>
+                <p>Approve a design in the Studio and it will appear in this collection.</p>
+                <button className="text" onClick={() => navigate("studio")}>Open Studio <ArrowRight /></button>
+              </section>
+            ) : !matchingIcons.length && (
+              <section className="library-empty">
+                <h2>No icons match those filters</h2>
+                <p>Try another search or clear the category filter.</p>
+                <button className="text" onClick={() => {
+                  Q("");
+                  filter("All");
+                  updateCatalogRoute("", "All");
+                }}>Clear search and category</button>
+              </section>
+            )}
           </>
         ) : (
           <>
@@ -1655,7 +1714,8 @@ function App() {
                   )}
                   {workspaceTab === "versions" && <><div className="eyebrow">VERSION REVIEW</div><h2>Version {sel + 1} · {v.title}</h2></>}
                   {workspaceTab === "export" && <><div className="eyebrow">TAKE IT WITH YOU</div><h2>Export</h2></>}
-                  {issue && <p role="alert">{issue}</p>}
+                  {issue && !failedKind && <p role="alert">{issue}</p>}
+                  {operationNotice}
                   {cloudEnabled && workspaceTab === "export" && (
                     <button className="text" onClick={() => M("cloud")}>
                       Cloud workspace
@@ -1691,6 +1751,7 @@ function App() {
                       />
                       <button
                         className="primary wide"
+                        disabled={!!busy}
                         onClick={() => run("research")}
                       >
                         <Search />
@@ -1788,21 +1849,27 @@ function App() {
                                 : "https://cloud.google.com/icons"
                             }
                           >
-                            <img src={refs[key]} />
+                            <img src={refs[key]} alt="" />
                             <small>{vendor[key]}</small>
                           </a>
                         ))}
                         {uploaded.map((url, index) => (
-                          <a key={url} href={url} target="_blank">
-                            <img src={url} />
+                          <div className="attachment-card" key={index}>
+                            <img src={url} alt={`Inspiration image ${index + 1}`} />
                             <small>Saved upload {index + 1}</small>
-                          </a>
+                            <button className="text" type="button" aria-label={`Remove inspiration image ${index + 1}`} onClick={() => {
+                              const attachments = uploaded.filter((_, i) => i !== index);
+                              U(attachments);
+                              change({ attachments, measurements: [] });
+                            }}>Remove</button>
+                          </div>
                         ))}
                       </div>
                       <button className="outline upload" type="button" onClick={() => inspirationPicker.current?.click()}>
                         <Upload />
-                        Attach inspiration
+                        Attach inspiration ({uploaded.length}/3)
                       </button>
+                      <p className="reference-privacy">The AI brief uses {selectedSources.length} included web sources. This project also has {item.refs.length} visual references and {uploaded.length} private uploads.</p>
                       <input ref={inspirationPicker} className="visually-hidden" type="file" accept="image/png,image/jpeg,image/webp" multiple aria-label="Choose inspiration images (PNG, JPEG, or WebP)" onChange={(e) => {
                         attachImages(e.target.files);
                         e.target.value = "";
@@ -1965,7 +2032,7 @@ function App() {
                   {workspaceTab === "export" && (
                     <>
                       <p className="export-target" role="status">
-                        Exporting V{sel + 1} · {v.title} · {active ? "Library version" : "Working version"}
+                        Component export · V{sel + 1} · {v.title} · {active ? "Approved library version" : "Working version"}
                       </p>
                       {item.approved && (item.chosen ?? 2) !== sel && (
                         <button className="outline wide" onClick={() => select(item.chosen ?? 2, false)}>
@@ -1974,27 +2041,30 @@ function App() {
                       )}
                       <p>{currentWhy}</p>
                       {Exports}
-                      <button className="outline wide" onClick={exportProject}>
-                        Export project backup
-                      </button>
-                      {cloudEnabled && (
-                        <>
-                          <button
-                            className="outline wide"
-                            onClick={uploadSnapshot}
-                          >
-                            Save cloud snapshot
-                          </button>
-                          <p>
-                            Uploads the current version history and related
-                            runs. Only the selected approved version is
-                            available to the skill.
-                          </p>
-                        </>
-                      )}
+                      <div className="export-project-tools">
+                        <h3>Project tools</h3>
+                        <p>Keep a private backup of this project, including its versions, references, and run history.</p>
+                        <button className="outline wide" onClick={exportProject}>
+                          <FileDown /> Export project backup
+                        </button>
+                        {cloudEnabled && (
+                          <>
+                            <button
+                              className="outline wide"
+                              onClick={uploadSnapshot}
+                            >
+                              Save cloud snapshot
+                            </button>
+                            <p>
+                              Saves the project’s versions and related runs to
+                              your private cloud workspace.
+                            </p>
+                          </>
+                        )}
+                      </div>
                       <p>
-                        Saved in this browser. Export a file to reuse it
-                        elsewhere.
+                        Component files above contain only the selected version.
+                        Project backups contain the complete private working history.
                       </p>
                     </>
                   )}
@@ -2234,7 +2304,7 @@ function App() {
                   />
                 </label>
                 <button className="primary wide" disabled={!name.trim()}>
-                  Find references <ArrowRight />
+                  {modal === "brief" ? "Save brief" : "Create project"} <ArrowRight />
                 </button>
               </form>
             )}

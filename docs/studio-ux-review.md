@@ -72,3 +72,9 @@ The Phase 1 browser check covers the New icon dialog, keyboard and focus behavio
 The workspace keeps the canvas and selected version visible while switching between Brief & references, Versions, and Export. The Versions inspector connects rationale and history to a comparison that pins the library version and lets you choose a candidate at the same size and background. Comparison is where you set the library version. The full chronological board remains available as an editable download.
 
 The acceptance test covers keyboard navigation, retained selection, mobile comparison, and exporting the exact candidate approved into the library. Research and AI generation remain available from the workspace.
+
+## Phase 3 implementation
+
+Projects offers one Resume entry for the latest saved project, searchable drafts, and a disclosure for backups, cloud workspace, and pipeline runs. Library offers an approved-only catalog with its own retained search and category filters. File downloads identify the selected version, and the Project tools panel holds full backups and cloud snapshots.
+
+Research and generation show pending, cancel, and retry controls beside the canvas. Reference controls show which source text goes into a generation and let users remove saved uploads. The browser checks cover draft isolation, library approval, navigation, mobile layout, and delayed and failed generation responses.

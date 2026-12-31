@@ -10,12 +10,13 @@ URL = "http://127.0.0.1:49732/"
 def home(context):
     page = context.new_page()
     page.goto(URL)
-    page.locator(".home .grid button").first.wait_for()
+    page.get_by_role("button", name="Library", exact=True).click()
+    page.locator(".grid button").first.wait_for()
     return page
 
 
 def choose(page, name):
-    page.locator(".home .grid button").filter(has_text=name).first.click()
+    page.locator(".grid button").filter(has_text=name).first.click()
     page.locator(".canvas").wait_for()
 
 
@@ -30,23 +31,23 @@ with sync_playwright() as pw:
     errors = []
     context.on("page", lambda p: p.on("pageerror", errors.append))
     first, second = home(context), home(context)
-    icons = first.locator(".home .grid button")
+    icons = first.locator(".grid button")
     assert icons.count() == 84
     for index in range(icons.count()):
         icons.nth(index).click()
         expect(first.locator(".strip .preview svg")).to_have_count(3)
-        first.get_by_text("Home", exact=True).click()
+        first.get_by_text("Library", exact=True).click()
     print("All 84 icons and their studies rendered")
 
     choose(first, "Database")
     choose(second, "Redis")
     save(first)
     save(second)
-    first.goto(URL)
+    first.goto(URL + "?page=library")
     expect(first.locator(".grid button").filter(has=first.get_by_text("Database", exact=True))).to_have_count(1)
     expect(first.locator(".grid button").filter(has=first.get_by_text("Redis", exact=True))).to_have_count(1)
     assert first.evaluate("JSON.parse(localStorage.getItem('foundry-v1')).map(project => project.name).sort()") == ["Database", "Redis"]
-    second.goto(URL)
+    second.goto(URL + "?page=library")
     choose(first, "Redis")
     choose(second, "Redis")
     save(first)
@@ -65,9 +66,9 @@ with sync_playwright() as pw:
     decision = compare(first)
     decision.get_by_role("button", name=re.compile(r"Set V\d+ as library version|Approve V\d+ as final")).click()
     expect(first.locator(".toast")).to_contain_text("Added to library")
-    first.goto(URL)
+    first.goto(URL + "?page=library")
     expect(first.locator(".grid button").filter(has=first.get_by_text("Redis", exact=True))).to_have_count(1)
-    first.locator(".resume").click()
+    first.goto(URL + "?icon=rate-limiter")
     for button in first.locator(".strip button").all():
         button.click()
         decision = compare(first)

@@ -71,7 +71,7 @@ with sync_playwright() as playwright:
     page.get_by_role("button", name="Edit brief", exact=True).click()
     brief = page.get_by_role("dialog")
     brief.locator("textarea").fill("Updated purpose with V3 pinned")
-    brief.get_by_role("button", name=re.compile("Create project|Find references")).click()
+    brief.get_by_role("button", name="Save brief", exact=True).click()
     expect(page.get_by_test_id("autosave-status")).to_have_text(re.compile("^Saved"))
     page.get_by_role("tab", name="Export", exact=True).click()
     page.get_by_role("button", name=re.compile("^Select library version")).click()

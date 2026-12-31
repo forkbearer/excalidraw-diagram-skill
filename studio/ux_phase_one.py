@@ -40,10 +40,11 @@ with sync_playwright() as playwright:
     expect(dialog).not_to_be_visible()
     expect(new).to_be_focused()
 
+    page.get_by_role("button", name="Library", exact=True).click()
     page.get_by_role("button", name="Storage", exact=True).click()
     search = page.get_by_label("Find icons")
     search.fill("Object Storage")
-    page.locator(".home .grid button").filter(has_text="Object Storage").click()
+    page.locator(".grid button").filter(has_text="Object Storage").click()
     heading = page.get_by_role("heading", name="Object Storage", exact=True)
     expect(heading).to_be_focused()
     assert page.evaluate("scrollY") == 0
@@ -118,6 +119,7 @@ with sync_playwright() as playwright:
 
     if KEY:
         isolated_context, isolated = studio(browser)
+        isolated.get_by_text("Project tools", exact=True).click()
         isolated.get_by_role("button", name="Cloud workspace", exact=True).click()
         isolated.get_by_role("dialog", name="Cloud workspace").get_by_role("button", name=re.compile(title)).click()
         expect(isolated).to_have_url(version_url)

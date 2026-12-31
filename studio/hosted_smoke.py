@@ -22,11 +22,12 @@ def connect():
     p.goto(URL)
     if ACCESS:
         print("Complete email sign-in in the test browser.", flush=True)
-        p.get_by_text("Cloud workspace", exact=True).wait_for(timeout=300000)
+        p.get_by_role("heading", name="Projects", exact=True).wait_for(timeout=300000)
     else:
         p.locator('input[type="password"]').fill(KEY)
         p.get_by_role("button", name="Sign in", exact=True).click()
-    p.get_by_text("Cloud workspace", exact=True).click()
+    p.get_by_text("Project tools", exact=True).click()
+    p.get_by_role("button", name="Cloud workspace", exact=True).click()
     p.get_by_text("Saved snapshots", exact=False).wait_for()
     return p
 
@@ -98,6 +99,7 @@ with sync_playwright() as pw:
     page.goto(URL + "/history.html")
     page.locator(".excalidraw canvas").first.wait_for()
     page.goto(URL)
+    page.get_by_text("Project tools", exact=True).click()
     click("Cloud workspace")
     click("Sign out")
     if ACCESS:
