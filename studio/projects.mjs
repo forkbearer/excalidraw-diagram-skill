@@ -102,6 +102,8 @@ export function backup(project, runs) {
 }
 const text = (x) => typeof x === "string";
 const safeUrl = (s) => text(s) && /^https:\/\//.test(s);
+const savedImage = (s) =>
+  text(s) && /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(s);
 function checkProject(p) {
   if (
     !p ||
@@ -124,6 +126,14 @@ function checkProject(p) {
     !p.pictures.every(
       (s) => safeUrl(s.url) && safeUrl(s.image) && text(s.title),
     )
+  )
+    return false;
+  if (
+    p.attachments &&
+    (!Array.isArray(p.attachments) ||
+      p.attachments.length > 3 ||
+      p.attachments.some((s) => !savedImage(s) || s.length > 500000) ||
+      p.attachments.reduce((sum, s) => sum + s.length, 0) > 1450000)
   )
     return false;
   for (const o of [p, ...p.versions]) {

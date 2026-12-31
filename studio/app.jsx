@@ -10,6 +10,7 @@ import {
 } from "./projects.mjs";
 import { Review, Measurements, observations } from "./review";
 import { historyScene } from "./history.mjs";
+import { readStudioRoute, writeStudioRoute, restoreRouteScroll } from "./navigation.js";
 import React, { useState as state, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -78,7 +79,7 @@ import {
   nameKey,
 } from "./persistence";
 const saved = () => readList(libraryKey);
-const custom = (id) => id.startsWith("local-");
+const custom = (id) => id.startsWith("local-") || /^[a-f0-9-]{36}$/i.test(id);
 function scene(elements) {
   return {
     elements,
@@ -174,14 +175,68 @@ function Mark({ name }) {
   }, [name]);
   return <span className="mark" ref={ref} />;
 }
-function Edit({ els, close, commit }) {
-  const api = useRef();
+function FocusSurface({ className, label, close, children, returnFocusRef }) {
+  const surface = useRef(null);
+  const closeHandler = useRef(close);
+  closeHandler.current = close;
+  useEffect(() => {
+    const node = surface.current;
+    if (!node?.open) node?.showModal();
+    const frame = requestAnimationFrame(() => {
+      const target = surface.current?.querySelector("[data-dialog-initial-focus], [autofocus], [data-dialog-close]") || surface.current;
+      target?.focus();
+    });
+    function onCancel(event) {
+      event.preventDefault();
+      closeHandler.current();
+    }
+    function onClick(event) {
+      if (event.target === node) {
+        const rect = node.getBoundingClientRect();
+        if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) {
+          closeHandler.current();
+        }
+      }
+    }
+    node?.addEventListener("cancel", onCancel);
+    node?.addEventListener("click", onClick);
+    return () => {
+      cancelAnimationFrame(frame);
+      node?.removeEventListener("cancel", onCancel);
+      node?.removeEventListener("click", onClick);
+      if (node?.open) node.close();
+      const returnTarget = returnFocusRef?.current;
+      requestAnimationFrame(() => {
+        if (returnTarget?.isConnected) returnTarget.focus();
+      });
+    };
+  }, []);
   return (
-    <div className="edit">
+    <dialog
+      ref={surface}
+      className={className}
+      aria-label={label}
+      tabIndex={-1}
+    >
+      {children}
+    </dialog>
+  );
+}
+function Edit({ els, close, commit, returnFocusRef }) {
+  const api = useRef();
+  const [dirty, setDirty] = state(false);
+  const signature = (elements) => JSON.stringify(elements.map(({ id, type, x, y, width, height, angle, points, text, strokeColor, backgroundColor, fillStyle, strokeWidth, roughness, opacity, roundness, startBinding, endBinding, boundElements, fontSize, fontFamily, textAlign, verticalAlign, lineHeight }) => ({ id, type, x, y, width, height, angle, points, text, strokeColor, backgroundColor, fillStyle, strokeWidth, roughness, opacity, roundness, startBinding, endBinding, boundElements, fontSize, fontFamily, textAlign, verticalAlign, lineHeight })));
+  const initialSignature = useRef(signature(els));
+  const requestClose = () => {
+    if (dirty && !window.confirm("Discard unsaved canvas changes?")) return;
+    close();
+  };
+  return (
+    <FocusSurface className="edit" label="Excalidraw iteration editor" close={requestClose} returnFocusRef={returnFocusRef}>
       <div className="between">
         <b>Excalidraw editor</b>
         <div>
-          <button onClick={close}>Cancel</button>{" "}
+          <button data-dialog-initial-focus onClick={requestClose}>Cancel</button>{" "}
           <button
             className="primary"
             onClick={() => {
@@ -199,9 +254,12 @@ function Edit({ els, close, commit }) {
       </div>
       <Excalidraw
         excalidrawAPI={(a) => (api.current = a)}
+        onChange={(elements) => {
+          setDirty(signature(elements) !== initialSignature.current);
+        }}
         initialData={{ ...scene(els), scrollToContent: true }}
       />
-    </div>
+    </FocusSurface>
   );
 }
 function HistoryBoard() {
@@ -279,14 +337,18 @@ const libraryItem = (name, elements) => ({
   ],
 });
 function App() {
+  const initialRoute = useRef(readStudioRoute()).current;
+  const headingRef = useRef(null);
+  const routeData = useRef({ all: [], runs: [] });
+  const routeSequence = useRef(0);
   const [item, set] = state(defaults),
     [versions, V] = state(() => build(defaults)),
     [sel, S] = state(2),
     [stage, T] = state(3),
-    [modal, M] = state(""),
-    [query, Q] = state(""),
+    [modal, setModal] = state(""),
+    [query, Q] = state(initialRoute.query),
     [zoom, Z] = state(1),
-    [page, P] = state("home"),
+    [page, P] = state(initialRoute.page),
     [mine, L] = state(saved),
     [msg, N] = state(""),
     [refQuery, R] = state(""),
@@ -297,12 +359,90 @@ function App() {
     [layout, F] = state(0),
     [uploaded, U] = state([]);
   const [runs, saveRuns] = state(() => readList(runsKey));
-  const [category, filter] = state("All");
+  const [category, filter] = state(initialRoute.category);
+  const [cloudEnabled, setCloudEnabled] = state(hosted);
+  const [saveState, setSaveState] = state("idle");
+  const [saveAttempt, retrySave] = state(0);
+  const [dirtyVersion, setDirtyVersion] = state(0);
+  const saveSequence = useRef(0);
+  const saveQueue = useRef(Promise.resolve());
+  const latestRevision = useRef(new Map());
+  const activeProjectId = useRef(item.id);
   useEffect(() => {
-    const id = new URLSearchParams(location.search).get("icon");
-    const match = library.find((icon) => icon.id === id);
-    if (match) open(match);
+    if (hosted) return;
+    let live = true;
+    fetch("/api/config", { headers: apiHeaders() })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((config) => {
+        if (live && config?.provider === "Workers AI") setCloudEnabled(true);
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
   }, []);
+  const backupPicker = useRef(null);
+  const inspirationPicker = useRef(null);
+  const modalReturn = useRef(null);
+  const M = (next) => {
+    if (next && !modal) modalReturn.current = document.activeElement;
+    setModal(next);
+  };
+  useEffect(() => {
+    let live = true;
+    const openRoute = async (route, routeState = history.state) => {
+      const sequence = ++routeSequence.current;
+      P(route.page);
+      Q(route.query);
+      filter(route.category);
+      if (!route.projectId) {
+        if (live) restoreRouteScroll(routeState);
+        return;
+      }
+      const current = routeData.current;
+      const match = [...current.all, ...library].find((entry) =>
+        entry.id === route.projectId || entry.projectId === route.projectId,
+      );
+      const run = current.runs.find((entry) => entry.id === route.projectId || entry.projectId === route.projectId);
+      if (match) open(match, 3, { route: false });
+      else if (run) openRun(run, 3, { route: false });
+      else {
+        try {
+          const remote = await cloud("/" + encodeURIComponent(route.projectId));
+          if (!live || sequence !== routeSequence.current) return;
+          const loaded = typeof remote === "string" ? JSON.parse(remote) : remote;
+          const project = loaded.project || loaded;
+          open({
+            ...project,
+            id: project.id || route.projectId,
+            projectId: project.projectId || route.projectId,
+            cloudId: route.projectId,
+          }, 3, { route: false });
+        } catch {
+          if (!live || sequence !== routeSequence.current) return;
+          P(route.page === "studio" ? "home" : route.page);
+          Q(route.query);
+          filter(route.category);
+          restoreRouteScroll(routeState);
+          toast("That saved project could not be opened.");
+        }
+      }
+    };
+    openRoute(initialRoute);
+    const onPopState = (event) => openRoute(readStudioRoute(), event.state);
+    window.addEventListener("popstate", onPopState);
+    return () => {
+      live = false;
+      window.removeEventListener("popstate", onPopState);
+    };
+  }, []);
+  useEffect(() => {
+    if (page !== "studio") return;
+    requestAnimationFrame(() => {
+      window.scrollTo({ top: 0, behavior: "instant" });
+      headingRef.current?.focus({ preventScroll: true });
+    });
+  }, [page, item.id]);
   useEffect(() => {
     function sync(event) {
       if (event.key === libraryKey) L(saved());
@@ -317,17 +457,56 @@ function App() {
     return {
       ...item,
       versions,
-      chosen,
+      chosen: item.approved ? item.chosen : chosen,
+      selected: sel,
       layout,
       projectId: item.projectId || item.id,
     };
   }
+  useEffect(() => {
+    if (!custom(item.id) || !versions.length || !dirtyVersion) return;
+    const sequence = ++saveSequence.current;
+    const targetId = item.cloudId || item.id;
+    const current = {
+      ...snapshot(),
+      ...(item.cloudId ? { id: targetId, projectId: targetId } : {}),
+      revision: crypto.randomUUID(),
+    };
+    setSaveState("saving");
+    // Keep each edit in order so a slow earlier request cannot replace a newer one.
+    const save = async () => {
+      try {
+        const list = await updateList(libraryKey, (entries) =>
+          mergeEntry(entries, current, latestRevision.current.get(current.id)),
+        );
+        L(list);
+        latestRevision.current.set(current.id, current.revision);
+      } catch {
+        if (sequence === saveSequence.current) setSaveState("error");
+        return;
+      }
+      if (cloudEnabled) {
+        try {
+          await cloud("/" + targetId, backup(current, runs), "PUT");
+        } catch {
+          if (sequence === saveSequence.current) setSaveState("cloud-error");
+          return;
+        }
+      }
+      if (sequence === saveSequence.current) setSaveState("saved");
+    };
+    saveQueue.current = saveQueue.current.then(save, save);
+  }, [dirtyVersion, saveAttempt, cloudEnabled]);
   async function logRun(sketches, values) {
     const id = "local-" + crypto.randomUUID();
+    const projectId = custom(item.id) ? item.id : "local-" + crypto.randomUUID();
+    if (projectId !== item.id)
+      set({ ...item, id: projectId, projectId, approved: false });
     const timeline = appendVersions(versions, sel, sketches, layout, id);
     const entry = {
       ...snapshot(),
       ...values,
+      projectId,
       versions: timeline.slice(versions.length),
       chosen: 0,
       id,
@@ -335,11 +514,12 @@ function App() {
       created: Date.now(),
       start: versions.length,
     };
+    delete entry.attachments;
     delete entry.revision;
     const record = { ...entry, prior: versions };
     V(timeline);
     select(versions.length);
-    change(values);
+    change(values, projectId);
     M("");
     T(3);
     try {
@@ -349,8 +529,13 @@ function App() {
       toast("Run available until reload. Export to keep it.");
     }
   }
-  function openRun(run, step = 3) {
+  function openRun(run, step = 3, options = {}) {
     const { prior = [], ...entry } = run;
+    const existing = mine.find((project) => project.id === run.projectId);
+    if (existing) {
+      open(existing, step, options);
+      return;
+    }
     // Historical runs are snapshots. Save an independent copy when the project already exists.
     if (mine.some((p) => nameKey(p.name) === nameKey(run.name))) {
       let n = 1;
@@ -358,6 +543,7 @@ function App() {
         entry.name = run.name + " (run " + n++ + ")";
       } while (mine.some((p) => nameKey(p.name) === nameKey(entry.name)));
       entry.id = "local-" + crypto.randomUUID();
+      entry.projectId = entry.id;
     }
     open(
       {
@@ -366,6 +552,7 @@ function App() {
         versions: [...prior, ...entry.versions],
       },
       step,
+      options,
     );
   }
   async function saveCopy(project, name, history = []) {
@@ -422,6 +609,50 @@ function App() {
       );
     }
   }
+  function openCloudProject(value, cloudId) {
+    try {
+      const data = readBackup(
+        typeof value === "string" ? value : JSON.stringify(value),
+      );
+      open({ ...data.project, cloudId }, 3);
+      M("");
+    } catch {
+      alert("Unable to open this cloud project. No local project was changed.");
+    }
+  }
+  async function attachImages(files) {
+    const selected = Array.from(files);
+    const projectId = item.id;
+    const current = item.attachments || [];
+    if (selected.some((file) => !["image/png", "image/jpeg", "image/webp"].includes(file.type))) {
+      alert("Choose PNG, JPEG, or WebP inspiration images.");
+      return;
+    }
+    if (current.length + selected.length > 3) {
+      alert("A project can keep up to 3 inspiration images.");
+      return;
+    }
+    if (selected.some((file) => file.size > 350000)) {
+      alert("Each inspiration image must be 350 KB or smaller.");
+      return;
+    }
+    try {
+      const encoded = await Promise.all(
+        selected.map((file) => new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = () => reject(reader.error);
+          reader.readAsDataURL(file);
+        })),
+      );
+      if (activeProjectId.current !== projectId) return;
+      const attachments = [...current, ...encoded];
+      U(attachments);
+      change({ attachments });
+    } catch {
+      alert("Could not read the selected inspiration image.");
+    }
+  }
   function exportProject() {
     const current = snapshot();
     saveFile(
@@ -447,7 +678,7 @@ function App() {
     const elements = boardElements(versions, convertToExcalidrawElements);
     const width = Math.max(...elements.map((e) => e.x + e.width));
     return (
-      <div className="edit">
+      <FocusSurface className="edit" label={`Compare ${versions.length} iterations for ${item.name}`} close={() => M("")} returnFocusRef={modalReturn}>
         <div className="between">
           <b>
             {item.name} · {versions.length} versions
@@ -463,7 +694,7 @@ function App() {
             >
               Export board
             </button>
-            <button className="primary" onClick={() => M("")}>
+            <button className="primary" data-dialog-initial-focus onClick={() => M("")}>
               Back to studio
             </button>
           </div>
@@ -480,7 +711,7 @@ function App() {
             },
           }}
         />
-      </div>
+      </FocusSurface>
     );
   }
   const all = [
@@ -495,18 +726,34 @@ function App() {
     ],
     v = versions[sel],
     els = v.els;
+  routeData.current = { all, runs };
   const toast = (t) => {
     N(t);
     setTimeout(() => N(""), 3000);
   };
-  function select(i) {
+  function markDirty() {
+    setSaveState("saving");
+    setDirtyVersion((value) => value + 1);
+  }
+  function ensureDraft() {
+    if (custom(item.id)) return item.id;
+    const id = "local-" + crypto.randomUUID();
+    set({ ...item, id, projectId: id, approved: false });
+    activeProjectId.current = id;
+    writeStudioRoute({ page: "studio", projectId: id }, { replace: true });
+    return id;
+  }
+  function select(i, shouldSave = true) {
     S(i);
     if (versions[i]?.layout != null) F(versions[i].layout);
     Z(1);
+    if (shouldSave && custom(item.id)) markDirty();
   }
-  function open(next, step = 3) {
+  function open(next, step = 3, options = {}) {
     fail("");
     searchTerm("");
+    activeProjectId.current = next.id;
+    if (next.revision) latestRevision.current.set(next.id, next.revision);
     set(next);
     V(
       next.versions ||
@@ -514,14 +761,41 @@ function App() {
           i === 2 ? { ...version, status: "approved" } : version,
         ),
     );
-    select(next.chosen ?? 2);
+    select(next.selected ?? next.chosen ?? 2, false);
     F(next.layout ?? form(next.role, next.name));
     T(step);
     P("studio");
     M("");
     Q("");
     R("");
-    U([]);
+    U(next.attachments || []);
+    if (
+      options.autosave ||
+      (next.id?.startsWith("local-") && !next.cloudId && !mine.some((entry) => entry.id === next.id))
+    )
+      markDirty();
+    if (options.route !== false) {
+      writeStudioRoute({
+        page: "studio",
+        projectId: next.cloudId || next.id || next.projectId,
+      });
+    }
+  }
+  function navigate(nextPage, { clearQuery = false, clearCategory = false } = {}) {
+    const nextQuery = clearQuery ? "" : query;
+    const nextCategory = clearCategory ? "All" : category;
+    P(nextPage);
+    if (clearQuery) Q("");
+    if (clearCategory) filter("All");
+    writeStudioRoute({
+      page: nextPage,
+      query: nextQuery,
+      category: nextCategory,
+      projectId: nextPage === "studio" ? (item.cloudId || item.id || item.projectId) : "",
+    });
+  }
+  function updateCatalogRoute(nextQuery = query, nextCategory = category) {
+    writeStudioRoute({ page, query: nextQuery, category: nextCategory }, { replace: true });
   }
   function dialog(edit = false) {
     A(edit ? item.name : "");
@@ -595,6 +869,10 @@ function App() {
         revision: item.revision,
         projectId: item.projectId,
         origin: item.origin,
+        attachments: item.attachments || [],
+        approved: item.approved,
+        chosen: item.approved ? item.chosen : sel,
+        selected: sel,
       });
     draft.versions =
       modal === "brief"
@@ -614,19 +892,38 @@ function App() {
               },
             ];
     draft.chosen = modal === "brief" ? sel : draft.versions.length - 1;
-    open(draft, 1);
+    open(draft, 1, { autosave: true });
   }
-  function change(values) {
-    set({ ...item, ...values, approved: false });
+  function change(values, projectId) {
+    const id = projectId || (custom(item.id) ? item.id : "local-" + crypto.randomUUID());
+    if (id !== item.id) {
+      activeProjectId.current = id;
+      writeStudioRoute({ page: "studio", projectId: id }, { replace: true });
+    }
+    set({
+      ...item,
+      id,
+      projectId: projectId || (custom(item.id) ? item.projectId || id : id),
+      ...values,
+    });
+    markDirty();
+  }
+  function chooseLayout(value) {
+    ensureDraft();
+    F(value);
+    markDirty();
   }
   async function persist(approved, updated = versions) {
+    const savingId = item.id;
+    await saveQueue.current;
+    if (activeProjectId.current !== savingId) return;
     if (approved && updated[sel].status === "rejected")
       return alert("Reopen the rejected version before approval.");
     const reviewed = approved
       ? decision(updated, sel, "approved", updated[sel].note || "")
       : updated;
 
-    const previous = mine.find((i) => i.id === item.id);
+    const previous = custom(item.id) ? item : mine.find((i) => i.id === item.id);
     // Review changes keep an existing final unless that version is rejected.
     const finalIndex = approved
       ? sel
@@ -637,6 +934,7 @@ function App() {
     const entry = {
       ...snapshot(),
       id,
+      projectId: id,
       approved: finalIndex >= 0,
       versions: reviewed,
       chosen: finalIndex >= 0 ? finalIndex : sel,
@@ -645,12 +943,31 @@ function App() {
     };
     try {
       const list = await updateList(libraryKey, (current) =>
-        mergeEntry(current, entry, item.revision),
+        mergeEntry(current, entry, latestRevision.current.get(savingId)),
       );
       L(list);
-      set(entry);
-      V(reviewed);
-      M("");
+      latestRevision.current.set(id, entry.revision);
+      if (activeProjectId.current === savingId) {
+        if (id !== savingId) {
+          activeProjectId.current = id;
+          writeStudioRoute({ page: "studio", projectId: id }, { replace: true });
+        }
+        set(entry);
+        V(reviewed);
+      }
+      if (cloudEnabled) {
+        try {
+          const targetId = item.cloudId || entry.id;
+          const remote = item.cloudId
+            ? { ...entry, id: targetId, projectId: targetId }
+            : entry;
+          await cloud("/" + targetId, backup(remote, runs), "PUT");
+          setSaveState("saved");
+        } catch {
+          setSaveState("cloud-error");
+        }
+      }
+      if (activeProjectId.current === id) M("");
       toast(
         approved
           ? "Added to library and design history"
@@ -858,6 +1175,7 @@ function App() {
   const showEdit = () => M("editor");
   return (
     <>
+      <a className="skip-link" href="#studio-main">Skip to main content</a>
       {busy && (
         <div className="overlay" role="status">
           <section className="dialog">
@@ -870,11 +1188,7 @@ function App() {
         <div className="bar">
           <button
             className="brand"
-            onClick={() => {
-              P("home");
-              Q("");
-              filter("All");
-            }}
+            onClick={() => navigate("home", { clearQuery: true, clearCategory: true })}
           >
             <span>
               <Layers size={23} strokeWidth={2.4} />
@@ -884,28 +1198,21 @@ function App() {
           <nav>
             <button
               className={page === "home" ? "active" : ""}
-              onClick={() => {
-                P("home");
-                Q("");
-                filter("All");
-              }}
+              onClick={() => navigate("home", { clearQuery: true, clearCategory: true })}
             >
               <Home />
               Home
             </button>
             <button
               className={page === "studio" ? "active" : ""}
-              onClick={() => P("studio")}
+              onClick={() => navigate("studio")}
             >
               <PencilRuler />
               Studio
             </button>
             <button
               className={page === "library" ? "active" : ""}
-              onClick={() => {
-                P("library");
-                Q("");
-              }}
+              onClick={() => navigate("library", { clearQuery: true })}
             >
               <Library />
               Library
@@ -922,7 +1229,7 @@ function App() {
           </button>
         </div>
       </header>
-      <main>
+      <main id="studio-main" tabIndex={-1}>
         {page === "home" ? (
           <div className="home">
             <div className="hero">
@@ -938,7 +1245,7 @@ function App() {
                     value={query}
                     onChange={(e) => {
                       Q(e.target.value);
-                      filter("All");
+                      updateCatalogRoute(e.target.value, category);
                     }}
                   />
                 </div>
@@ -947,7 +1254,11 @@ function App() {
                     <button
                       key={c}
                       className={category === c ? "selected" : ""}
-                      onClick={() => filter(c)}
+                      aria-pressed={category === c}
+                      onClick={() => {
+                        filter(c);
+                        updateCatalogRoute(query, c);
+                      }}
                     >
                       {c}
                     </button>
@@ -1003,24 +1314,19 @@ function App() {
             </div>
             <div className="between projects">
               <h3>Project history</h3>
-              {hosted && (
+              {cloudEnabled && (
                 <button className="text" onClick={() => M("cloud")}>
                   Cloud workspace
                 </button>
               )}
-              <label className="upload">
+              <button className="upload" type="button" onClick={() => backupPicker.current?.click()}>
                 <Upload />
                 Import backup
-                <input
-                  hidden
-                  type="file"
-                  accept=".json"
-                  onChange={(e) => {
-                    importProject(e.target.files[0]);
-                    e.target.value = "";
-                  }}
-                />
-              </label>
+              </button>
+              <input ref={backupPicker} className="visually-hidden" type="file" accept=".json,application/json" aria-label="Choose a studio backup JSON file to import" onChange={(e) => {
+                importProject(e.target.files[0]);
+                e.target.value = "";
+              }} />
             </div>
             {recent.length > 0 && (
               <details className="runs" open={!!query}>
@@ -1049,8 +1355,7 @@ function App() {
               <button
                 className="text"
                 onClick={() => {
-                  P("library");
-                  Q("");
+                  navigate("library", { clearQuery: true });
                 }}
               >
                 Open library <ArrowRight />
@@ -1111,7 +1416,10 @@ function App() {
             <input
               placeholder="Search components"
               value={query}
-              onChange={(e) => Q(e.target.value)}
+              onChange={(e) => {
+                Q(e.target.value);
+                updateCatalogRoute(e.target.value, category);
+              }}
             />
             <div className="grid">
               {groupedIcons(all.filter((i) =>
@@ -1143,7 +1451,7 @@ function App() {
             <div className="title">
               <div className="row">
                 <button className="chooser" onClick={() => M("choose")}>
-                  <h1>{item.name}</h1>
+                  <h1 ref={headingRef} tabIndex={-1}>{item.name}</h1>
                   <ChevronDown />
                 </button>
                 <span className={"badge " + (active ? "green" : "")}>
@@ -1156,6 +1464,35 @@ function App() {
                 </span>
               </div>
               <div className="row actions">
+                {custom(item.id) && (
+                  <span
+                    className={"autosave " + saveState}
+                    role="status"
+                    aria-live="polite"
+                    data-testid="autosave-status"
+                  >
+                    {saveState === "saving"
+                      ? "Saving…"
+                      : saveState === "saved"
+                        ? cloudEnabled
+                          ? "Saved to this browser and cloud"
+                          : "Saved to this browser"
+                        : saveState === "cloud-error"
+                          ? "Saved locally · cloud sync failed"
+                          : saveState === "error"
+                            ? "Save failed"
+                            : ""}
+                    {["error", "cloud-error"].includes(saveState) && (
+                      <button
+                        className="text"
+                        data-testid="autosave-retry"
+                        onClick={() => retrySave((attempt) => attempt + 1)}
+                      >
+                        Retry
+                      </button>
+                    )}
+                  </span>
+                )}
                 <button className="outline" onClick={() => persist(false)}>
                   Save draft
                 </button>
@@ -1172,7 +1509,7 @@ function App() {
                 </div>
               </div>
             </div>
-            <div className="steps">
+            <div className="steps" role="group" aria-label="Pipeline stages">
               {steps.map((s, i) => {
                 const I = icons[i];
                 return (
@@ -1180,6 +1517,7 @@ function App() {
                     {i > 0 && <span className="bridge" />}
                     <button
                       className={stage === i ? "now" : i < stage ? "done" : ""}
+                      aria-current={stage === i ? "step" : undefined}
                       onClick={() => T(i)}
                     >
                       <span>{i < stage ? <Check /> : <I />}</span>
@@ -1259,6 +1597,7 @@ function App() {
                     <button
                       key={i}
                       className={i === sel ? "chosen" : ""}
+                      aria-pressed={i === sel}
                       onClick={() => {
                         select(i);
                         T(3);
@@ -1291,7 +1630,7 @@ function App() {
                     }
                   </h2>
                   {issue && <p role="alert">{issue}</p>}
-                  {hosted && [1, 2, 4].includes(stage) && (
+                  {cloudEnabled && [1, 2, 4].includes(stage) && (
                     <button className="text" onClick={() => M("cloud")}>
                       Cloud workspace
                     </button>
@@ -1427,33 +1766,25 @@ function App() {
                             <small>{vendor[key]}</small>
                           </a>
                         ))}
-                        {uploaded.map((url) => (
+                        {uploaded.map((url, index) => (
                           <a key={url} href={url} target="_blank">
                             <img src={url} />
+                            <small>Saved upload {index + 1}</small>
                           </a>
                         ))}
                       </div>
-                      <label className="outline upload">
+                      <button className="outline upload" type="button" onClick={() => inspirationPicker.current?.click()}>
                         <Upload />
                         Attach inspiration
-                        <input
-                          type="file"
-                          accept="image/png,image/jpeg,image/webp"
-                          multiple
-                          hidden
-                          onChange={(e) =>
-                            U([
-                              ...uploaded,
-                              ...Array.from(e.target.files).map((f) =>
-                                URL.createObjectURL(f),
-                              ),
-                            ])
-                          }
-                        />
-                      </label>
+                      </button>
+                      <input ref={inspirationPicker} className="visually-hidden" type="file" accept="image/png,image/jpeg,image/webp" multiple aria-label="Choose inspiration images (PNG, JPEG, or WebP)" onChange={(e) => {
+                        attachImages(e.target.files);
+                        e.target.value = "";
+                      }} />
                       <small>
-                        Analysis runs in your browser. Only the measurements
-                        enter the AI brief.
+                        Analysis runs in your browser. Attached images are saved
+                        with this project (up to 3 images, 350 KB each). Only
+                        measurements enter the AI brief.
                       </small>
                     </>
                   )}
@@ -1467,7 +1798,7 @@ function App() {
                       <p>
                         Uses the brief, selected form and{" "}
                         {selectedSources.length} web sources with{" "}
-                        {hosted ? "Cloudflare Workers AI" : "local Ollama"}.
+                        {cloudEnabled ? "Cloudflare Workers AI" : "local Ollama"}.
                       </p>
                       {Object.entries({
                         purpose: "Why it exists",
@@ -1494,7 +1825,7 @@ function App() {
                         <button
                           key={i}
                           className={"option " + (layout === i ? "chosen" : "")}
-                          onClick={() => F(i)}
+                          onClick={() => chooseLayout(i)}
                         >
                           {f}
                           {i === form(item.role, item.name) && (
@@ -1607,7 +1938,7 @@ function App() {
                       <button className="outline wide" onClick={exportProject}>
                         Export project backup
                       </button>
-                      {hosted && (
+                      {cloudEnabled && (
                         <>
                           <button
                             className="outline wide"
@@ -1674,6 +2005,7 @@ function App() {
         <Edit
           els={els}
           close={() => M("")}
+          returnFocusRef={modalReturn}
           commit={(es) =>
             add(
               es,
@@ -1691,8 +2023,13 @@ function App() {
             if (e.target === e.currentTarget) M("");
           }}
         >
-          <section className={"dialog " + modal}>
-            <button className="x" aria-label="Close" onClick={() => M("")}>
+          <FocusSurface
+            className={"dialog " + modal}
+            label={{ review: "Review icon", cloud: "Cloud workspace", versions: "Version history", large: "Icon preview", choose: "Choose icon", new: "Create icon", brief: "Edit icon brief", generate: "Generate design" }[modal] || "Studio dialog"}
+            close={() => M("")}
+            returnFocusRef={modalReturn}
+          >
+          <button className="x" data-dialog-close aria-label="Close" onClick={() => M("")}>
               <X />
             </button>
             {modal === "review" && (
@@ -1705,7 +2042,7 @@ function App() {
               />
             )}
             {modal === "cloud" && (
-              <Workspace load={importProject} close={() => M("")} />
+              <Workspace load={openCloudProject} close={() => M("")} />
             )}
             {modal === "versions" && (
               <>
@@ -1716,6 +2053,7 @@ function App() {
                     <button
                       key={i}
                       className={"option " + (sel === i ? "chosen" : "")}
+                      aria-pressed={sel === i}
                       onClick={() => {
                         select(i);
                         writeNote(x.note || "");
@@ -1825,7 +2163,7 @@ function App() {
               <>
                 <h2>Open component</h2>
                 <input
-                  autoFocus
+                  data-dialog-initial-focus
                   value={query}
                   placeholder="Search components"
                   onChange={(e) => Q(e.target.value)}
@@ -1862,7 +2200,7 @@ function App() {
                 <label>
                   Component name
                   <input
-                    autoFocus
+                    data-dialog-initial-focus
                     required
                     maxLength={50}
                     placeholder="e.g. Rate Limiter"
@@ -1921,7 +2259,8 @@ function App() {
                   <button
                     key={i}
                     className={"option " + (layout === i ? "chosen" : "")}
-                    onClick={() => F(i)}
+                          aria-pressed={layout === i}
+                    onClick={() => chooseLayout(i)}
                   >
                     {f}
                     {i === layout && <Check />}
@@ -1957,7 +2296,7 @@ function App() {
                 </button>
               </>
             )}
-          </section>
+          </FocusSurface>
         </div>
       )}
       {msg && <div className="toast">{msg}</div>}

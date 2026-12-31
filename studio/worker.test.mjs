@@ -60,6 +60,52 @@ test("only explicitly approved versions are published to the skill", async () =>
   await send();
   assert.deepEqual(flags, [0, 0, 1]);
 });
+test("project autosave upserts one stable snapshot and checks identity", async () => {
+  const project = JSON.parse(
+    readFileSync(new URL("./example.json", import.meta.url)),
+  );
+  const rows = new Map();
+  const DB = {
+    prepare: (sql) => ({
+      bind: (...values) => ({
+        run: async () => {
+          assert.match(sql, /ON CONFLICT\(id\) DO UPDATE/);
+          rows.set(values[0], values);
+          return { success: true };
+        },
+      }),
+    }),
+  };
+  const id = project.id;
+  const put = (value) =>
+    worker.fetch(
+      new Request(endpoint + "projects/" + id, {
+        method: "PUT",
+        headers,
+        body: JSON.stringify(backup(value, [])),
+      }),
+      { ...env, DB },
+    );
+  assert.equal((await put(project)).status, 200);
+  project.name = "Rate Limiter Draft";
+  assert.equal((await put(project)).status, 200);
+  assert.equal(rows.size, 1);
+  assert.equal(rows.get(id)[1], "Rate Limiter Draft");
+  const mismatch = { ...project, id: "local-00000000-0000-4000-8000-000000000000" };
+  assert.equal((await put(mismatch)).status, 409);
+});
+test("project autosave requires the workspace key", async () => {
+  const id = "local-00000000-0000-4000-8000-000000000000";
+  const response = await worker.fetch(
+    new Request(endpoint + "projects/" + id, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: "{}",
+    }),
+    env,
+  );
+  assert.equal(response.status, 401);
+});
 test("studio assets require a valid session even on direct links", async () => {
   const origin = "https://example.org";
   const bindings = { ...env, ASSETS: { fetch: () => new Response("private") } };
