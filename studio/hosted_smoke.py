@@ -1,8 +1,10 @@
 """Opt-in hosted test. Creates a private Rate Limiter draft snapshot."""
 from pathlib import Path
 import json
+import re
 import sys
 from playwright.sync_api import sync_playwright, expect
+from browser_helpers import compare
 
 URL = "https://forkbearer-icon-foundry.samareddyofficial.workers.dev"
 ACCESS = "--access" in sys.argv
@@ -55,13 +57,14 @@ with sync_playwright() as pw:
     page.locator("form input").first.fill("Rate Limiter")
     page.locator("form textarea").fill("Limit bursts of API requests per client.")
     page.locator("form input").last.fill("Requests, tokens and time windows")
-    click("Find references")
+    page.get_by_role("dialog").get_by_role("button", name=re.compile("Create project|Find references")).click()
     with page.expect_response("**/api/research") as research:
         click("Research online")
     sources = research.value.json()["sources"]
     print("Live sources", [s["title"] for s in sources], flush=True)
     assert any(s.get("provider") for s in sources)
-    click("Define philosophy")
+    page.get_by_role("tab", name="Versions", exact=True).click()
+    click("New iteration")
     with page.expect_response("**/api/design", timeout=160000) as response:
         click("Generate 3 AI sketches")
     result = response.value.json()
@@ -69,16 +72,13 @@ with sync_playwright() as pw:
     assert {v["mark"] for v in result["designs"]} == {"aperture", "reservoir", "window"}
     print(result["model"], [v["mark"] for v in result["designs"]], flush=True)
     expect(page.locator(".strip button")).to_have_count(4)
-    click("Compare all")
-    page.locator(".excalidraw canvas").first.wait_for()
+    decision = compare(page)
+    expect(decision.get_by_test_id("version-card").first.locator(".comparison-art img")).to_be_visible()
     click("Back to studio")
-    click("Check sizes and compare")
-    expect(page.locator(".checks img")).to_have_count(12)
-    click("Close")
     click("Edit in Excalidraw")
     page.locator(".excalidraw canvas").first.wait_for()
-    click("Save iteration")
-    click("Output")
+    page.get_by_role("button", name=re.compile(r"^Save (?:as )?(?:iteration|V)")).click()
+    page.get_by_role("tab", name="Export", exact=True).click()
     with page.expect_response("**/api/projects") as save:
         click("Save cloud snapshot")
     assert save.value.status == 201, save.value.text()[:100]
@@ -89,10 +89,10 @@ with sync_playwright() as pw:
     page = connect()
     page.locator(".cloud .option").filter(has_text="Rate Limiter").first.click()
     expect(page.locator(".strip button")).to_have_count(5)
-    click("Output")
+    page.get_by_role("tab", name="Export", exact=True).click()
     for i, ext in enumerate(["excalidraw", "excalidrawlib", "svg", "png"]):
         with page.expect_download() as download:
-            page.locator(".panel .menu button").nth(i).click()
+            page.locator(".panel .export-options button").nth(i).click()
         assert download.value.suggested_filename.endswith("." + ext)
         assert download.value.path().stat().st_size > 100
     page.goto(URL + "/history.html")

@@ -8,7 +8,8 @@ import {
   backup,
   readBackup,
 } from "./projects.mjs";
-import { Review, Measurements, observations } from "./review";
+import { Measurements, observations } from "./review";
+import { VersionComparison } from "./version-comparison.jsx";
 import { historyScene } from "./history.mjs";
 import { readStudioRoute, writeStudioRoute, restoreRouteScroll } from "./navigation.js";
 import React, { useState as state, useEffect, useRef } from "react";
@@ -22,6 +23,8 @@ import {
 } from "@excalidraw/excalidraw";
 import "@excalidraw/excalidraw/index.css";
 import "./style.css";
+import "./workbench.css";
+import "./version-comparison.css";
 import {
   Home,
   Layers,
@@ -31,15 +34,11 @@ import {
   ChevronDown,
   ChevronRight,
   ArrowRight,
-  ArrowLeft,
   Check,
   PenLine,
   Maximize,
-  Box,
-  Images,
   Lightbulb,
   GitBranch,
-  PackageCheck,
   Library,
   History,
   X,
@@ -66,8 +65,6 @@ import {
   matches,
   symbol,
 } from "./model";
-const steps = ["Brief", "References", "Philosophy", "Iterations", "Output"],
-  icons = [Box, Images, Lightbulb, GitBranch, PackageCheck];
 let catalog, refs, board, example;
 const root = createRoot(document.querySelector("#root"));
 import {
@@ -222,7 +219,7 @@ function FocusSurface({ className, label, close, children, returnFocusRef }) {
     </dialog>
   );
 }
-function Edit({ els, close, commit, returnFocusRef }) {
+function Edit({ els, close, commit, returnFocusRef, projectName, versionTitle, isLibraryVersion }) {
   const api = useRef();
   const [dirty, setDirty] = state(false);
   const signature = (elements) => JSON.stringify(elements.map(({ id, type, x, y, width, height, angle, points, text, strokeColor, backgroundColor, fillStyle, strokeWidth, roughness, opacity, roundness, startBinding, endBinding, boundElements, fontSize, fontFamily, textAlign, verticalAlign, lineHeight }) => ({ id, type, x, y, width, height, angle, points, text, strokeColor, backgroundColor, fillStyle, strokeWidth, roughness, opacity, roundness, startBinding, endBinding, boundElements, fontSize, fontFamily, textAlign, verticalAlign, lineHeight })));
@@ -234,7 +231,7 @@ function Edit({ els, close, commit, returnFocusRef }) {
   return (
     <FocusSurface className="edit" label="Excalidraw iteration editor" close={requestClose} returnFocusRef={returnFocusRef}>
       <div className="between">
-        <b>Excalidraw editor</b>
+        <b>{projectName} · {versionTitle}{isLibraryVersion ? " · Library version" : " · Working version"}</b>
         <div>
           <button data-dialog-initial-focus onClick={requestClose}>Cancel</button>{" "}
           <button
@@ -248,7 +245,7 @@ function Edit({ els, close, commit, returnFocusRef }) {
               commit(es);
             }}
           >
-            Save iteration
+            Save {versionTitle}
           </button>
         </div>
       </div>
@@ -364,6 +361,9 @@ function App() {
   const [saveState, setSaveState] = state("idle");
   const [saveAttempt, retrySave] = state(0);
   const [dirtyVersion, setDirtyVersion] = state(0);
+  const [workspaceTab, setWorkspaceTab] = state("versions");
+  const [pan, setPan] = state({ x: 0, y: 0 });
+  const panStart = useRef(null);
   const saveSequence = useRef(0);
   const saveQueue = useRef(Promise.resolve());
   const latestRevision = useRef(new Map());
@@ -501,7 +501,7 @@ function App() {
     const id = "local-" + crypto.randomUUID();
     const projectId = custom(item.id) ? item.id : "local-" + crypto.randomUUID();
     if (projectId !== item.id)
-      set({ ...item, id: projectId, projectId, approved: false });
+      set({ ...item, id: projectId, projectId });
     const timeline = appendVersions(versions, sel, sketches, layout, id);
     const entry = {
       ...snapshot(),
@@ -522,6 +522,7 @@ function App() {
     change(values, projectId);
     M("");
     T(3);
+    setWorkspaceTab("versions");
     try {
       saveRuns(await updateList(runsKey, (current) => [record, ...current]));
     } catch {
@@ -676,40 +677,17 @@ function App() {
   }
   function compare() {
     const elements = boardElements(versions, convertToExcalidrawElements);
-    const width = Math.max(...elements.map((e) => e.x + e.width));
     return (
-      <FocusSurface className="edit" label={`Compare ${versions.length} iterations for ${item.name}`} close={() => M("")} returnFocusRef={modalReturn}>
-        <div className="between">
-          <b>
-            {item.name} · {versions.length} versions
-          </b>
-          <div>
-            <button
-              onClick={() =>
-                saveFile(
-                  "comparison.excalidraw",
-                  serializeAsJSON(elements, {}, {}, "local"),
-                )
-              }
-            >
-              Export board
-            </button>
-            <button className="primary" data-dialog-initial-focus onClick={() => M("")}>
-              Back to studio
-            </button>
-          </div>
-        </div>
-        <Excalidraw
-          viewModeEnabled
-          initialData={{
-            ...scene(elements),
-            scrollToContent: true,
-            appState: {
-              zoom: {
-                value: Math.max(0.1, Math.min(1.3, (innerWidth - 120) / width)),
-              },
-            },
-          }}
+      <FocusSurface className="edit comparison-surface" label={`Compare versions for ${item.name}`} close={() => M("")} returnFocusRef={modalReturn}>
+        <VersionComparison
+          name={item.name}
+          versions={versions}
+          chosen={sel}
+          approvedIndex={item.approved ? item.chosen : null}
+          emphasizeSize={modal === "review"}
+          onApprove={approveVersion}
+          onClose={() => M("")}
+          onExport={() => saveFile("comparison.excalidraw", serializeAsJSON(elements, {}, {}, "local"))}
         />
       </FocusSurface>
     );
@@ -738,7 +716,8 @@ function App() {
   function ensureDraft() {
     if (custom(item.id)) return item.id;
     const id = "local-" + crypto.randomUUID();
-    set({ ...item, id, projectId: id, approved: false });
+    // Keep the library version pointer while the user explores a private copy.
+    set({ ...item, id, projectId: id });
     activeProjectId.current = id;
     writeStudioRoute({ page: "studio", projectId: id }, { replace: true });
     return id;
@@ -747,7 +726,12 @@ function App() {
     S(i);
     if (versions[i]?.layout != null) F(versions[i].layout);
     Z(1);
+    setPan({ x: 0, y: 0 });
     if (shouldSave && custom(item.id)) markDirty();
+  }
+  function showWorkspaceTab(tab) {
+    if (tab === "brief" && stage > 2) T(0);
+    setWorkspaceTab(tab);
   }
   function open(next, step = 3, options = {}) {
     fail("");
@@ -755,15 +739,16 @@ function App() {
     activeProjectId.current = next.id;
     if (next.revision) latestRevision.current.set(next.id, next.revision);
     set(next);
-    V(
-      next.versions ||
-        build(next).map((version, i) =>
-          i === 2 ? { ...version, status: "approved" } : version,
-        ),
-    );
+    const nextVersions = next.versions || build(next);
+    const libraryIndex = next.approved ? (next.chosen ?? 2) : -1;
+    V(nextVersions.map((version, i) => ({
+      ...version,
+      status: version.status || (i === libraryIndex ? "approved" : "draft"),
+    })));
     select(next.selected ?? next.chosen ?? 2, false);
     F(next.layout ?? form(next.role, next.name));
     T(step);
+    setWorkspaceTab(options.tab || "versions");
     P("studio");
     M("");
     Q("");
@@ -868,6 +853,7 @@ function App() {
       Object.assign(draft, {
         revision: item.revision,
         projectId: item.projectId,
+        cloudId: item.cloudId,
         origin: item.origin,
         attachments: item.attachments || [],
         approved: item.approved,
@@ -891,8 +877,8 @@ function App() {
                   " form.",
               },
             ];
-    draft.chosen = modal === "brief" ? sel : draft.versions.length - 1;
-    open(draft, 1, { autosave: true });
+    if (modal !== "brief") draft.chosen = draft.versions.length - 1;
+    open(draft, 1, { autosave: true, tab: "brief" });
   }
   function change(values, projectId) {
     const id = projectId || (custom(item.id) ? item.id : "local-" + crypto.randomUUID());
@@ -913,22 +899,26 @@ function App() {
     F(value);
     markDirty();
   }
-  async function persist(approved, updated = versions) {
+  async function persist(approved, updated = versions, approvalIndex = sel, approvalNote) {
     const savingId = item.id;
     await saveQueue.current;
     if (activeProjectId.current !== savingId) return;
-    if (approved && updated[sel].status === "rejected")
-      return alert("Reopen the rejected version before approval.");
+    if (approved && updated[approvalIndex]?.status === "rejected") {
+      alert("Reopen the rejected version before approval.");
+      return false;
+    }
     const reviewed = approved
-      ? decision(updated, sel, "approved", updated[sel].note || "")
+      ? decision(updated, approvalIndex, "approved", approvalNote ?? updated[approvalIndex]?.note ?? "")
       : updated;
 
-    const previous = custom(item.id) ? item : mine.find((i) => i.id === item.id);
-    // Review changes keep an existing final unless that version is rejected.
+    const previous = custom(item.id)
+      ? item
+      : mine.find((i) => i.id === item.id) || (item.approved ? item : null);
+    const previousLibrary = previous?.approved ? (previous.chosen ?? 2) : -1;
     const finalIndex = approved
-      ? sel
-      : previous?.approved && reviewed[previous.chosen]?.status !== "rejected"
-        ? previous.chosen
+      ? approvalIndex
+      : previousLibrary >= 0 && reviewed[previousLibrary] && reviewed[previousLibrary].status !== "rejected"
+        ? previousLibrary
         : -1;
     const id = custom(item.id) ? item.id : "local-" + crypto.randomUUID();
     const entry = {
@@ -938,6 +928,7 @@ function App() {
       approved: finalIndex >= 0,
       versions: reviewed,
       chosen: finalIndex >= 0 ? finalIndex : sel,
+      selected: sel,
       layout,
       revision: crypto.randomUUID(),
     };
@@ -973,13 +964,23 @@ function App() {
           ? "Added to library and design history"
           : "Draft saved on this browser",
       );
+      return true;
     } catch (error) {
       alert(
         error.name === "QuotaExceededError"
           ? "Browser storage is full. Export your design to keep it."
           : error.message,
       );
+      return false;
     }
+  }
+  function approveVersion(index, note = versions[index]?.note || "") {
+    if (!Number.isInteger(index) || !versions[index]) return;
+    if (versions[index].status === "rejected") {
+      alert("Reopen the rejected version before approval.");
+      return false;
+    }
+    return persist(true, versions, index, note);
   }
   function add(els, title, why) {
     logRun([{ els: structuredClone(els), title, why }], {});
@@ -1036,7 +1037,7 @@ function App() {
       ? "The three tiers communicate capacity, but resemble a server. The small bucket is hard to distinguish at diagram size."
       : v.why;
   const Exports = (
-    <div className="menu">
+    <div className="export-options">
       {[
         ["excalidraw", "Excalidraw scene"],
         ["excalidrawlib", "Library item"],
@@ -1291,7 +1292,7 @@ function App() {
                       <ArrowRight />
                     </button>
                     <div className="formats">
-                      <button onClick={() => openRun(last, 4)}>
+                      <button onClick={() => openRun(last, 4, { tab: "export" })}>
                         <Download />
                         Export
                       </button>
@@ -1457,10 +1458,14 @@ function App() {
                 <span className={"badge " + (active ? "green" : "")}>
                   <i />
                   {active
-                    ? "Approved"
+                    ? "Library version"
                     : v.status === "rejected"
-                      ? "Rejected"
-                      : "Draft"}
+                      ? item.approved
+                        ? `Rejected · Library V${(item.chosen ?? 2) + 1}`
+                        : "Rejected"
+                      : item.approved
+                        ? `Selected · Library V${(item.chosen ?? 2) + 1}`
+                        : "Draft"}
                 </span>
               </div>
               <div className="row actions">
@@ -1496,51 +1501,76 @@ function App() {
                 <button className="outline" onClick={() => persist(false)}>
                   Save draft
                 </button>
-                <div className="relative">
-                  <button
-                    className="dark"
-                    onClick={() => M(modal === "export" ? "" : "export")}
-                  >
-                    <Download />
-                    Export
-                    <ChevronDown />
-                  </button>
-                  {modal === "export" && Exports}
-                </div>
               </div>
             </div>
-            <div className="steps" role="group" aria-label="Pipeline stages">
-              {steps.map((s, i) => {
-                const I = icons[i];
-                return (
-                  <React.Fragment key={s}>
-                    {i > 0 && <span className="bridge" />}
-                    <button
-                      className={stage === i ? "now" : i < stage ? "done" : ""}
-                      aria-current={stage === i ? "step" : undefined}
-                      onClick={() => T(i)}
-                    >
-                      <span>{i < stage ? <Check /> : <I />}</span>
-                      {s}
-                    </button>
-                  </React.Fragment>
-                );
-              })}
-            </div>
-            <div className="work">
+            <nav className="workbench-tabs" role="tablist" aria-label="Studio inspector">
+              {[
+                ["brief", "Brief & references"],
+                ["versions", "Versions"],
+                ["export", "Export"],
+              ].map(([tab, label]) => (
+                <button
+                  key={tab}
+                  id={`inspector-tab-${tab}`}
+                  role="tab"
+                  aria-selected={workspaceTab === tab}
+                  tabIndex={workspaceTab === tab ? 0 : -1}
+                  aria-controls="studio-inspector"
+                  className={workspaceTab === tab ? "active" : ""}
+                  onKeyDown={(event) => {
+                    const tabs = ["brief", "versions", "export"];
+                    const current = tabs.indexOf(tab);
+                    const next = event.key === "ArrowRight" ? (current + 1) % tabs.length
+                      : event.key === "ArrowLeft" ? (current + tabs.length - 1) % tabs.length
+                        : event.key === "Home" ? 0
+                          : event.key === "End" ? tabs.length - 1 : -1;
+                    if (next >= 0) {
+                      event.preventDefault();
+                      showWorkspaceTab(tabs[next]);
+                      document.getElementById(`inspector-tab-${tabs[next]}`)?.focus();
+                    }
+                  }}
+                  onClick={() => showWorkspaceTab(tab)}
+                >
+                  {label}
+                </button>
+              ))}
+            </nav>
+            <div className="work workbench">
               <div className="left">
                 <section className={"canvas " + (zoom > 1 ? "magnified" : "")}>
                   <div className="float top">
                     <span className="canvaslabel">
                       <i />
-                      Live preview
+                      Preview
                     </span>
                     <button className="outline editBtn" onClick={showEdit}>
                       <PenLine />
                       Edit in Excalidraw
                     </button>
                   </div>
-                  <div className="art" onDoubleClick={showEdit}>
+                  <div
+                    className="art"
+                    onDoubleClick={showEdit}
+                    onPointerDown={(event) => {
+                      if (event.button !== 0) return;
+                      panStart.current = { x: event.clientX, y: event.clientY, pan };
+                      event.currentTarget.setPointerCapture(event.pointerId);
+                    }}
+                    onPointerMove={(event) => {
+                      if (!panStart.current) return;
+                      setPan({
+                        x: panStart.current.pan.x + event.clientX - panStart.current.x,
+                        y: panStart.current.pan.y + event.clientY - panStart.current.y,
+                      });
+                    }}
+                    onPointerUp={(event) => {
+                      panStart.current = null;
+                      if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+                    }}
+                    onPointerCancel={() => { panStart.current = null; }}
+                    style={{ transform: `translate(${pan.x}px, ${pan.y}px)` }}
+                  >
                     <Preview els={els} zoom={zoom} />
                   </div>
                   <div className="float bottom">
@@ -1551,8 +1581,8 @@ function App() {
                       >
                         <Minus />
                       </button>
-                      <button onClick={() => Z(1)}>
-                        {Math.round(zoom * 100)}%
+                      <button aria-label="Fit preview" title="Fit preview" onClick={() => { Z(1); setPan({ x: 0, y: 0 }); }}>
+                        Fit
                       </button>
                       <button
                         aria-label="Zoom in"
@@ -1572,15 +1602,8 @@ function App() {
                 </section>
                 <div className="between versionTitle">
                   <h3>
-                    Iterations <small>{versions.length}</small>
+                    Versions <small>{versions.length}</small>
                   </h3>
-                  <button className="text" onClick={() => M("compare")}>
-                    Compare all
-                  </button>
-                  <button className="text" onClick={() => M("generate")}>
-                    <Plus />
-                    New iteration
-                  </button>
                 </div>
                 <div
                   className="strip"
@@ -1601,41 +1624,44 @@ function App() {
                       onClick={() => {
                         select(i);
                         T(3);
+                        setWorkspaceTab("versions");
                       }}
                     >
                       <Preview els={x.els} />
                       <span>
                         V{i + 1} <em>{x.title}</em>
-                        {x.status && x.status !== "draft" && (
-                          <small>{x.status}</small>
-                        )}
+                        {i === (item.approved ? item.chosen : -1) && <small>Library version</small>}
+                        {i === sel && <small>Selected</small>}
+                        {x.status === "approved" && i !== (item.approved ? item.chosen : -1) && <small>Previously approved</small>}
+                        {x.status === "rejected" && <small>Rejected</small>}
                       </span>
                       {i === sel && <Check className="tick" />}
                     </button>
                   ))}
                 </div>
               </div>
-              <section className="panel" key={stage}>
+              <section className="panel workbench-inspector" id="studio-inspector" role="tabpanel" tabIndex={0} aria-labelledby={`inspector-tab-${workspaceTab}`}>
                 <div className="inside">
-                  <div className="eyebrow">STEP 0{stage + 1} / 05</div>
-                  <h2>
-                    {
-                      [
-                        "Component brief",
-                        "Visual references",
-                        "Design philosophy",
-                        "Design rationale",
-                        "Final output",
-                      ][stage]
-                    }
-                  </h2>
+                  {workspaceTab === "brief" && (
+                    <>
+                      <div className="eyebrow">COMPONENT SETUP</div>
+                      <h2>Brief & references</h2>
+                      <div className="workbench-subtabs" role="group" aria-label="Brief sections">
+                        {[[0, "Brief"], [1, "References"], [2, "Design choices"]].map(([index, label]) => (
+                          <button key={index} className={stage === index ? "active" : ""} aria-pressed={stage === index} onClick={() => T(index)}>{label}</button>
+                        ))}
+                      </div>
+                    </>
+                  )}
+                  {workspaceTab === "versions" && <><div className="eyebrow">VERSION REVIEW</div><h2>Version {sel + 1} · {v.title}</h2></>}
+                  {workspaceTab === "export" && <><div className="eyebrow">TAKE IT WITH YOU</div><h2>Export</h2></>}
                   {issue && <p role="alert">{issue}</p>}
-                  {cloudEnabled && [1, 2, 4].includes(stage) && (
+                  {cloudEnabled && workspaceTab === "export" && (
                     <button className="text" onClick={() => M("cloud")}>
                       Cloud workspace
                     </button>
                   )}
-                  {stage === 0 && (
+                  {workspaceTab === "brief" && stage === 0 && (
                     <>
                       <h4>Component</h4>
                       <p>
@@ -1654,7 +1680,7 @@ function App() {
                       </button>
                     </>
                   )}
-                  {stage === 1 && (
+                  {workspaceTab === "brief" && stage === 1 && (
                     <>
                       <input
                         aria-label="Research topic"
@@ -1788,7 +1814,7 @@ function App() {
                       </small>
                     </>
                   )}
-                  {stage === 2 && (
+                  {workspaceTab === "brief" && stage === 2 && (
                     <>
                       <p>
                         Translate the component’s job into a recognizable shape.
@@ -1835,15 +1861,10 @@ function App() {
                       ))}
                     </>
                   )}
-                  {stage === 3 && (
+                  {workspaceTab === "versions" && (
                     <>
                       <div className="between">
-                        <b>
-                          Version {sel + 1}
-                          {Number.isInteger(v.parent)
-                            ? " · from V" + (v.parent + 1)
-                            : ""}
-                        </b>
+                        {Number.isInteger(v.parent) && <b>Branched from V{v.parent + 1}</b>}
                         <button
                           className="text"
                           onClick={() => {
@@ -1856,6 +1877,20 @@ function App() {
                           Version history
                         </button>
                       </div>
+                      <div className="workbench-version-actions">
+                        <button className="primary" onClick={() => M("generate")}><Plus /> New iteration</button>
+                        <button className="outline" onClick={() => M("compare")}>Compare versions</button>
+                      </div>
+                      {item.approved && (
+                        <p className="library-pointer" role="status">
+                          Library currently uses V{(item.chosen ?? 2) + 1}: {versions[item.chosen ?? 2]?.title}
+                        </p>
+                      )}
+                      {!active && v.status !== "rejected" && (
+                        <button className="primary wide" onClick={() => approveVersion(sel)}>
+                          <Check /> Approve V{sel + 1} for library
+                        </button>
+                      )}
                       {item.origin && <p>Branched from {item.origin}</p>}
                       {v.note && <p className="annotation">{v.note}</p>}
                       {[
@@ -1888,12 +1923,11 @@ function App() {
                           </div>
                         </div>
                       ))}
-                      <button
-                        className="outline wide"
-                        onClick={() => M("review")}
-                      >
-                        Check sizes and compare
-                      </button>
+                      <div className="workbench-review-actions">
+                        <button className="outline wide" onClick={() => M("review")}>
+                          Check sizes
+                        </button>
+                      </div>
                       {observations(v.measurements)}
                       {v.model && (
                         <p>
@@ -1906,19 +1940,19 @@ function App() {
                           <h4>References</h4>
                           <div className="row">
                             {v.mark ? (
-                              <button onClick={() => T(1)}>
+                              <button onClick={() => { T(1); setWorkspaceTab("brief"); }}>
                                 <Mark name={v.mark} />
                                 Lucide · {v.mark}
                               </button>
                             ) : item.refs.length ? (
                               item.refs.map((k) => (
-                                <button key={k} onClick={() => T(1)}>
+                                <button key={k} onClick={() => { T(1); setWorkspaceTab("brief"); }}>
                                   <img src={refs[k]} />
                                   {vendor[k]}
                                 </button>
                               ))
                             ) : (
-                              <button onClick={() => T(1)}>
+                              <button onClick={() => { T(1); setWorkspaceTab("brief"); }}>
                                 <Mark name={item.mark} />
                                 Lucide · {item.mark}
                               </button>
@@ -1928,11 +1962,16 @@ function App() {
                       )}
                     </>
                   )}
-                  {stage === 4 && (
+                  {workspaceTab === "export" && (
                     <>
-                      <p>
-                        Version {sel + 1} · {v.title}
+                      <p className="export-target" role="status">
+                        Exporting V{sel + 1} · {v.title} · {active ? "Library version" : "Working version"}
                       </p>
+                      {item.approved && (item.chosen ?? 2) !== sel && (
+                        <button className="outline wide" onClick={() => select(item.chosen ?? 2, false)}>
+                          Select library version (V{(item.chosen ?? 2) + 1})
+                        </button>
+                      )}
                       <p>{currentWhy}</p>
                       {Exports}
                       <button className="outline wide" onClick={exportProject}>
@@ -1953,14 +1992,6 @@ function App() {
                           </p>
                         </>
                       )}
-                      <button
-                        disabled={v.status === "rejected"}
-                        className="primary wide"
-                        onClick={() => persist(true)}
-                      >
-                        <Check />
-                        Approve & save to library
-                      </button>
                       <p>
                         Saved in this browser. Export a file to reuse it
                         elsewhere.
@@ -1968,55 +1999,30 @@ function App() {
                     </>
                   )}
                 </div>
-                {stage !== 4 && (
-                  <div className="foot">
-                    <button
-                      aria-label="Previous step"
-                      disabled={!stage}
-                      onClick={() => T(stage - 1)}
-                    >
-                      <ArrowLeft />
-                    </button>
-                    <button
-                      className="primary"
-                      onClick={() =>
-                        stage === 2 ? M("generate") : T(stage + 1)
-                      }
-                    >
-                      {
-                        [
-                          "Find references",
-                          "Define philosophy",
-                          "Create iteration",
-                          "Review output",
-                        ][stage]
-                      }
-                      <ArrowRight />
-                    </button>
-                  </div>
-                )}
               </section>
             </div>
           </>
         )}
       </main>
-      {modal === "compare" && compare()}
+      {["compare", "review"].includes(modal) && compare()}
       {modal === "editor" && (
         <Edit
           els={els}
+          projectName={item.name}
+          versionTitle={`V${sel + 1}: ${v.title}`}
+          isLibraryVersion={active}
           close={() => M("")}
           returnFocusRef={modalReturn}
           commit={(es) =>
             add(
               es,
-              "Canvas edit",
-              "Manual changes saved from Excalidraw. " + (item.detail || ""),
+              `Edit of V${sel + 1}`,
+              `Manual changes to ${item.name} V${sel + 1} saved from Excalidraw. ` + (item.detail || ""),
             )
           }
         />
       )}
-      {modal === "export" && <div className="shield" onClick={() => M("")} />}
-      {modal && !["editor", "export", "compare"].includes(modal) && (
+      {modal && !["editor", "compare", "review"].includes(modal) && (
         <div
           className="overlay"
           onMouseDown={(e) => {
@@ -2032,15 +2038,6 @@ function App() {
           <button className="x" data-dialog-close aria-label="Close" onClick={() => M("")}>
               <X />
             </button>
-            {modal === "review" && (
-              <Review
-                els={els}
-                item={item}
-                layout={v.layout ?? layout}
-                catalog={catalog}
-                Preview={Preview}
-              />
-            )}
             {modal === "cloud" && (
               <Workspace load={openCloudProject} close={() => M("")} />
             )}
@@ -2064,6 +2061,8 @@ function App() {
                         V{i + 1} · {x.title}
                         <small>
                           {x.status || "draft"}{" "}
+                          {i === (item.approved ? item.chosen : -1) ? "· Library version · " : ""}
+                          {i === sel ? "· Selected · " : ""}
                           {Number.isInteger(x.parent)
                             ? "· from V" + (x.parent + 1)
                             : ""}{" "}
@@ -2114,11 +2113,12 @@ function App() {
                   <button
                     className="primary"
                     disabled={v.status === "rejected"}
-                    onClick={() =>
-                      persist(true, decision(versions, sel, "approved", note))
-                    }
+                    onClick={async () => {
+                      if (await persist(false, decision(versions, sel, v.status || "draft", note)))
+                        M("compare");
+                    }}
                   >
-                    Approve
+                    Compare this version
                   </button>
                 </div>
                 <button

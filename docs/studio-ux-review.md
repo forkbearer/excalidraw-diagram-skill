@@ -66,3 +66,9 @@ The hosted layout kept the illustration prominent and the canvas tools close to 
 The first pass keeps the existing drawing and review workflow. The new project shell gives each project a URL, restores catalog state on Back, and makes save state visible in the workspace. Private workspace saves reuse the project's ID. Local studio saves use browser storage.
 
 The Phase 1 browser check covers the New icon dialog, keyboard and focus behavior, catalog-to-project navigation, and autosave across reload. Against a disposable Worker, it also checks a failed upload, retry, and reopening the saved project in a fresh browser profile.
+
+## Phase 2 implementation
+
+The workspace keeps the canvas and selected version visible while switching between Brief & references, Versions, and Export. The Versions inspector connects rationale and history to a comparison that pins the library version and lets you choose a candidate at the same size and background. Comparison is where you set the library version. The full chronological board remains available as an editable download.
+
+The acceptance test covers keyboard navigation, retained selection, mobile comparison, and exporting the exact candidate approved into the library. Research and AI generation remain available from the workspace.

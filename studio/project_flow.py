@@ -1,7 +1,9 @@
 """Rate Limiter project lifecycle. Add --live to generate fresh candidates."""
 import json
+import re
 import sys
 from playwright.sync_api import sync_playwright, expect
+from browser_helpers import compare
 
 URL = "http://127.0.0.1:49732/"
 
@@ -16,6 +18,9 @@ def history():
 
 
 def backup():
+    if page.get_by_role("dialog", name="Version history").is_visible():
+        click("Close")
+    page.get_by_role("tab", name="Export", exact=True).click()
     with page.expect_download() as download:
         click("Export project backup")
     return download.value.path().read_bytes()
@@ -33,22 +38,23 @@ with sync_playwright() as pw:
         page.locator("form input").first.fill("Rate Limiter")
         page.locator("form textarea").fill("Control incoming API bursts per client")
         page.locator("form input").last.fill("Requests, time windows and counters")
-        click("Find references")
+        page.get_by_role("dialog").get_by_role("button", name=re.compile("Create project|Find references")).click()
         click("Research online")
         page.get_by_text("Envoy", exact=True).wait_for(timeout=40000)
         click("Analyze reference images")
         page.get_by_text("% ink", exact=False).first.wait_for(timeout=40000)
-        click("Define philosophy")
+        page.get_by_role("tab", name="Versions", exact=True).click()
+        click("New iteration")
         click("Generate 3 AI sketches")
         page.locator(".strip button").nth(3).wait_for(timeout=200000)
     else:
         page.locator(".resume").click()
     count = page.locator(".strip button").count()
     assert count in (3, 4)
-    click("Compare all")
-    page.locator(".excalidraw canvas").first.wait_for()
+    decision = compare(page)
+    expect(decision.get_by_test_id("version-card").first.locator(".comparison-art img")).to_be_visible()
     with page.expect_download() as board:
-        click("Export board")
+        decision.get_by_role("button", name=re.compile(r"Export (?:full history )?board")).click()
     elements = json.loads(board.value.path().read_text())["elements"]
     assert len(set(e["id"] for e in elements)) == len(elements)
     assert len([e for e in elements if e["type"] == "text"]) == count
@@ -57,21 +63,23 @@ with sync_playwright() as pw:
     page.locator(".versions textarea").fill("Keep the opening visible at 32px")
     click("Reject")
     expect(page.locator(".annotation")).to_contain_text("32px")
-    click("Output")
-    expect(page.get_by_text("Approve & save to library")).to_be_disabled()
-    click("Iterations")
+    decision = compare(page)
+    expect(decision.get_by_label("Candidate version", exact=True).locator('option[value="1"]')).to_be_disabled()
+    page.keyboard.press("Escape")
     history()
     click("Restore V2 as new version")
     expect(page.locator(".strip button")).to_have_count(count + 1)
     history()
     page.locator(".versions textarea").fill("Ready for diagram use")
-    click("Approve")
-    expect(page.locator(".badge")).to_have_text("Approved")
+    click("Save note")
+    decision = compare(page)
+    decision.get_by_role("button", name=re.compile(r"Set V\d+ as library version|Approve V\d+ as final")).click()
+    expect(page.get_by_text("Library version", exact=False).first).to_be_visible()
     history()
     page.locator(".versions textarea").fill("Reviewed at diagram size")
     click("Save note")
     expect(page.locator(".annotation")).to_have_text("Reviewed at diagram size")
-    expect(page.locator(".badge")).to_have_text("Approved")
+    expect(page.get_by_text("Library version", exact=False).first).to_be_visible()
     history().first.click()
     page.get_by_label("Branch name").fill("Rate Limiter alternate")
     click("Create branch")
@@ -104,7 +112,6 @@ with sync_playwright() as pw:
     restored = json.loads(backup())
     assert restored["project"]["versions"] == versions
     assert len(restored["runs"]) == len(data["runs"])
-    click("Close")
     click("Home")
     for _ in range(6):
         page.locator(".resume").click()
