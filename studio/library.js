@@ -2,19 +2,27 @@ import { exportToSvg } from "@excalidraw/excalidraw";
 const $ = (selector) => document.querySelector(selector);
 const dialog = $("dialog");
 const input = $("input");
+const libraryBase = new URL("./", document.baseURI);
+const drawingUrl = (id) => new URL(id + ".excalidraw", libraryBase).href;
 let category = "All";
 function preview({ id, name, purpose }, svg) {
   $("dialog h2").textContent = name;
   $("dialog p").textContent = purpose;
   $("dialog figure").replaceChildren(svg.cloneNode(true));
-  $("dialog a").href = "/" + id + ".excalidraw";
-  history.replaceState(null, "", "?icon=" + id);
+  $("dialog a").href = drawingUrl(id);
+  const url = new URL(location.href);
+  url.searchParams.set("icon", id);
+  history.replaceState(null, "", url);
   dialog.showModal();
 }
 $("dialog button").onclick = () => dialog.close();
-dialog.onclose = () => history.replaceState(null, "", "/");
+dialog.onclose = () => {
+  const url = new URL(location.href);
+  url.searchParams.delete("icon");
+  history.replaceState(null, "", url);
+};
 async function start() {
-  const icons = await (await fetch("/icons.json")).json();
+  const icons = await (await fetch(new URL("icons.json", libraryBase))).json();
   const selected = new URLSearchParams(location.search).get("icon");
   const headings = new Map();
   for (const role of ["AI & LLM", "Distributed Systems"]) {
@@ -76,7 +84,7 @@ async function start() {
     card.querySelector("small").textContent = role;
     card.querySelector("button").onclick = () => preview(icon, svg);
     const link = card.querySelector("a");
-    link.href = "/" + id + ".excalidraw";
+    link.href = drawingUrl(id);
     link.setAttribute("aria-label", "Download " + name);
     card.dataset.role = role;
     const heading = headings.get(role);

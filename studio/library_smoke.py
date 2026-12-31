@@ -1,4 +1,4 @@
-"""Check the anonymous static site locally or on workers.dev."""
+"""Check the anonymous static site locally, on Cloudflare, or under GitHub Pages."""
 import json
 from pathlib import Path
 import re
@@ -40,7 +40,10 @@ with sync_playwright() as pw:
         page.locator("dialog a").click()
     assert icon_download.value.suggested_filename == "replication.excalidraw"
     page.get_by_role("button", name="Close").click()
+    expect(page).to_have_url(re.compile(re.escape(base) + r"/\?category=Distributed(?:%20|\+)Systems$"))
+    page.reload()
     page.get_by_label("Find icons").clear()
+    expect(page.locator("article:visible")).to_have_count(len(distributed))
     page.get_by_role("button", name="AI & LLM", exact=True).click()
     expect(page.locator("article:visible b")).to_have_text(["LLM", "Embedding Model", "Vector Database", "Retriever", "Reranker", "Tokenizer", "AI Agent", "Tool Calling", "MCP Server", "MCP Client"])
     for item in items:
@@ -70,7 +73,7 @@ with sync_playwright() as pw:
         expect(studio).to_be_in_viewport()
         expect(install).to_be_in_viewport()
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-    if base.startswith("https://"):
+    if base.startswith("https://") and "--skip-external" not in sys.argv:
         submitted = page.request.get(href[len(prefix):]).json()["libraryItems"]
         assert len(submitted) == 14
         assert {i["name"] for i in submitted} <= {i["name"] for i in items}
