@@ -102,11 +102,13 @@ with sync_playwright() as pw:
         expect(page.get_by_role("button", name="Send login code")).to_be_visible()
     page.goto(base + "/")
     page.get_by_role("link", name="System Design Patterns").click()
-    expect(page.locator("article svg")).to_have_count(3)
+    patterns = ["request-coalescing", "distributed-leases", "fencing-tokens",
+                "circuit-breaker-pattern", "rate-limiting"]
+    expect(page.locator("article svg")).to_have_count(len(patterns))
     page.get_by_label("Find patterns").fill("stale")
     expect(page.locator("article:visible b")).to_have_text(["Fencing tokens"])
     page.get_by_label("Find patterns").clear()
-    for i, slug in enumerate(["request-coalescing", "distributed-leases", "fencing-tokens"]):
+    for i, slug in enumerate(patterns):
         page.locator("article button").nth(i).click()
         expect(page).to_have_url(base + "/?section=patterns&pattern=" + slug)
         page.reload()

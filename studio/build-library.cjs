@@ -33,9 +33,14 @@ const patterns = [
    "Trace lease takeover when an owner crashes and safe retries when a coordinator fails before replying."],
   ["fencing-tokens", "Fencing tokens", "Concurrency control",
    "See when a stale write can slip through and how an atomic ownership check closes the gap."],
+  ["circuit-breaker-pattern", "Circuit breaker", "Fault tolerance",
+   "Follow a dependency from closed to open and half-open, then see how a recovery probe restores traffic or restarts the timer."],
+  ["rate-limiting", "Rate limiting", "Traffic control",
+   "Trace a burst through a token bucket and see when a client can retry after an HTTP 429 response."],
 ];
 write("patterns.json", patterns.map(([id, name, role, purpose]) => {
   const filename = id + ".excalidraw";
+  if (fs.existsSync(out + "/" + filename)) throw Error("Duplicate library download: " + filename);
   const scene = JSON.parse(fs.readFileSync("../examples/" + filename));
   if (scene.type !== "excalidraw" || !scene.elements.length ||
       scene.elements.some(e => e.isDeleted || e.type === "image"))
