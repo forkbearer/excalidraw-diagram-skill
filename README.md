@@ -107,6 +107,8 @@ uv run python scripts/compare_excalidraw.py examples/simple-flow.excalidraw exam
 uv run python scripts/render_excalidraw.py examples/system-design.excalidraw -o preview.png
 ```
 
+Open the [URL shortener example](examples/url-shortener.excalidraw) to trace a redirect through Redis failover, database rate limiting, circuit breaking and asynchronous click analytics.
+
 The [operations guide](references/operations.md) covers inferred labels, validation diagnostics, comparison rules and [Obsidian editing](references/operations.md#obsidian). Connection summaries rely on explicit bindings. Check a preview for hand-drawn connections. See the [context guide](references/context-management.md) for large files and the [system design walkthrough](references/system-design.md) for interview diagrams.
 
 ## Run the tests
