@@ -159,6 +159,43 @@
       h2 {
         margin: 0;
       }
+      .sections {
+        display: flex;
+        gap: 24px;
+        margin-top: 18px;
+        border-bottom: 1px solid #dce2df;
+      }
+      .sections a {
+        background: transparent;
+        border: 0;
+        border-radius: 0;
+        padding: 12px 0;
+      }
+      .sections a[aria-current], .sections a:hover {
+        color: #155d54;
+        box-shadow: inset 0 -3px #155d54;
+      }
+      .patterns header a[download], .patterns .install, .patterns nav button { display: none; }
+      .patterns main { grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); }
+      .patterns article { display: flex; flex-direction: column; min-width: 0; }
+      .patterns article[hidden] { display: none; }
+      .patterns article:hover { border-color: #147566; }
+      .patterns article figure { height: 205px; overflow: hidden; background: #f7f9f8; }
+      .patterns article svg { width: 100%; max-width: 100%; max-height: none; height: auto; align-self: start; }
+      .patterns article b { font-size: 20px; }
+      .patterns article p { font-size: 14px; margin: 9px 0 20px; }
+      .patterns footer { margin-top: auto; }
+      .patterns footer a { font-size: 14px; padding: 8px; }
+      .patterns dialog { width: min(96%, 1160px); padding: 16px; }
+      .patterns dialog figure { display: block; height: 60vh; overflow: auto; margin: 14px 0; background: white; border: 1px solid #dce2df; }
+      .patterns dialog svg { width: 100%; height: auto; max-width: none; max-height: none; display: block; }
+      .patterns dialog .zoomed svg { width: 1640px; }
+      .patterns dialog a { display: inline-block; }
+      @media (max-width: 560px) {
+        .patterns dialog h2 { font-size: 18px; max-width: calc(100% - 62px); }
+        .patterns #zoom { order: 1; }
+        .patterns dialog figure { height: 50dvh; }
+      }
     </style>
   </head>
   <body>
@@ -172,6 +209,10 @@
            href="https://excalidraw.com/#addLibrary=https%3A%2F%2Fraw.githubusercontent.com%2Fexcalidraw%2Fexcalidraw-libraries%2Fb52fecb02586f0d820ce094b914dc4856b710376%2Flibraries%2Fforkbearer%2Fsystem-design-icons.excalidrawlib" title="Install the 14-icon Excalidraw community edition">Add to Excalidraw</a>
       </div>
     </header>
+    <div class="sections" role="navigation" aria-label="Library sections">
+      <a href="./">Icons</a>
+      <a href="?section=patterns">System Design Patterns</a>
+    </div>
     <h1>System design icons</h1>
     <p>
       Hand-drawn components for Excalidraw. Choose an icon to preview its
@@ -186,9 +227,10 @@
     </nav>
     <small role="status">Loading icons…</small>
     <main></main>
-    <dialog>
+    <dialog aria-labelledby="preview-title">
       <div class="row">
-        <h2></h2>
+        <h2 id="preview-title"></h2>
+        <button id="zoom" hidden>Actual size</button>
         <button aria-label="Close">×</button>
       </div>
       <figure></figure>

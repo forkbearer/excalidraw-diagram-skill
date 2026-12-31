@@ -25,6 +25,24 @@ const catalog = items.map(([id, name, role, purpose]) => {
   return { id, name, role, purpose, elements };
 });
 write("icons.json", catalog);
+// Explicit public allowlist. Keep complete scenes out of the icon installation.
+const patterns = [
+  ["request-coalescing", "Request coalescing", "Singleflight",
+   "Share one database lookup across concurrent requests, first within one API instance and then across several."],
+  ["distributed-leases", "Distributed leases", "Failure recovery",
+   "Trace lease takeover when an owner crashes and safe retries when a coordinator fails before replying."],
+  ["fencing-tokens", "Fencing tokens", "Concurrency control",
+   "See when a stale write can slip through and how an atomic ownership check closes the gap."],
+];
+write("patterns.json", patterns.map(([id, name, role, purpose]) => {
+  const filename = id + ".excalidraw";
+  const scene = JSON.parse(fs.readFileSync("../examples/" + filename));
+  if (scene.type !== "excalidraw" || !scene.elements.length ||
+      scene.elements.some(e => e.isDeleted || e.type === "image"))
+    throw Error("Expected a native pattern for " + id);
+  write(filename, scene);
+  return { id, name, role, purpose, elements: scene.elements };
+}));
 write("foundry.excalidrawlib", {
   type: "excalidrawlib",
   version: 2,

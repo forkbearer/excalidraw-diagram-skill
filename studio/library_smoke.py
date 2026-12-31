@@ -100,6 +100,28 @@ with sync_playwright() as pw:
         studio.click()
         expect(page).to_have_url(re.compile(r"^https://[a-z0-9-]+\.cloudflareaccess\.com/cdn-cgi/access/login/"))
         expect(page.get_by_role("button", name="Send login code")).to_be_visible()
+    page.goto(base + "/")
+    page.get_by_role("link", name="System Design Patterns").click()
+    expect(page.locator("article svg")).to_have_count(3)
+    page.get_by_label("Find patterns").fill("stale")
+    expect(page.locator("article:visible b")).to_have_text(["Fencing tokens"])
+    page.get_by_label("Find patterns").clear()
+    for i, slug in enumerate(["request-coalescing", "distributed-leases", "fencing-tokens"]):
+        page.locator("article button").nth(i).click()
+        expect(page).to_have_url(base + "/?section=patterns&pattern=" + slug)
+        page.reload()
+        expect(page.locator("dialog svg")).to_be_visible()
+        page.get_by_role("button", name="Actual size").click()
+        expect(page.get_by_role("button", name="Fit width")).to_be_visible()
+        with page.expect_download() as download:
+            page.locator("dialog a").click()
+        filename = slug + ".excalidraw"
+        assert download.value.suggested_filename == filename
+        assert json.loads(download.value.path().read_text()) == json.loads((root / "examples" / filename).read_text())
+        page.keyboard.press("Escape")
+        expect(page).to_have_url(base + "/?section=patterns")
+    page.set_viewport_size({"width": 320, "height": 800})
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     assert not errors, errors
     browser.close()
     print("Public library isolation, previews, filtering and downloads passed", base)

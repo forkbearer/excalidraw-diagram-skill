@@ -6,9 +6,11 @@ Based on the [original diagram creation skill by coleam00](https://github.com/co
 
 ## Hosted Icon Foundry
 
-[Public icon library](https://forkbearer-icon-library.samareddyofficial.workers.dev/) serves only approved drawings, previews and downloads. It has no API, database or AI bindings. Run `python3 -m http.server 49744 --bind 127.0.0.1 --directory studio/public-dist` after building for a local preview.
+[Public icon library](https://forkbearer-icon-library.samareddyofficial.workers.dev/) serves approved icons and reusable system design patterns, with previews and editable downloads. It has no API, database or AI bindings. Run `python3 -m http.server 49744 --bind 127.0.0.1 --directory studio/public-dist` after building for a local preview.
 
 The [GitHub Pages mirror](https://forkbearer.github.io/excalidraw-diagram-skill/) publishes the same public build on updates to `main`. In **Settings → Pages**, the publishing source is **GitHub Actions**. The workflow uploads only `studio/public-dist`. Cloudflare remains the primary public site and hosts the private studio behind Cloudflare Access.
+
+Open **System Design Patterns** to search [request coalescing](examples/request-coalescing.excalidraw), [distributed leases](examples/distributed-leases.excalidraw) and [fencing tokens](examples/fencing-tokens.excalidraw). Each pattern opens in a scrollable preview with a direct link and a standalone drawing download. The public build includes only the patterns listed in `studio/build-library.cjs`. The icon library download stays separate.
 
 Choose **Add to Excalidraw** and confirm the import in the new tab. This installs the 14 icons in [community submission #3116](https://github.com/excalidraw/excalidraw-libraries/pull/3116). The link in `studio/library.html` pins the submission commit because Excalidraw restricts import origins. Update it when publishing a new version. **Download library** includes all 84 approved icons, including the 60 [Distributed Systems icons](https://forkbearer-icon-library.samareddyofficial.workers.dev/?category=Distributed%20Systems).
 
