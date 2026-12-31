@@ -48,5 +48,6 @@ jobs:
           uv run --locked python studio/regression.py
           uv run --locked python studio/project_flow.py
           uv run --locked python studio/ux_phase_one.py
+          uv run --locked python studio/ux_phase_two.py
           uv run --locked python studio/approved_rate_limiter.py
           uv run --locked python studio/library_smoke.py

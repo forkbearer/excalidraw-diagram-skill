@@ -76,6 +76,7 @@ with sync_playwright() as playwright:
     assert project_url != URL
     page.reload()
     expect(page.get_by_role("heading", name=title, exact=True)).to_be_visible()
+    page.get_by_role("tab", name="Brief & references", exact=True).click()
     page.get_by_role("button", name="References", exact=True).click()
     inspiration = page.get_by_label("Choose inspiration images", exact=False)
     inspiration.set_input_files({
@@ -106,7 +107,7 @@ with sync_playwright() as playwright:
     editor.get_by_role("button", name="Cancel", exact=True).click()
     assert messages == ["Discard unsaved canvas changes?"], messages
     expect(editor).to_be_visible()
-    page.get_by_role("button", name=re.compile("Save (as |new )?iteration", re.I)).click()
+    page.get_by_role("button", name=re.compile("Save (?:as )?(?:new |iteration|V)", re.I)).click()
     expect(page.locator(".strip button")).to_have_count(2)
     expect(status).to_have_text(re.compile(r"^Saved(?: to this browser(?: and cloud)?)?$"))
     expect(page.locator(".strip [aria-pressed=true]")).to_contain_text("V2")
@@ -122,6 +123,7 @@ with sync_playwright() as playwright:
         expect(isolated).to_have_url(version_url)
         expect(isolated.get_by_role("heading", name=title, exact=True)).to_be_visible()
         expect(isolated.locator(".strip [aria-pressed=true]")).to_contain_text("V2")
+        isolated.get_by_role("tab", name="Brief & references", exact=True).click()
         isolated.get_by_role("button", name="References", exact=True).click()
         expect(isolated.locator('.refs img[src^="data:image/png"]')).to_have_count(1)
         isolated_context.close()

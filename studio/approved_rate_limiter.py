@@ -24,7 +24,7 @@ with sync_playwright() as pw:
         expect(page.locator("h1")).to_have_text("Rate Limiter")
         expect(page.locator(".strip button")).to_have_count(3)
         expect(page.locator(".strip button").first).to_have_class("chosen")
-        expect(page.locator(".badge.green")).to_have_text("Approved")
+        expect(page.get_by_text("Library version", exact=False).first).to_be_visible()
     page.get_by_text("Library", exact=True).first.click()
     with page.expect_download() as download:
         page.get_by_text("Export approved icons", exact=True).click()
@@ -55,7 +55,7 @@ with sync_playwright() as pw:
         expect(page.locator("h1")).to_have_text(name)
         expect(page.locator(".strip button")).to_have_count(3)
         expect(page.locator(".strip button").nth(chosen)).to_have_class("chosen")
-        expect(page.locator(".badge.green")).to_have_text("Approved")
+        expect(page.get_by_text("Library version", exact=False).first).to_be_visible()
     for route in ("history.html", "comparison.html?phase2"):
         page.goto(base + "/" + route)
         page.locator(".excalidraw canvas").first.wait_for()
