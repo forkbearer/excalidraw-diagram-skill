@@ -1,8 +1,0 @@
-CREATE TABLE IF NOT EXISTS snapshots (
- id TEXT PRIMARY KEY,
- name TEXT NOT NULL,
- saved INTEGER NOT NULL,
- approved INTEGER NOT NULL,
- payload TEXT NOT NULL
-);
-CREATE INDEX IF NOT EXISTS recent ON snapshots(saved DESC);
