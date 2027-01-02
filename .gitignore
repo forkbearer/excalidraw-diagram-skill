@@ -4,7 +4,4 @@ __pycache__/
 .DS_Store
 .claude/settings.local.json
 
-studio/node_modules/
-studio/dist/
-studio/.wrangler/
-studio/public-dist/
+.codex/config.toml

@@ -14,106 +14,7 @@ For each new design or revision, work in this order: meaning → metaphor → sh
 
 ## Default style for every new icon
 
-Open the [approved icons together](../examples/icons/final-icons.excalidraw). Use their translucent, hand-drawn bodies and solid identifying marks for generic and branded components unless the user requests another style. Reuse an existing approved icon directly when it matches the request. For a new icon, choose the closest structural reference.
-
-| Reference | What to carry forward |
-| --- | --- |
-| [Database](../examples/icons/database.excalidraw) · [library](../examples/icons/database.excalidrawlib) | Curved tiers with shared seams and three solid status lights |
-| [Redis](../examples/icons/redis.excalidraw) · [library](../examples/icons/redis.excalidrawlib) | Overlapping diamonds with four solid marks on the top face |
-| [Amazon S3](../examples/icons/aws-s3.excalidraw) · [library](../examples/icons/aws-s3.excalidrawlib) | Tapered body and rim with a solid opening, handle and pivot |
-| [Load balancer](../examples/icons/load-balancer.excalidraw) · [library](../examples/icons/load-balancer.excalidrawlib) | Stacked rectangles with one input branching to three outputs |
-| [Application server](../examples/icons/application-server.excalidraw) · [library](../examples/icons/application-server.excalidrawlib) | Stacked rectangles with two status lights and five vent slots |
-| [API Gateway](../examples/icons/api-gateway.excalidraw) · [library](../examples/icons/api-gateway.excalidrawlib) | Three closely offset rectangles with clear connector edges and a small portal |
-| [Message Queue](../examples/icons/message-queue.excalidraw) · [library](../examples/icons/message-queue.excalidrawlib) | Three ordered envelopes across a rectangular stack |
-| [Worker](../examples/icons/worker.excalidraw) · [library](../examples/icons/worker.excalidrawlib) | Indigo rectangular stack with a gear and contrasting hub |
-| [CDN](../examples/icons/cdn.excalidraw) · [library](../examples/icons/cdn.excalidrawlib) | Globe linked to four edge nodes on a blue stack |
-| [DNS](../examples/icons/dns.excalidraw) · [library](../examples/icons/dns.excalidrawlib) | Linked server bars and 53 on a violet stack |
-| [Client](../examples/icons/client.excalidraw) · [library](../examples/icons/client.excalidrawlib) | Standalone monitor and pointer |
-| [Generic Cache](../examples/icons/generic-cache.excalidraw) · [library](../examples/icons/generic-cache.excalidrawlib) | Three overlapping upright gold cards with one lightning bolt |
-| [Object Storage](../examples/icons/object-storage.excalidraw) · [library](../examples/icons/object-storage.excalidrawlib) | Open bucket containing a photo and document |
-| [Rate Limiter](../examples/icons/rate-limiter.excalidraw) · [library](../examples/icons/rate-limiter.excalidrawlib) | Three incoming requests narrow into two spaced dots through an aperture |
-
-### AI & LLM
-
-| Approved icon | Identifying detail |
-| --- | --- |
-| [LLM](../examples/icons/llm.excalidraw) · [library](../examples/icons/llm.excalidrawlib) | Text passes through neural layers to a teal output token |
-| [Embedding Model](../examples/icons/embedding-model.excalidraw) · [library](../examples/icons/embedding-model.excalidrawlib) | Text maps to a bracketed vector of teal bars |
-| [Vector Database](../examples/icons/vector-database.excalidraw) · [library](../examples/icons/vector-database.excalidrawlib) | A cylinder holds a bracketed vector of teal bars |
-| [Retriever](../examples/icons/retriever.excalidraw) · [library](../examples/icons/retriever.excalidrawlib) | Nearby matches lead to a retrieved document |
-| [Reranker](../examples/icons/reranker.excalidraw) · [library](../examples/icons/reranker.excalidrawlib) | Crossing lines trace a teal result from third to first |
-| [Tokenizer](../examples/icons/tokenizer.excalidraw) · [library](../examples/icons/tokenizer.excalidrawlib) | Dashed boundaries split a continuous line into three teal tokens |
-| [AI Agent](../examples/icons/ai-agent.excalidraw) · [library](../examples/icons/ai-agent.excalidrawlib) | Two arrows connect a model to a tool and carry the result back |
-| [Tool Calling](../examples/icons/tool-calling.excalidraw) · [library](../examples/icons/tool-calling.excalidrawlib) | Braces enclose structured arguments passed to a teal wrench |
-| [MCP Server](../examples/icons/mcp-server.excalidraw) · [library](../examples/icons/mcp-server.excalidrawlib) | A server connects to a wrench and a data record |
-| [MCP Client](../examples/icons/mcp-client.excalidraw) · [library](../examples/icons/mcp-client.excalidrawlib) | A terminal connects to a teal plug |
-
-### Distributed Systems
-
-Use repeated nodes for shared roles and distinct marks for distinct data. Show the relationship or state change directly. Use hachure for bodies and leave arrows visible at diagram size.
-
-| Approved icon | Identifying detail |
-| --- | --- |
-| [Horizontal Scaling](../examples/icons/horizontal-scaling.excalidraw) · [library](../examples/icons/horizontal-scaling.excalidrawlib) | The plus sign marks an added instance. |
-| [Vertical Scaling](../examples/icons/vertical-scaling.excalidraw) · [library](../examples/icons/vertical-scaling.excalidrawlib) | The same hardware marks appear in a larger instance. |
-| [Auto Scaling](../examples/icons/auto-scaling.excalidraw) · [library](../examples/icons/auto-scaling.excalidrawlib) | A demand signal controls capacity. |
-| [High Availability](../examples/icons/high-availability.excalidraw) · [library](../examples/icons/high-availability.excalidrawlib) | Two independent serving routes reconnect to keep an endpoint reachable. |
-| [Failover](../examples/icons/failover.excalidraw) · [library](../examples/icons/failover.excalidrawlib) | A failed primary loses its route and traffic switches to the standby. |
-| [Fault Tolerance](../examples/icons/fault-tolerance.excalidraw) · [library](../examples/icons/fault-tolerance.excalidrawlib) | A healthy path bypasses the failed node. |
-| [Active–Active](../examples/icons/active-active.excalidraw) · [library](../examples/icons/active-active.excalidrawlib) | Both live instances carry request and reply traffic. |
-| [Active–Passive](../examples/icons/active-passive.excalidraw) · [library](../examples/icons/active-passive.excalidrawlib) | Traffic follows the active path while a dashed path identifies the standby. |
-| [Replication](../examples/icons/replication.excalidraw) · [library](../examples/icons/replication.excalidrawlib) | One database copies to two identical replicas. |
-| [Sharding](../examples/icons/sharding.excalidraw) · [library](../examples/icons/sharding.excalidrawlib) | Distinct pieces of a source dataset land in separate stores. |
-| [Partitioning](../examples/icons/partitioning.excalidraw) · [library](../examples/icons/partitioning.excalidrawlib) | Adjacent segments represent separate subsets. |
-| [Consistent Hashing](../examples/icons/consistent-hashing.excalidraw) · [library](../examples/icons/consistent-hashing.excalidrawlib) | A key follows the ring toward its assigned node. |
-| [Leader–Follower](../examples/icons/leader-follower.excalidraw) · [library](../examples/icons/leader-follower.excalidrawlib) | A marked leader sends changes outward. |
-| [Multi-Leader](../examples/icons/multi-leader.excalidraw) · [library](../examples/icons/multi-leader.excalidrawlib) | Both connected leaders accept writes. |
-| [Leaderless Replication](../examples/icons/leaderless-replication.excalidraw) · [library](../examples/icons/leaderless-replication.excalidrawlib) | A request reaches equal replicas directly. |
-| [Data Rebalancing](../examples/icons/data-rebalancing.excalidraw) · [library](../examples/icons/data-rebalancing.excalidrawlib) | A marked partition moves to another owner. |
-| [Strong Consistency](../examples/icons/strong-consistency.excalidraw) · [library](../examples/icons/strong-consistency.excalidrawlib) | A read sees a value after its write completes. |
-| [Eventual Consistency](../examples/icons/eventual-consistency.excalidraw) · [library](../examples/icons/eventual-consistency.excalidrawlib) | Initially different replica values converge after updates propagate. |
-| [Quorum](../examples/icons/quorum.excalidraw) · [library](../examples/icons/quorum.excalidrawlib) | Two of three responders are grouped to show the required threshold. |
-| [Leader Election](../examples/icons/leader-election.excalidraw) · [library](../examples/icons/leader-election.excalidrawlib) | Votes converge on the selected participant. |
-| [Distributed Lock](../examples/icons/distributed-lock.excalidraw) · [library](../examples/icons/distributed-lock.excalidrawlib) | One participant holds the lock and another waits. |
-| [Consensus](../examples/icons/consensus.excalidraw) · [library](../examples/icons/consensus.excalidrawlib) | Participants converge on the same decision. |
-| [Split Brain](../examples/icons/split-brain.excalidraw) · [library](../examples/icons/split-brain.excalidrawlib) | Two leaders sit on opposite sides of a broken link. |
-| [Network Partition](../examples/icons/network-partition.excalidraw) · [library](../examples/icons/network-partition.excalidrawlib) | A broken link divides two connected groups. |
-| [CAP Theorem](../examples/icons/cap-theorem.excalidraw) · [library](../examples/icons/cap-theorem.excalidrawlib) | A partition places consistency and availability in tension. |
-| [Circuit Breaker](../examples/icons/circuit-breaker.excalidraw) · [library](../examples/icons/circuit-breaker.excalidrawlib) | An open switch interrupts the request path. |
-| [Retry](../examples/icons/retry.excalidraw) · [library](../examples/icons/retry.excalidrawlib) | The same request is attempted again after the first attempt fails. |
-| [Exponential Backoff](../examples/icons/exponential-backoff.excalidraw) · [library](../examples/icons/exponential-backoff.excalidrawlib) | Attempt markers are spaced at growing intervals. |
-| [Timeout](../examples/icons/timeout.excalidraw) · [library](../examples/icons/timeout.excalidrawlib) | A timer limits how long a request waits. |
-| [Bulkhead](../examples/icons/bulkhead.excalidraw) · [library](../examples/icons/bulkhead.excalidrawlib) | A divider confines the failure to one compartment. |
-| [Backpressure](../examples/icons/backpressure.excalidraw) · [library](../examples/icons/backpressure.excalidrawlib) | A saturated queue signals the producer to slow down. |
-| [Load Shedding](../examples/icons/load-shedding.excalidraw) · [library](../examples/icons/load-shedding.excalidrawlib) | A rejection branch diverts excess load. |
-| [Graceful Degradation](../examples/icons/graceful-degradation.excalidraw) · [library](../examples/icons/graceful-degradation.excalidrawlib) | A reduced but functioning service remains. |
-| [Idempotency](../examples/icons/idempotency.excalidraw) · [library](../examples/icons/idempotency.excalidrawlib) | Two requests with the same identity yield one effect. |
-| [Two-Phase Commit](../examples/icons/two-phase-commit.excalidraw) · [library](../examples/icons/two-phase-commit.excalidrawlib) | Participants vote during prepare, then receive the coordinator’s decision. |
-| [Saga](../examples/icons/saga.excalidraw) · [library](../examples/icons/saga.excalidrawlib) | Completed steps have separate reverse-linked compensations. |
-| [Orchestration](../examples/icons/orchestration.excalidraw) · [library](../examples/icons/orchestration.excalidrawlib) | A central coordinator dispatches work. |
-| [Choreography](../examples/icons/choreography.excalidraw) · [library](../examples/icons/choreography.excalidrawlib) | An event connects autonomous participants. |
-| [Transactional Outbox](../examples/icons/transactional-outbox.excalidraw) · [library](../examples/icons/transactional-outbox.excalidrawlib) | The business record and event share one transaction boundary before a relay sends the event. |
-| [Compensating Transaction](../examples/icons/compensating-transaction.excalidraw) · [library](../examples/icons/compensating-transaction.excalidrawlib) | A distinct operation offsets an already completed effect. |
-| [CQRS](../examples/icons/cqrs.excalidraw) · [library](../examples/icons/cqrs.excalidrawlib) | Commands and queries target distinct models, with an optional projection update. |
-| [Event Sourcing](../examples/icons/event-sourcing.excalidraw) · [library](../examples/icons/event-sourcing.excalidrawlib) | An ordered event log produces state. |
-| [Publish–Subscribe](../examples/icons/publish-subscribe.excalidraw) · [library](../examples/icons/publish-subscribe.excalidrawlib) | A broker topic distributes events to subscribed consumers. |
-| [Fan-out](../examples/icons/fan-out.excalidraw) · [library](../examples/icons/fan-out.excalidrawlib) | One input splits into multiple outputs. |
-| [Fan-in](../examples/icons/fan-in.excalidraw) · [library](../examples/icons/fan-in.excalidrawlib) | Several inputs converge on one destination. |
-| [Request–Response](../examples/icons/request-response.excalidraw) · [library](../examples/icons/request-response.excalidrawlib) | Two parallel arrows connect caller and responder. |
-| [Asynchronous Processing](../examples/icons/asynchronous-processing.excalidraw) · [library](../examples/icons/asynchronous-processing.excalidrawlib) | The queue separates submission from later processing. |
-| [Dead Letter Queue](../examples/icons/dead-letter-queue.excalidraw) · [library](../examples/icons/dead-letter-queue.excalidrawlib) | A failed handler routes the message into a separate queue. |
-| [Event Streaming](../examples/icons/event-streaming.excalidraw) · [library](../examples/icons/event-streaming.excalidrawlib) | Ordered event marks advance toward a reader. |
-| [Consumer Group](../examples/icons/consumer-group.excalidraw) · [library](../examples/icons/consumer-group.excalidrawlib) | Distinct partitions feed consumers inside one group boundary. |
-| [Gossip Protocol](../examples/icons/gossip-protocol.excalidraw) · [library](../examples/icons/gossip-protocol.excalidrawlib) | A marked update spreads across adjacent peers. |
-| [Heartbeat](../examples/icons/heartbeat.excalidraw) · [library](../examples/icons/heartbeat.excalidrawlib) | Evenly spaced signals show a recurring liveness check. |
-| [Service Discovery](../examples/icons/service-discovery.excalidraw) · [library](../examples/icons/service-discovery.excalidrawlib) | A lookup returns an endpoint, which the caller then connects to. |
-| [Service Registry](../examples/icons/service-registry.excalidraw) · [library](../examples/icons/service-registry.excalidrawlib) | Service instances register in a shared directory. |
-| [Service Mesh](../examples/icons/service-mesh.excalidraw) · [library](../examples/icons/service-mesh.excalidrawlib) | Proxy marks sit between connected services. |
-| [Sidecar](../examples/icons/sidecar.excalidraw) · [library](../examples/icons/sidecar.excalidrawlib) | A companion shares a deployment boundary and a short local connection. |
-| [Distributed Scheduler](../examples/icons/distributed-scheduler.excalidraw) · [library](../examples/icons/distributed-scheduler.excalidrawlib) | A clock triggers queued dispatch to executors. |
-| [Distributed Tracing](../examples/icons/distributed-tracing.excalidraw) · [library](../examples/icons/distributed-tracing.excalidrawlib) | Nested spans share a timeline. |
-| [Vector Clock](../examples/icons/vector-clock.excalidraw) · [library](../examples/icons/vector-clock.excalidrawlib) | Two vectors show per-participant counters. |
-| [Lease](../examples/icons/lease.excalidraw) · [library](../examples/icons/lease.excalidrawlib) | A timer bounds ownership. |
+Use supplied drawings as style references. Otherwise start with translucent, hand-drawn bodies and solid identifying marks. Reuse a matching component when available. For example, a cache can use stacked layers with a lightning bolt, a queue can use a short line of envelopes, and a load balancer can use one path branching into several.
 
 ## Hand-drawn diagram rule
 
@@ -138,7 +39,7 @@ Give recognized physical silhouettes priority, such as the S3 bucket. For mixed 
 
 ## Horizontal stack construction
 
-Use this pattern for [API Gateway](../examples/icons/api-gateway.excalidraw) and other horizontal stacks. It takes precedence over the general sizing rules. Treat the layers as depth within one logical component. They imply no replica count or failover guarantee.
+Use this pattern for API Gateway and other horizontal stacks. It takes precedence over the general sizing rules. Treat the layers as depth within one logical component. They imply no replica count or failover guarantee.
 
 - Draw three native 200 × 100 rectangles, back to front, at offsets (20, 0), (10, 8) and (0, 16) from the same base. The complete footprint is 220 × 116. Keep the faces overlapping.
 - Set each rectangle to `roundness: {"type": 3}`, `fillStyle: "hachure"`, `opacity: 50`, `strokeWidth: 1` and `roughness: 1`. Group the shapes. Keep the middle of every outside edge clear. Bind incoming lines to the front left edge and outgoing lines to the back right edge.
@@ -150,7 +51,7 @@ Applications keep uploads and backups for later use. They store each object with
 
 - Storage tiers suggest capacity but can resemble servers.
 - A folder of files shows variety but suggests a filesystem hierarchy.
-- A bucket holding a photograph and document shows a collection of distinct objects. Use this for the [approved design](../examples/icons/object-storage-contents.excalidraw). The exposed contents distinguish it from the empty, handled S3 bucket. The diagram can label retrieval by key when that detail matters.
+- A bucket holding a photograph and document shows a collection of distinct objects. The exposed contents distinguish it from the empty, handled S3 bucket. The diagram can label retrieval by key when that detail matters.
 
 ## Choose the visual identity
 
@@ -159,7 +60,7 @@ Applications keep uploads and backups for later use. They store each object with
 
 ## Research references
 
-Use external references for product identity or unfamiliar geometry. Keep the approved drawings as the style reference. Give priority to vendor documentation for product identity. Select from these sources according to the design question. Link the examples actually reviewed and briefly explain which decisions they informed. If browsing is unavailable, disclose that limitation and use supplied references.
+Use external references for product identity or unfamiliar geometry. Use supplied drawings as the style reference. Give priority to vendor documentation for product identity. Select from these sources according to the design question. Link the examples actually reviewed and briefly explain which decisions they informed. If browsing is unavailable, disclose that limitation and use supplied references.
 
 | Reference | What to examine |
 | --- | --- |
@@ -180,9 +81,9 @@ Use external references for product identity or unfamiliar geometry. Keep the ap
 
 ## Verify and deliver
 
-Maintain the [icon history](../examples/icons/icon-history.excalidraw) with one row per component. Show the original visual reference and its source before the starting design. Identify later style influences separately. Where only a brief exists, record it without inventing a source. Keep the first drawing in the Starting design column. Append each revision in chronological order before the rightmost Final column. Add a column when needed. Center the component name directly beneath every approved icon in Final. Keep the caption editable and outside the icon group. Leave Final empty for drafts. Preserve prior versions when upgrading.
+When the project maintains a history board, append the revised drawing beside its previous version. Preserve the original and identify the sources used.
 
-- Place the draft beside the approved icons at equal visual scale. Check it at diagram size. Hide the identifying marks mentally. Does the shape still read as a hand-drawn object or system of parts? If it looks like a toolbar button, badge or isolated logo, redesign the silhouette and repeat the comparison before delivery.
+- Place the draft beside any supplied references at equal visual scale. Check it at diagram size. Hide the identifying marks mentally. Does the shape still read as a hand-drawn object or system of parts? If it looks like a toolbar button, badge or isolated logo, redesign the silhouette and repeat the comparison before delivery.
 
 - [Validate and render](../SKILL.md#validate-and-render) the editable scene. Inspect the actual exports at 32, 48, 64 and 96px on white and dark backgrounds. Check grayscale recognition, spacing between layers, clipping and contrast. Simplify any details that merge at the target size.
 - Deliver the editable `.excalidraw`, a single named `.excalidrawlib` item containing the same elements, a transparent PNG and a size comparison sheet. For a redesign, put both versions side by side at identical sizes.
